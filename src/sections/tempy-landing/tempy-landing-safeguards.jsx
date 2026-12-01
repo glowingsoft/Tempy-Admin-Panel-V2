@@ -1,5 +1,4 @@
 import Box from '@mui/material/Box';
-import Stack from '@mui/material/Stack';
 import Typography from '@mui/material/Typography';
 
 import { paths } from 'src/routes/paths';
@@ -18,15 +17,29 @@ import {
   landingEyebrowSx,
 } from './tempy-landing-theme';
 
+// rounded-3xl border border-white/10 bg-white/[0.08] p-6
 const darkCardSx = {
   height: 1,
-  p: { xs: 2.5, md: 3 },
-  borderRadius: LANDING_RADIUS.md,
-  bgcolor: LANDING_COLORS.navyCard,
-  border: `1px solid ${LANDING_COLORS.navyCardBorder}`,
-  transition: 'background-color 0.25s',
-  '&:hover': { bgcolor: 'rgba(255,255,255,0.1)' },
+  p: 3,
+  borderRadius: LANDING_RADIUS['3xl'],
+  border: '1px solid rgba(255, 255, 255, 0.1)',
+  bgcolor: 'rgba(255, 255, 255, 0.08)',
 };
+
+// grid h-12 w-12 place-items-center rounded-2xl bg-sky-300/15 text-sky-200
+const darkIconSx = {
+  width: 48,
+  height: 48,
+  flexShrink: 0,
+  display: 'grid',
+  placeItems: 'center',
+  borderRadius: LANDING_RADIUS['2xl'],
+  bgcolor: 'rgba(116, 212, 255, 0.15)',
+  color: LANDING_COLORS.sky200,
+};
+
+const cardTitleSx = { ...LANDING_TYPE.cardTitle, color: LANDING_COLORS.white };
+const cardBodySx = { ...LANDING_TYPE.small, mt: 1, color: LANDING_COLORS.blue100 };
 
 export function TempyLandingSafeguards() {
   return (
@@ -34,71 +47,79 @@ export function TempyLandingSafeguards() {
       <Box
         sx={{
           display: 'grid',
-          gridTemplateColumns: { xs: '1fr', md: '0.85fr 1.15fr' },
-          alignItems: 'center',
-          gap: { xs: 5, md: 6 },
+          gridTemplateColumns: { xs: '1fr', lg: '0.8fr 1.2fr' },
+          alignItems: { lg: 'center' },
+          gap: 6,
         }}
       >
-        <Stack spacing={2.5} sx={{ alignItems: 'flex-start' }}>
-          <Typography sx={{ ...landingEyebrowSx, color: '#8EC1FF' }}>
+        <Box>
+          <Typography sx={{ ...landingEyebrowSx, color: LANDING_COLORS.sky300 }}>
             {SAFEGUARDS_CONTENT.eyebrow}
           </Typography>
-          <Typography component="h2" sx={{ ...LANDING_TYPE.h2, color: LANDING_COLORS.textOnDark }}>
+          <Typography
+            component="h2"
+            sx={{ ...LANDING_TYPE.h2, lineHeight: 1.25, mt: 2, color: LANDING_COLORS.white }}
+          >
             {SAFEGUARDS_CONTENT.title}
           </Typography>
-          <Typography sx={{ ...LANDING_TYPE.body, color: LANDING_COLORS.textOnDarkMuted }}>
+          <Typography sx={{ ...LANDING_TYPE.body, mt: 2.5, maxWidth: 576, color: LANDING_COLORS.blue100 }}>
             {SAFEGUARDS_CONTENT.description}
           </Typography>
-          <TempyLandingButton tone="white" arrow component={RouterLink} href={paths.auth.jwt.signUp}>
+          <TempyLandingButton
+            tone="white"
+            size="medium"
+            arrow
+            component={RouterLink}
+            href={paths.auth.jwt.signUp}
+            sx={{ mt: 4 }}
+          >
             Explore Tempy
           </TempyLandingButton>
-        </Stack>
+        </Box>
 
-        <Box
-          sx={{
-            display: 'grid',
-            gridTemplateColumns: { xs: '1fr', sm: 'repeat(2, 1fr)' },
-            gap: 2,
-          }}
-        >
-          {SAFEGUARDS.map((item) => (
-            <Box key={item.title} sx={{ ...darkCardSx, gridColumn: item.wide ? { sm: '1 / -1' } : 'auto' }}>
-              <Stack spacing={1.5}>
-                <Box
-                  sx={{
-                    width: 40,
-                    height: 40,
-                    display: 'grid',
-                    placeItems: 'center',
-                    borderRadius: LANDING_RADIUS.sm,
-                    bgcolor: 'rgba(255,255,255,0.1)',
-                    color: LANDING_COLORS.white,
-                  }}
-                >
-                  <Iconify icon={item.icon} width={20} />
+        <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', sm: 'repeat(2, 1fr)' }, gap: 2 }}>
+          {SAFEGUARDS.map((item) =>
+            item.wide ? (
+              <Box key={item.title} component="article" sx={{ ...darkCardSx, gridColumn: { sm: '1 / -1' } }}>
+                <Box sx={{ display: 'flex', alignItems: 'flex-start', gap: 2 }}>
+                  <Box sx={darkIconSx}>
+                    <Iconify icon={item.icon} width={24} />
+                  </Box>
+                  <Box>
+                    <Typography component="h3" sx={cardTitleSx}>
+                      {item.title}
+                    </Typography>
+                    <Typography sx={cardBodySx}>{item.description}</Typography>
+                  </Box>
                 </Box>
-                <Typography sx={{ ...LANDING_TYPE.cardTitle, color: LANDING_COLORS.textOnDark }}>
+              </Box>
+            ) : (
+              <Box key={item.title} component="article" sx={darkCardSx}>
+                <Box sx={darkIconSx}>
+                  <Iconify icon={item.icon} width={24} />
+                </Box>
+                <Typography component="h3" sx={{ ...cardTitleSx, mt: 2.5 }}>
                   {item.title}
                 </Typography>
-                <Typography sx={{ ...LANDING_TYPE.small, color: LANDING_COLORS.textOnDarkMuted }}>
-                  {item.description}
-                </Typography>
-              </Stack>
-            </Box>
-          ))}
+                <Typography sx={cardBodySx}>{item.description}</Typography>
+              </Box>
+            )
+          )}
         </Box>
       </Box>
 
+      {/* rounded-2xl border border-white/15 bg-white/[0.06] px-5 py-4 text-sm leading-6 text-blue-100 */}
       <Box
         sx={{
-          mt: { xs: 4, md: 6 },
-          p: { xs: 2, md: 2.5 },
-          borderRadius: LANDING_RADIUS.md,
-          bgcolor: 'rgba(255,255,255,0.08)',
-          border: `1px solid ${LANDING_COLORS.navyCardBorder}`,
+          mt: 5,
+          px: 2.5,
+          py: 2,
+          borderRadius: LANDING_RADIUS['2xl'],
+          border: '1px solid rgba(255, 255, 255, 0.15)',
+          bgcolor: 'rgba(255, 255, 255, 0.06)',
         }}
       >
-        <Typography sx={{ fontSize: 13, lineHeight: 1.6, color: LANDING_COLORS.textOnDarkMuted }}>
+        <Typography sx={{ ...LANDING_TYPE.small, color: LANDING_COLORS.blue100 }}>
           <Box component="strong" sx={{ color: LANDING_COLORS.white }}>
             Important:
           </Box>{' '}

@@ -10,37 +10,30 @@ export const HERO_CONTENT = {
   description:
     'Whether you need staff for a care setting or support at home, post your requirements and compare bids from relevant agencies, home care providers and independent professionals. Review rates, experience, feedback and verified credentials in one place.',
   notes: [
-    { icon: 'solar:scale-bold', label: 'Compare options, not just response times' },
-    { icon: 'solar:user-check-rounded-bold', label: 'You choose who covers the shift' },
+    { icon: 'tempy:check', label: 'Compare options, not just response times' },
+    { icon: 'tempy:check', label: 'You choose who covers the shift' },
   ],
+  // `tone` picks the initial's circle color: blue-100 for the agency, sky-100 for the professional.
   bids: [
-    {
-      avatar: `${CONFIG.site.basePath}/assets/images/landing/avatar-agency.svg`,
-      label: 'Agency bid',
-      chip: 'Rate · profile',
-    },
-    {
-      avatar: `${CONFIG.site.basePath}/assets/images/landing/avatar-professional.svg`,
-      label: 'Professional bid',
-      chip: 'Reviews · checks',
-    },
+    { initial: 'A', tone: 'blue', label: 'Agency bid', chip: 'Rate · profile' },
+    { initial: 'P', tone: 'sky', label: 'Professional bid', chip: 'Reviews · checks' },
   ],
   bidsFootnote: 'Illustrative example. Bids and availability vary by shift.',
 };
 
 export const HIGHLIGHTS = [
   {
-    icon: 'solar:users-group-rounded-linear',
+    icon: 'tempy:users',
     title: 'More choice for every shift',
     description: 'Invite competing bids from agencies and independent professionals in one place.',
   },
   {
-    icon: 'solar:star-linear',
+    icon: 'tempy:star',
     title: 'Choose on quality and fit',
     description: 'Review relevant experience, qualifications, ratings and rates before deciding.',
   },
   {
-    icon: 'solar:shield-check-linear',
+    icon: 'tempy:shield-check',
     title: 'Compliance built into the process',
     description: 'Credential and shift-rule checks help prevent ineligible bookings.',
   },
@@ -48,25 +41,25 @@ export const HIGHLIGHTS = [
 
 export const STEPS = [
   {
-    icon: 'solar:calendar-add-linear',
+    icon: 'tempy:calendar-check',
     title: 'Post the shift once',
     description:
       'Share the role, dates, location and requirements with the relevant staffing network.',
   },
   {
-    icon: 'solar:chat-square-like-linear',
+    icon: 'tempy:message-square-text',
     title: 'Receive bids',
     description:
       "Agencies and eligible independent professionals can respond with rates and relevant details. Professionals may work through an agency, directly with a customer as self-employed, or under Tempy's banner, depending on the preferred arrangement.",
   },
   {
-    icon: 'solar:star-linear',
+    icon: 'tempy:star',
     title: 'Compare and choose',
     description:
       'Assess each bid by rate, profile, experience, reviews and relevant compliance information. You stay in control.',
   },
   {
-    icon: 'solar:clock-circle-linear',
+    icon: 'tempy:clock-3',
     title: 'Manage the booking',
     description:
       'Keep shift details, communication and attendance information together in your workflow.',
@@ -75,7 +68,7 @@ export const STEPS = [
 
 export const FLEXIBILITY = [
   {
-    icon: 'solar:calendar-linear',
+    icon: 'tempy:calendar-check',
     title: 'Post multiple shifts',
     description:
       'Create several shift requests at once, rather than repeating the same steps one by one.',
@@ -83,22 +76,22 @@ export const FLEXIBILITY = [
     highlighted: true,
   },
   {
-    icon: 'solar:checklist-minimalistic-linear',
+    icon: 'tempy:wallet-cards',
     title: 'Choose how bookings are made',
     description:
       'Agree rates with an agency or professional, then choose to auto-book within those terms or review available staff and select each person yourself.',
   },
   {
-    icon: 'solar:verified-check-linear',
+    icon: 'tempy:badge-check',
     title: 'Verified attendance and timesheets',
     description:
       'No more lost, unconfirmed or unsigned timesheets. Electronic timesheets are verified and time-stamped, with attendance linked to the worker’s profile. The person agreed for the shift must be the one who attends; an agency that sends someone else is marked down.',
   },
   {
-    icon: 'solar:case-round-linear',
+    icon: 'tempy:briefcase-medical',
     title: 'Temp-to-perm pathway',
     description:
-      'Where both sides agree, a temporary placement could lead to a permanent role after a defined period. Make requirements and current status easy to review when comparing bids. The standard period is 12 weeks and can be adjusted by agreement.',
+      'Where both sides agree, a temporary placement could lead to a permanent role after a defined period. The standard period is 12 weeks and can be adjusted by agreement.',
   },
 ];
 
@@ -116,31 +109,31 @@ export const SAFEGUARDS_CONTENT = {
 
 export const SAFEGUARDS = [
   {
-    icon: 'solar:document-text-linear',
+    icon: 'tempy:file-check',
     title: 'Right to work checks',
     description:
       'The platform blocks shift acceptance if the required right-to-work status is missing or if the shift would take the worker over their permitted right-to-work hours.',
   },
   {
-    icon: 'solar:shield-user-linear',
+    icon: 'tempy:shield-check',
     title: 'DBS and identity checks',
     description:
       'Required DBS and identity information is checked as part of verification. Make requirements and current status easy to review when comparing bids.',
   },
   {
-    icon: 'solar:diploma-linear',
+    icon: 'tempy:book-check',
     title: 'Training and qualifications',
     description:
       'Verified training and qualification details help you assess whether a professional matches the needs of the role.',
   },
   {
-    icon: 'solar:moon-sleep-linear',
+    icon: 'tempy:clock-3',
     title: 'Rest-aware shift checks',
     description:
       'The platform blocks back-to-back bookings where a night shift is followed by a day shift, helping protect time for rest between shifts.',
   },
   {
-    icon: 'solar:danger-triangle-linear',
+    icon: 'tempy:lock-keyhole',
     title: 'Concerns are taken seriously',
     description:
       'If a concern or complaint is raised, the worker is blocked from accepting shifts while the matter is reviewed and until it is resolved. This precaution does not, by itself, mean that a complaint has been upheld.',
@@ -154,19 +147,19 @@ export const QUALITY_CONTENT = {
   description:
     'A low rate alone does not tell you whether someone is right for a shift. Tempy helps bring relevant profile details and reviews alongside each offer, so your team can weigh experience, qualifications, suitability and cost before confirming cover.',
   bullets: [
-    { icon: 'solar:transfer-horizontal-bold', label: 'Compare bids side by side and make the final selection.' },
-    { icon: 'solar:medal-ribbons-star-bold', label: 'Build confidence through reviews and relevant work history.' },
-    { icon: 'solar:shield-check-bold', label: 'Keep compliance information part of the decision.' },
+    { icon: 'tempy:check', label: 'Compare bids side by side and make the final selection.' },
+    { icon: 'tempy:check', label: 'Build confidence through reviews and relevant work history.' },
+    { icon: 'tempy:check', label: 'Keep compliance information part of the decision.' },
   ],
   cards: [
     {
-      icon: 'solar:star-linear',
+      icon: 'tempy:star',
       title: 'Reviews with context',
       description:
-        'Use feedback and relevant history as part of a wider assessment, alongside credentials and role fit.',
+        'Use feedback and attendance history as part of a wider assessment, alongside credentials and role fit.',
     },
     {
-      icon: 'solar:graph-up-linear',
+      icon: 'tempy:badge-check',
       title: 'Quality made visible',
       description:
         'Give reliable, well-qualified professionals a clearer way to demonstrate their experience.',
@@ -183,35 +176,35 @@ export const AUDIENCES_CONTENT = {
 
 export const AUDIENCES = [
   {
-    icon: 'solar:buildings-2-linear',
+    icon: 'tempy:building-2',
     title: 'Care homes, clinics & hospitals',
     description:
       'Post one or more staffing shifts, compare bids from agencies and professionals, and choose cover that fits your setting and requirements.',
     linkLabel: 'Find staff',
   },
   {
-    icon: 'solar:heart-linear',
+    icon: 'tempy:heart-handshake',
     title: 'Home care providers',
     description:
       'Connect with people seeking care at home, respond to their requirements and present the services and support you can provide.',
     linkLabel: 'Join as a home care provider',
   },
   {
-    icon: 'solar:user-heart-linear',
+    icon: 'tempy:users',
     title: 'People seeking home care',
     description:
       'Share the care you are looking for, compare responses from home care providers and review details before choosing the support that suits you.',
     linkLabel: 'Find home care',
   },
   {
-    icon: 'solar:case-minimalistic-linear',
+    icon: 'tempy:briefcase-medical',
     title: 'Staffing agencies',
     description:
       'See relevant shift opportunities, submit bids and manage staffing activity in a care-focused marketplace.',
     linkLabel: 'Join as an agency',
   },
   {
-    icon: 'solar:stethoscope-linear',
+    icon: 'tempy:badge-check',
     title: 'Care professionals',
     description:
       'Set your availability, find local opportunities and bid on shifts suited to your skills and credentials.',
@@ -246,10 +239,10 @@ export const WORKFLOW_CONTENT = {
   description:
     'Keep bids, confirmations, communications, attendance records and timesheet approvals in one place, helping teams stay organised from start to finish.',
   tiles: [
-    { icon: 'solar:calendar-linear', label: 'Shifts' },
-    { icon: 'solar:tag-price-linear', label: 'Bids' },
-    { icon: 'solar:clock-circle-linear', label: 'Attendance' },
-    { icon: 'solar:document-text-linear', label: 'Timesheets' },
+    { icon: 'tempy:calendar-check', label: 'Shifts' },
+    { icon: 'tempy:message-square-text', label: 'Bids' },
+    { icon: 'tempy:clock-3', label: 'Attendance' },
+    { icon: 'tempy:wallet-cards', label: 'Timesheets' },
   ],
 };
 

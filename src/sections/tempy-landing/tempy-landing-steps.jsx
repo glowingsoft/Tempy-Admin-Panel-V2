@@ -9,6 +9,7 @@ import { LANDING_SECTION_IDS } from './tempy-landing-nav-utils';
 import { TempyLandingSection, TempyLandingHeading } from './tempy-landing-section';
 import {
   LANDING_TYPE,
+  LANDING_FONTS,
   landingCardSx,
   LANDING_COLORS,
   landingIconBadgeSx,
@@ -16,48 +17,48 @@ import {
 
 export function TempyLandingSteps() {
   return (
-    <TempyLandingSection id={LANDING_SECTION_IDS.howItWorks} bgcolor={LANDING_COLORS.sectionBg}>
+    <TempyLandingSection id={LANDING_SECTION_IDS.howItWorks}>
       <TempyLandingHeading
         eyebrow="One request. A clearer choice."
         title="A clearer way to find care and staffing"
         subtitle="Tempy brings care requirements and provider offers together, so you can spend less time chasing replies and more time making an informed choice."
+        subtitleLarge
       />
 
       <Box
         sx={{
+          mt: 6,
           display: 'grid',
-          gridTemplateColumns: { xs: '1fr', sm: 'repeat(2, 1fr)', md: 'repeat(4, 1fr)' },
-          gap: { xs: 2, md: 3 },
+          gridTemplateColumns: { xs: '1fr', md: 'repeat(2, 1fr)', xl: 'repeat(4, 1fr)' },
+          gap: 2.5,
         }}
       >
         {STEPS.map((step, index) => (
-          <Box key={step.title} sx={{ ...landingCardSx, position: 'relative' }}>
-            <Typography
-              aria-hidden
-              sx={{
-                position: 'absolute',
-                top: 16,
-                right: 20,
-                fontSize: 40,
-                fontWeight: 800,
-                lineHeight: 1,
-                color: LANDING_COLORS.primarySoft,
-              }}
-            >
-              {String(index + 1).padStart(2, '0')}
-            </Typography>
-
-            <Stack spacing={2}>
+          <Box key={step.title} component="article" sx={landingCardSx}>
+            <Stack direction="row" alignItems="center" justifyContent="space-between">
               <Box sx={landingIconBadgeSx}>
-                <Iconify icon={step.icon} width={22} />
+                <Iconify icon={step.icon} width={23} />
               </Box>
-              <Typography sx={{ ...LANDING_TYPE.cardTitle, color: LANDING_COLORS.navy }}>
-                {step.title}
-              </Typography>
-              <Typography sx={{ ...LANDING_TYPE.small, color: LANDING_COLORS.textSecondary }}>
-                {step.description}
+              <Typography
+                aria-hidden
+                sx={{
+                  fontFamily: LANDING_FONTS.heading,
+                  fontSize: 36,
+                  lineHeight: '40px',
+                  fontWeight: 800,
+                  color: LANDING_COLORS.sky100,
+                }}
+              >
+                {String(index + 1).padStart(2, '0')}
               </Typography>
             </Stack>
+
+            <Typography component="h3" sx={{ ...LANDING_TYPE.cardTitle, mt: 2.5, color: LANDING_COLORS.navy }}>
+              {step.title}
+            </Typography>
+            <Typography sx={{ ...LANDING_TYPE.small, mt: 1, color: LANDING_COLORS.slate600 }}>
+              {step.description}
+            </Typography>
           </Box>
         ))}
       </Box>

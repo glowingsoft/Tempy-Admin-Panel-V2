@@ -1,6 +1,5 @@
 import Box from '@mui/material/Box';
 import Link from '@mui/material/Link';
-import Stack from '@mui/material/Stack';
 import Typography from '@mui/material/Typography';
 
 import { paths } from 'src/routes/paths';
@@ -13,98 +12,103 @@ import { TempyLandingSection, TempyLandingHeading } from './tempy-landing-sectio
 import { AUDIENCES, WORK_ROUTES, AUDIENCES_CONTENT } from './tempy-landing-content';
 import {
   LANDING_TYPE,
+  LANDING_FONTS,
   landingCardSx,
   LANDING_COLORS,
   LANDING_RADIUS,
   landingEyebrowSx,
+  landingArrowLinkSx,
   landingIconBadgeSx,
 } from './tempy-landing-theme';
 
 export function TempyLandingAudiences() {
   return (
-    <TempyLandingSection id={LANDING_SECTION_IDS.whoItsFor} bgcolor={LANDING_COLORS.sectionBg}>
+    <TempyLandingSection id={LANDING_SECTION_IDS.whoItsFor} bgcolor={LANDING_COLORS.slate50}>
       <TempyLandingHeading align="left" {...AUDIENCES_CONTENT} />
 
       <Box
         sx={{
+          mt: 5,
           display: 'grid',
-          gridTemplateColumns: { xs: '1fr', sm: 'repeat(2, 1fr)', md: 'repeat(3, 1fr)' },
-          gap: { xs: 2, md: 3 },
+          gridTemplateColumns: { xs: '1fr', md: 'repeat(2, 1fr)', xl: 'repeat(3, 1fr)' },
+          gap: 2.5,
         }}
       >
         {AUDIENCES.map((item) => (
-          <Stack key={item.title} spacing={2} sx={landingCardSx}>
+          // rounded-3xl border border-slate-200 bg-white p-7 shadow-sm
+          <Box key={item.title} component="article" sx={{ ...landingCardSx, p: 3.5 }}>
             <Box sx={landingIconBadgeSx}>
-              <Iconify icon={item.icon} width={22} />
+              <Iconify icon={item.icon} width={24} />
             </Box>
-            <Typography sx={{ ...LANDING_TYPE.cardTitle, color: LANDING_COLORS.navy }}>
+            <Typography
+              component="h3"
+              sx={{ ...LANDING_TYPE.cardTitle, mt: 2.5, fontSize: 20, lineHeight: '28px', color: LANDING_COLORS.navy }}
+            >
               {item.title}
             </Typography>
-            <Typography sx={{ ...LANDING_TYPE.small, color: LANDING_COLORS.textSecondary, flex: 1 }}>
+            <Typography sx={{ ...LANDING_TYPE.small, mt: 1, color: LANDING_COLORS.slate600 }}>
               {item.description}
             </Typography>
             <Link
               component={RouterLink}
               href={paths.auth.jwt.signUp}
               underline="none"
-              sx={{
-                display: 'inline-flex',
-                alignItems: 'center',
-                gap: 0.5,
-                fontSize: 14,
-                fontWeight: 700,
-                color: LANDING_COLORS.primary,
-                '&:hover': { color: LANDING_COLORS.primaryDark, gap: 1 },
-                transition: 'gap 0.2s',
-              }}
+              sx={{ ...landingArrowLinkSx, mt: 3 }}
             >
               {item.linkLabel}
-              <Iconify icon="solar:arrow-right-linear" width={16} />
+              <Iconify icon="tempy:arrow-right" width={16} />
             </Link>
-          </Stack>
+          </Box>
         ))}
       </Box>
 
+      {/* mt-8 rounded-3xl border border-sky-100 bg-white p-6 sm:p-8 */}
       <Box
         sx={{
-          mt: { xs: 4, md: 5 },
-          p: { xs: 2.5, md: 4 },
+          mt: 4,
+          p: { xs: 3, sm: 4 },
+          borderRadius: LANDING_RADIUS['3xl'],
+          border: `1px solid ${LANDING_COLORS.sky100}`,
           bgcolor: LANDING_COLORS.white,
-          border: `1px solid ${LANDING_COLORS.border}`,
-          borderRadius: LANDING_RADIUS.lg,
         }}
       >
-        <Stack spacing={1.25} sx={{ maxWidth: 720, mb: 3 }}>
+        <Box sx={{ maxWidth: 672 }}>
           <Typography sx={landingEyebrowSx}>{WORK_ROUTES.eyebrow}</Typography>
-          <Typography component="h3" sx={{ ...LANDING_TYPE.h3, color: LANDING_COLORS.navy }}>
+          <Typography
+            component="h3"
+            sx={{
+              mt: 1.5,
+              fontFamily: LANDING_FONTS.heading,
+              fontSize: { xs: 20, sm: 24 },
+              lineHeight: { xs: '28px', sm: '32px' },
+              fontWeight: 800,
+              color: LANDING_COLORS.navy,
+            }}
+          >
             {WORK_ROUTES.title}
           </Typography>
-          <Typography sx={{ ...LANDING_TYPE.small, color: LANDING_COLORS.textSecondary }}>
+          <Typography sx={{ ...LANDING_TYPE.small, mt: 1.5, color: LANDING_COLORS.slate600 }}>
             {WORK_ROUTES.description}
           </Typography>
-        </Stack>
+        </Box>
 
-        <Box
-          sx={{
-            display: 'grid',
-            gridTemplateColumns: { xs: '1fr', md: 'repeat(3, 1fr)' },
-            gap: 2,
-          }}
-        >
+        <Box sx={{ mt: 3, display: 'grid', gridTemplateColumns: { xs: '1fr', sm: 'repeat(3, 1fr)' }, gap: 1.5 }}>
           {WORK_ROUTES.options.map((option) => (
-            <Box
-              key={option.title}
-              sx={{
-                p: 2,
-                borderRadius: LANDING_RADIUS.sm,
-                bgcolor: LANDING_COLORS.primarySofter,
-                border: `1px solid ${LANDING_COLORS.border}`,
-              }}
-            >
-              <Typography sx={{ fontSize: 14, fontWeight: 700, color: LANDING_COLORS.navy, mb: 0.5 }}>
+            // rounded-2xl bg-tempy-ice p-4
+            <Box key={option.title} sx={{ p: 2, borderRadius: LANDING_RADIUS['2xl'], bgcolor: LANDING_COLORS.ice }}>
+              <Typography
+                component="h4"
+                sx={{
+                  fontFamily: LANDING_FONTS.heading,
+                  fontSize: 14,
+                  lineHeight: '20px',
+                  fontWeight: 700,
+                  color: LANDING_COLORS.navy,
+                }}
+              >
                 {option.title}
               </Typography>
-              <Typography sx={{ fontSize: 13, lineHeight: 1.55, color: LANDING_COLORS.textSecondary }}>
+              <Typography sx={{ mt: 0.5, fontSize: 12, lineHeight: '20px', color: LANDING_COLORS.slate600 }}>
                 {option.description}
               </Typography>
             </Box>

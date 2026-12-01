@@ -2,8 +2,11 @@ import { useState, useEffect } from 'react';
 import { useLocation } from 'react-router-dom';
 
 import Box from '@mui/material/Box';
+import { ThemeProvider } from '@mui/material/styles';
 
 import { SplashScreen } from 'src/components/loading-screen';
+
+import '../tempy-landing-icons';
 
 import { TempyLandingCta } from '../tempy-landing-cta';
 import { TempyLandingHero } from '../tempy-landing-hero';
@@ -12,17 +15,39 @@ import { TempyLandingSteps } from '../tempy-landing-steps';
 import { TempyLandingNavbar } from '../tempy-landing-navbar';
 import { TempyLandingFooter } from '../tempy-landing-footer';
 import { TempyLandingQuality } from '../tempy-landing-quality';
-import { LANDING_COLORS } from '../tempy-landing-theme';
+import { LANDING_FONTS, LANDING_COLORS } from '../tempy-landing-theme';
 import { TempyLandingWorkflow } from '../tempy-landing-workflow';
 import { TempyLandingAudiences } from '../tempy-landing-audiences';
 import { TempyLandingHighlights } from '../tempy-landing-highlights';
 import { TempyLandingSafeguards } from '../tempy-landing-safeguards';
 import { scrollToLandingSection } from '../tempy-landing-nav-utils';
 import { TempyLandingFlexibility } from '../tempy-landing-flexibility';
-import { HERO_CONTENT, LANDING_HERO_IMAGE } from '../tempy-landing-content';
+import { LANDING_HERO_IMAGE } from '../tempy-landing-content';
 
 /** Images that must be ready before the landing page is revealed. */
-const CRITICAL_IMAGES = [LANDING_HERO_IMAGE, ...HERO_CONTENT.bids.map((bid) => bid.avatar)];
+const CRITICAL_IMAGES = [LANDING_HERO_IMAGE];
+
+/**
+ * Scoped theme: Inter becomes the default font for every MUI text component on the
+ * landing page only. Headings opt into Manrope through LANDING_TYPE / sx, which wins
+ * over these style overrides.
+ */
+const withBodyFont = (outerTheme, name) => ({
+  ...outerTheme.components?.[name],
+  styleOverrides: {
+    ...outerTheme.components?.[name]?.styleOverrides,
+    root: { fontFamily: LANDING_FONTS.body },
+  },
+});
+
+const withLandingFonts = (outerTheme) => ({
+  ...outerTheme,
+  typography: { ...outerTheme.typography, fontFamily: LANDING_FONTS.body },
+  components: {
+    ...outerTheme.components,
+    MuiTypography: withBodyFont(outerTheme, 'MuiTypography'),
+  },
+});
 
 /** Never keep the splash up longer than this, even on a slow network. */
 const MAX_SPLASH_MS = 5000;
@@ -89,7 +114,7 @@ export function TempyLandingView() {
   }, [hash, ready]);
 
   return (
-    <>
+    <ThemeProvider theme={withLandingFonts}>
       {!ready && <SplashScreen />}
 
       <Box
@@ -97,8 +122,11 @@ export function TempyLandingView() {
           minHeight: '100vh',
           display: 'flex',
           flexDirection: 'column',
-          bgcolor: LANDING_COLORS.pageBg,
-          color: LANDING_COLORS.textPrimary,
+          fontFamily: LANDING_FONTS.body,
+          bgcolor: LANDING_COLORS.white,
+          color: LANDING_COLORS.ink,
+          WebkitFontSmoothing: 'antialiased',
+          MozOsxFontSmoothing: 'grayscale',
           overflowX: 'hidden',
         }}
       >
@@ -119,6 +147,6 @@ export function TempyLandingView() {
 
         <TempyLandingFooter />
       </Box>
-    </>
+    </ThemeProvider>
   );
 }

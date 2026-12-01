@@ -1,5 +1,4 @@
 import Box from '@mui/material/Box';
-import Stack from '@mui/material/Stack';
 import Typography from '@mui/material/Typography';
 
 import {
@@ -15,7 +14,7 @@ export function TempyLandingContainer({ children, sx }) {
   return <Box sx={{ ...LANDING_CONTAINER_SX, ...sx }}>{children}</Box>;
 }
 
-export function TempyLandingSection({ id, bgcolor = LANDING_COLORS.pageBg, children, sx }) {
+export function TempyLandingSection({ id, bgcolor = LANDING_COLORS.white, children, sx }) {
   return (
     <Box
       component="section"
@@ -27,38 +26,25 @@ export function TempyLandingSection({ id, bgcolor = LANDING_COLORS.pageBg, child
   );
 }
 
-export function TempyLandingHeading({
-  eyebrow,
-  title,
-  subtitle,
-  align = 'center',
-  dark = false,
-  sx,
-}) {
+/**
+ * Eyebrow + h2 + subtitle block.
+ * Centered: max-w-3xl (768px). Left aligned: max-w-2xl (672px).
+ */
+export function TempyLandingHeading({ eyebrow, title, subtitle, subtitleLarge = false, align = 'center', sx }) {
   const centered = align === 'center';
 
   return (
-    <Stack
-      spacing={1.5}
+    <Box
       sx={{
         textAlign: align,
-        alignItems: centered ? 'center' : 'flex-start',
-        maxWidth: centered ? 720 : 640,
+        maxWidth: centered ? 768 : 672,
         mx: centered ? 'auto' : 0,
-        mb: { xs: 5, md: 7 },
         ...sx,
       }}
     >
-      {eyebrow && (
-        <Typography sx={{ ...landingEyebrowSx, ...(dark && { color: '#8EC1FF' }) }}>
-          {eyebrow}
-        </Typography>
-      )}
+      {eyebrow && <Typography sx={landingEyebrowSx}>{eyebrow}</Typography>}
 
-      <Typography
-        component="h2"
-        sx={{ ...LANDING_TYPE.h2, color: dark ? LANDING_COLORS.textOnDark : LANDING_COLORS.navy }}
-      >
+      <Typography component="h2" sx={{ ...LANDING_TYPE.h2, mt: 2, color: LANDING_COLORS.navy }}>
         {title}
       </Typography>
 
@@ -66,12 +52,15 @@ export function TempyLandingHeading({
         <Typography
           sx={{
             ...LANDING_TYPE.body,
-            color: dark ? LANDING_COLORS.textOnDarkMuted : LANDING_COLORS.textSecondary,
+            mt: 2,
+            color: LANDING_COLORS.slate600,
+            // sm:text-lg (18px / 28px)
+            ...(subtitleLarge && { fontSize: { xs: 16, sm: 18 } }),
           }}
         >
           {subtitle}
         </Typography>
       )}
-    </Stack>
+    </Box>
   );
 }
