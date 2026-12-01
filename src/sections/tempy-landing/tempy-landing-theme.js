@@ -4,125 +4,169 @@
  * Self-contained design tokens for the public landing page only.
  * Nothing here touches the global MUI theme (src/theme), so dashboards,
  * auth pages and legal pages are unaffected.
+ *
+ * Values mirror the client's reference site (Tailwind v4 build): the `tempy-*`
+ * brand colors plus the Tailwind slate / sky / blue shades it uses, converted to hex.
+ * Tailwind's spacing unit is 4px, which equals MUI's spacing unit of 8px / 2, so a
+ * Tailwind `p-6` (24px) is MUI `p: 3`.
  */
 
+import '@fontsource/manrope/700.css';
+import '@fontsource/manrope/800.css';
+
+export const LANDING_FONTS = {
+  heading: '"Manrope", ui-sans-serif, system-ui, sans-serif',
+  // The reference site asks for Inter but never loads it, so visitors see the
+  // system UI font (Segoe UI on Windows). We match what they actually see.
+  body: 'ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif',
+};
+
 export const LANDING_COLORS = {
-  navy: '#0B2F5B',
-  navyDeep: '#08254A',
-  footerBg: '#020618',
-  navyCard: 'rgba(255, 255, 255, 0.06)',
-  navyCardBorder: 'rgba(255, 255, 255, 0.12)',
-  primary: '#1565D8',
-  primaryDark: '#0F4FB0',
-  primarySoft: '#EAF2FD',
-  primarySofter: '#F4F8FE',
-  pageBg: '#FFFFFF',
-  sectionBg: '#F5F8FC',
-  textPrimary: '#0F1E36',
-  textSecondary: '#5B6B82',
-  textOnDark: '#FFFFFF',
-  textOnDarkMuted: 'rgba(255, 255, 255, 0.72)',
-  border: '#E3EAF3',
-  success: '#1E9E6A',
+  // Brand (tempy-*)
+  navy: '#0B3D70',
+  primary: '#1D72BD',
+  sky: '#A8DCF8',
+  ice: '#EFF8FD',
+  ink: '#142B40',
+
+  // Tailwind shades used by the reference site
+  slate50: '#F8FAFC',
+  slate100: '#F1F5F9',
+  slate200: '#E2E8F0',
+  slate300: '#CAD5E2',
+  slate400: '#90A1B9',
+  slate500: '#62748E',
+  slate600: '#45556C',
+  slate700: '#314158',
+  slate950: '#020618',
+  sky50: '#F0F9FF',
+  sky100: '#DFF2FE',
+  sky200: '#B8E6FE',
+  sky300: '#74D4FF',
+  blue100: '#DBEAFE',
+
   white: '#FFFFFF',
 };
 
 export const LANDING_GRADIENTS = {
-  hero: `linear-gradient(180deg, #FFFFFF 0%, #EEF5FE 100%)`,
-  workflowBanner: `linear-gradient(120deg, ${LANDING_COLORS.navy} 0%, ${LANDING_COLORS.primary} 100%)`,
+  // bg-gradient-to-br from-white via-tempy-ice to-sky-100
+  hero: `linear-gradient(to bottom right, ${LANDING_COLORS.white}, ${LANDING_COLORS.ice}, ${LANDING_COLORS.sky100})`,
+  // bg-gradient-to-br from-tempy-navy to-tempy-blue
+  workflowBanner: `linear-gradient(to bottom right, ${LANDING_COLORS.navy}, ${LANDING_COLORS.primary})`,
 };
 
+/** Tailwind shadow scale. */
 export const LANDING_SHADOWS = {
-  card: '0 1px 2px rgba(15, 30, 54, 0.04), 0 8px 24px rgba(15, 30, 54, 0.06)',
-  cardHover: '0 4px 8px rgba(15, 30, 54, 0.06), 0 16px 40px rgba(15, 30, 54, 0.10)',
-  floating: '0 12px 40px rgba(15, 30, 54, 0.18)',
-  nav: '0 2px 16px rgba(15, 30, 54, 0.08)',
+  sm: '0 1px 3px 0 rgba(0, 0, 0, 0.1), 0 1px 2px -1px rgba(0, 0, 0, 0.1)',
+  lgBlue: '0 10px 15px -3px rgba(28, 57, 142, 0.15), 0 4px 6px -4px rgba(28, 57, 142, 0.15)',
+  xl: '0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.1)',
+  heroImage: '0 25px 50px -12px rgba(11, 61, 112, 0.15)',
 };
 
+/** Tailwind radius scale. */
 export const LANDING_RADIUS = {
-  sm: '10px',
-  md: '16px',
-  lg: '24px',
+  xl: '12px',
+  '2xl': '16px',
+  '3xl': '24px',
+  banner: '32px',
   pill: '999px',
 };
 
-export const LANDING_NAV_HEIGHT = 72;
+/** py-3.5 (14px) around a 40px logo. */
+export const LANDING_NAV_HEIGHT = 68;
 
+/** mx-auto max-w-7xl px-5 sm:px-8 */
 export const LANDING_CONTAINER_SX = {
-  width: '90%',
-  maxWidth: 1440,
+  width: 1,
+  maxWidth: 1280 + 64,
   mx: 'auto',
+  px: { xs: 2.5, sm: 4 },
 };
 
+/** py-20 sm:py-24 */
 export const LANDING_SECTION_PADDING_SX = {
-  py: { xs: 8, md: 12 },
+  py: { xs: 10, sm: 12 },
 };
 
 export const LANDING_TYPE = {
+  // text-4xl sm:text-5xl lg:text-[3.75rem] leading-[1.07] font-extrabold tracking-tight
   h1: {
-    fontSize: { xs: 34, sm: 44, md: 52, lg: 58 },
-    lineHeight: 1.1,
+    fontFamily: LANDING_FONTS.heading,
+    fontSize: { xs: 36, sm: 48, lg: 60 },
+    lineHeight: 1.07,
     fontWeight: 800,
-    letterSpacing: '-0.02em',
+    letterSpacing: '-0.025em',
   },
+  // text-3xl sm:text-4xl font-extrabold tracking-tight
   h2: {
-    fontSize: { xs: 26, sm: 32, md: 38 },
-    lineHeight: 1.2,
+    fontFamily: LANDING_FONTS.heading,
+    fontSize: { xs: 30, sm: 36 },
+    lineHeight: { xs: 1.2, sm: 1.11 },
     fontWeight: 800,
-    letterSpacing: '-0.01em',
+    letterSpacing: '-0.025em',
   },
-  h3: {
-    fontSize: { xs: 18, md: 20 },
-    lineHeight: 1.35,
-    fontWeight: 700,
-  },
+  // text-lg font-bold
   cardTitle: {
-    fontSize: 16,
-    lineHeight: 1.4,
+    fontFamily: LANDING_FONTS.heading,
+    fontSize: 18,
+    lineHeight: 1.55,
     fontWeight: 700,
   },
+  // text-base leading-7
   body: {
-    fontSize: { xs: 15, md: 16 },
-    lineHeight: 1.65,
+    fontSize: 16,
+    lineHeight: '28px',
   },
+  // text-sm leading-6
   small: {
     fontSize: 14,
-    lineHeight: 1.6,
+    lineHeight: '24px',
   },
 };
 
+// text-xs font-extrabold uppercase tracking-[0.2em] text-tempy-blue
 export const landingEyebrowSx = {
   fontSize: 12,
-  fontWeight: 700,
-  letterSpacing: '0.12em',
+  lineHeight: '16px',
+  fontWeight: 800,
+  letterSpacing: '0.2em',
   textTransform: 'uppercase',
   color: LANDING_COLORS.primary,
 };
 
+// rounded-3xl border border-slate-200 bg-white p-6 shadow-sm
 export const landingCardSx = {
   height: 1,
-  p: { xs: 2.5, md: 3 },
+  p: 3,
   bgcolor: LANDING_COLORS.white,
-  border: `1px solid ${LANDING_COLORS.border}`,
-  borderRadius: LANDING_RADIUS.md,
-  boxShadow: LANDING_SHADOWS.card,
-  transition: 'transform 0.25s ease, box-shadow 0.25s ease',
-  '&:hover': {
-    transform: 'translateY(-4px)',
-    boxShadow: LANDING_SHADOWS.cardHover,
-  },
+  border: `1px solid ${LANDING_COLORS.slate200}`,
+  borderRadius: LANDING_RADIUS['3xl'],
+  boxShadow: LANDING_SHADOWS.sm,
 };
 
+// grid h-12 w-12 place-items-center rounded-2xl bg-tempy-ice text-tempy-blue
 export const landingIconBadgeSx = {
-  width: 44,
-  height: 44,
+  width: 48,
+  height: 48,
   flexShrink: 0,
+  display: 'grid',
+  placeItems: 'center',
+  borderRadius: LANDING_RADIUS['2xl'],
+  bgcolor: LANDING_COLORS.ice,
+  color: LANDING_COLORS.primary,
+};
+
+// Plain-text link with an arrow: text-sm font-bold text-tempy-blue hover:text-tempy-navy
+export const landingArrowLinkSx = {
   display: 'inline-flex',
   alignItems: 'center',
-  justifyContent: 'center',
-  borderRadius: LANDING_RADIUS.sm,
-  bgcolor: LANDING_COLORS.primarySoft,
+  gap: 1,
+  fontSize: 14,
+  lineHeight: '20px',
+  fontWeight: 700,
   color: LANDING_COLORS.primary,
+  transition: 'color 0.15s',
+  '&:hover': { color: LANDING_COLORS.navy },
 };
 
 /**
