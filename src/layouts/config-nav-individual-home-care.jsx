@@ -18,9 +18,9 @@ export const navDataIndividualHomeCare = [
         children: [
           { title: 'Created Jobs', path: paths.dashboard.individualHomeCare.jobs.created },
           { title: 'Job Bids', countKey: 'jobBids', path: paths.dashboard.individualHomeCare.jobs.bids },
-          { title: 'Agreed rates', countKey: 'agreedRates', path: paths.dashboard.individualHomeCare.jobs.agreedRates },
         ],
       },
+      { title: 'Agreed rates', countKey: 'agreedRates', path: paths.dashboard.individualHomeCare.jobs.agreedRates, icon: NAV_ICONS.jobTypes },
       { title: 'Chat', countKey: 'chat', path: paths.dashboard.individualHomeCare.messages, icon: NAV_ICONS.chat },
       { title: 'Contracts', countKey: 'contracts', path: paths.dashboard.individualHomeCare.contracts, icon: NAV_ICONS.contract },
       { title: 'Compliance', path: paths.dashboard.individualHomeCare.compliance, icon: NAV_ICONS.lock },

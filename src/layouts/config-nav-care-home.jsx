@@ -18,10 +18,10 @@ export const navDataCareHome = [
         children: [
           { title: 'Created Jobs', path: paths.dashboard.jobs.created },
           { title: 'Job Bids', countKey: 'jobBids', path: paths.dashboard.jobs.bids },
-          { title: 'Agreed rates', countKey: 'agreedRates', path: paths.dashboard.jobs.agreedRates },
           { title: 'Job Types', path: paths.dashboard.jobs.jobTypes },
         ],
       },
+      { title: 'Agreed rates', countKey: 'agreedRates', path: paths.dashboard.jobs.agreedRates, icon: NAV_ICONS.jobTypes },
       { title: 'Chat', countKey: 'chat', path: paths.dashboard.messages, icon: NAV_ICONS.chat },
       { title: 'Contracts', countKey: 'contracts', path: paths.dashboard.contracts, icon: NAV_ICONS.contract },
       { title: 'Hiring and Onboarding', countKey: 'permanentHires', path: paths.dashboard.permanentHires, icon: NAV_ICONS.user },

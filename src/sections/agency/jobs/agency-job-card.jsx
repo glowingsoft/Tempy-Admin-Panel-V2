@@ -1,3 +1,5 @@
+import { useState } from 'react';
+
 import Box from '@mui/material/Box';
 import Chip from '@mui/material/Chip';
 import Stack from '@mui/material/Stack';
@@ -8,6 +10,8 @@ import AvatarGroup from '@mui/material/AvatarGroup';
 
 import { Iconify } from 'src/components/iconify';
 import { fCurrency } from 'src/utils/format-number';
+
+import { PostedByProfileDialog } from './posted-by-profile-dialog';
 
 // ----------------------------------------------------------------------
 
@@ -94,8 +98,10 @@ function JobHeader({ job, onViewAllSchedules }) {
   );
 }
 
-function PostedBySection({ postedBy }) {
+function PostedBySection({ postedBy, job = null }) {
+  const [profileOpen, setProfileOpen] = useState(false);
   const isCareHome = postedBy?.type === 'care_home';
+  const canViewProfile = Boolean(String(postedBy?.id || job?.customerId || '').trim());
 
   return (
     <Box>
@@ -123,8 +129,28 @@ function PostedBySection({ postedBy }) {
             {postedBy.name?.[0]}
           </Avatar>
         )}
-        <Typography variant="body2">{postedBy.name}</Typography>
+        <Stack spacing={0.25} sx={{ minWidth: 0 }}>
+          <Typography variant="body2">{postedBy.name}</Typography>
+          {canViewProfile ? (
+            <Button
+              size="small"
+              variant="text"
+              color="primary"
+              onClick={() => setProfileOpen(true)}
+              sx={{ alignSelf: 'flex-start', minWidth: 0, px: 0, py: 0, fontWeight: 700 }}
+            >
+              View profile
+            </Button>
+          ) : null}
+        </Stack>
       </Stack>
+
+      <PostedByProfileDialog
+        open={profileOpen}
+        onClose={() => setProfileOpen(false)}
+        postedBy={postedBy}
+        job={job}
+      />
     </Box>
   );
 }
@@ -258,7 +284,7 @@ export function AgencyJobCard({
         <DetailField label="Address:" value={job.address} />
         {job.distance && <DetailField label="Distance:" value={job.distance} />}
         <DetailField label="Gender (Dependent/Care recipient)" value={job.gender} />
-        <PostedBySection postedBy={job.postedBy} />
+        <PostedBySection postedBy={job.postedBy} job={job} />
       </Stack>
 
       {variant === 'new' && (

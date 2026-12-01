@@ -25,10 +25,11 @@ export function getCompanyPaysBreaks(userId, user) {
   if (fromProfile != null) return fromProfile;
   try {
     const raw = localStorage.getItem(storageKey(userId));
-    if (raw === null || raw === undefined || raw === '') return true;
+    // Default unpaid when the customer has not set "We pay breaks".
+    if (raw === null || raw === undefined || raw === '') return false;
     return raw === '1' || raw === 'true';
   } catch {
-    return true;
+    return false;
   }
 }
 

@@ -231,6 +231,7 @@ function normalizeGender(value) {
 
 export function toApiGender(value) {
   const normalized = normalizeGender(value);
+  if (!normalized) return '';
   if (normalized === 'male') return 'Male';
   if (normalized === 'female') return 'Female';
   if (normalized === 'other') return 'Other';
@@ -516,7 +517,6 @@ export function buildCareHomeJobPayload(draft = {}, branch = null, options = {})
       return shift;
     }),
     description: text(draft.description),
-    gender: toApiGender(draft.gender),
     instructions: text(draft.instructions),
     notes: text(draft.notes || draft.careNotes),
     contactDetails: {
@@ -530,6 +530,9 @@ export function buildCareHomeJobPayload(draft = {}, branch = null, options = {})
       relationship: text(draft.emergencyRelation || draft.emergencyRelationship),
     },
   };
+
+  const gender = toApiGender(draft.gender);
+  if (gender) body.gender = gender;
 
   const rate = toJobRate(draft.hourlyRate);
   if (draft.id && draft.canEditRateAndShiftTimes !== false && rate != null) {
