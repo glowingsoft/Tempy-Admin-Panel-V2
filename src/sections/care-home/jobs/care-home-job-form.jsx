@@ -240,7 +240,7 @@ export function JobSchedulesEditor({
   schedules,
   onChange,
   lockTimes = false,
-  defaultBreakPaid = true,
+  defaultBreakPaid = false,
 }) {
   const minScheduleDate = useMemo(() => getMinJobScheduleDate(), []);
 
@@ -769,7 +769,7 @@ export function JobDraftForm({
                 placeholder="e.g. Night supervisor, physiotherapist"
                 value={getCustomJobRoleLabel(draft)}
                 onChange={(event) => {
-                  const next = event.target.value;
+                  const next = String(event.target.value || '').slice(0, 100);
                   handleFieldChange({
                     typeId: OTHER_JOB_TYPE_ID,
                     customRole: next,
@@ -778,6 +778,8 @@ export function JobDraftForm({
                     name: next,
                   });
                 }}
+                inputProps={{ maxLength: 100 }}
+                helperText={`${getCustomJobRoleLabel(draft).length}/100`}
                 InputLabelProps={{ shrink: true }}
               />
             ) : null}
@@ -938,12 +940,12 @@ export function JobDraftForm({
 
             <FormControl fullWidth size="small" sx={{ overflow: 'visible' }}>
               <InputLabel id="job-draft-gender-label" shrink sx={OUTLINED_LABEL_SX}>
-                Gender (preference if applicable)
+                Gender (optional)
               </InputLabel>
               <Select
                 labelId="job-draft-gender-label"
                 value={draft.gender || ''}
-                label="Gender (preference if applicable)"
+                label="Gender (optional)"
                 displayEmpty
                 notched
                 onChange={(e) => handleFieldChange('gender', e.target.value)}
@@ -960,8 +962,8 @@ export function JobDraftForm({
                   },
                 }}
               >
-                <MenuItem value="" disabled>
-                  <em>Select gender</em>
+                <MenuItem value="">
+                  <em>No preference</em>
                 </MenuItem>
                 {GENDER_OPTIONS.map((opt) => (
                   <MenuItem key={opt.value} value={opt.value}>

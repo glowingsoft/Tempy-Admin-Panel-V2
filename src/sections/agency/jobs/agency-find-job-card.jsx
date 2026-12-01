@@ -1,3 +1,5 @@
+import { useState } from 'react';
+
 import Box from '@mui/material/Box';
 import Card from '@mui/material/Card';
 import Chip from '@mui/material/Chip';
@@ -27,6 +29,7 @@ import { resolveJobAttendance } from 'src/sections/staff-member/jobs/staff-membe
 import { hasAttendanceRecord } from 'src/sections/staff-member/jobs/nurse-checkin-api-utils';
 
 import { buildMapsUrl } from './agency-job-care-details-store';
+import { PostedByProfileDialog } from './posted-by-profile-dialog';
 import { toast } from 'src/components/snackbar';
 
 
@@ -261,13 +264,14 @@ function JobMetaChips({ job, postedAt }) {
   );
 }
 
-function JobLocationBlock({ job, sx }) {
+function JobLocationBlock({ job, sx, hideDistance = false }) {
   const mapsUrl = buildMapsUrl(job);
   const addressLabel = String(job.address || '').trim();
   const lat = Number(job.latitude);
   const lng = Number(job.longitude);
   const hasCoords =
     Number.isFinite(lat) && Number.isFinite(lng) && !(lat === 0 && lng === 0);
+  const showDistance = !hideDistance && hasJobDistance(job);
 
   const handleOpenMaps = () => {
     if (!mapsUrl) {
@@ -290,11 +294,11 @@ function JobLocationBlock({ job, sx }) {
       sx={{
         display: 'grid',
         gridTemplateColumns: '14px minmax(0, 1fr) auto',
-        gridTemplateRows: hasJobDistance(job) ? 'auto 14px' : 'auto',
+        gridTemplateRows: showDistance ? 'auto 14px' : 'auto',
         columnGap: 0.75,
         rowGap: 0.35,
         alignItems: 'center',
-        minHeight: 32,
+        minHeight: showDistance ? 32 : 18,
         ...sx,
       }}
     >
@@ -339,7 +343,7 @@ function JobLocationBlock({ job, sx }) {
         </span>
       </Tooltip>
 
-      {hasJobDistance(job) ? (
+      {showDistance ? (
         <>
           <Iconify
             icon="solar:routing-2-bold"
@@ -364,42 +368,84 @@ function JobLocationBlock({ job, sx }) {
 }
 
 function PostedByFooter({ job, postedBy, isCareHome }) {
+  const [profileOpen, setProfileOpen] = useState(false);
+  const canViewProfile = Boolean(
+    String(postedBy?.id || job?.customerId || job?.postedBy?.id || '').trim()
+  );
+
   return (
-    <Stack direction="row" alignItems="center" spacing={0.75} sx={{ mt: 'auto', pt: 0.25 }}>
-      {isCareHome ? (
-        <Box
-          sx={{
-            width: 24,
-            height: 24,
-            borderRadius: '50%',
-            bgcolor: 'action.hover',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            flexShrink: 0,
-          }}
-        >
-          <Iconify icon="solar:buildings-2-bold" width={12} />
-        </Box>
-      ) : (
-        <Avatar src={postedBy.avatarUrl} alt={postedBy.name} sx={{ width: 24, height: 24 }}>
-          {postedBy.name?.[0]}
-        </Avatar>
-      )}
-      <Box sx={{ minWidth: 0, flex: 1 }}>
-        <Typography variant="caption" fontWeight={700} noWrap sx={{ display: 'block', fontSize: 10 }}>
-          {postedBy.name}
-        </Typography>
-        {(postedBy.rating != null || job.rating != null) && (
-          <Stack direction="row" alignItems="center" spacing={0.25}>
-            <Iconify icon="material-symbols:star" width={11} sx={{ color: '#FFB800' }} />
-            <Typography variant="caption" color="text.secondary" noWrap sx={{ fontSize: 10 }}>
-              {postedBy.rating ?? job.rating ?? 0} ({postedBy.reviewCount ?? job.reviewCount ?? 0})
-            </Typography>
-          </Stack>
+    <>
+      <Stack
+        direction="row"
+        alignItems="center"
+        spacing={0.85}
+        sx={{ mt: { xs: 0, md: 0.5 }, minWidth: 0, width: 1 }}
+      >
+        {isCareHome ? (
+          <Box
+            sx={{
+              width: 28,
+              height: 28,
+              borderRadius: '50%',
+              bgcolor: 'action.hover',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              flexShrink: 0,
+            }}
+          >
+            <Iconify icon="solar:buildings-2-bold" width={14} />
+          </Box>
+        ) : (
+          <Avatar src={postedBy.avatarUrl} alt={postedBy.name} sx={{ width: 28, height: 28 }}>
+            {postedBy.name?.[0]}
+          </Avatar>
         )}
-      </Box>
-    </Stack>
+        <Box sx={{ minWidth: 0, flex: 1 }}>
+          <Typography variant="caption" fontWeight={700} noWrap sx={{ display: 'block', lineHeight: 1.3 }}>
+            {postedBy.name || 'Customer'}
+          </Typography>
+          <Stack direction="row" alignItems="center" spacing={0.75} flexWrap="wrap" useFlexGap>
+            {(postedBy.rating != null || job.rating != null) && (
+              <Stack direction="row" alignItems="center" spacing={0.25}>
+                <Iconify icon="material-symbols:star" width={12} sx={{ color: '#FFB800' }} />
+                <Typography variant="caption" color="text.secondary" noWrap sx={{ fontSize: 10 }}>
+                  {postedBy.rating ?? job.rating ?? 0} ({postedBy.reviewCount ?? job.reviewCount ?? 0})
+                </Typography>
+              </Stack>
+            )}
+            {canViewProfile ? (
+              <Button
+                size="small"
+                variant="text"
+                color="primary"
+                onClick={(event) => {
+                  event.stopPropagation();
+                  setProfileOpen(true);
+                }}
+                sx={{
+                  minWidth: 0,
+                  px: 0,
+                  py: 0,
+                  fontSize: 10,
+                  fontWeight: 700,
+                  lineHeight: 1.2,
+                }}
+              >
+                View profile
+              </Button>
+            ) : null}
+          </Stack>
+        </Box>
+      </Stack>
+
+      <PostedByProfileDialog
+        open={profileOpen}
+        onClose={() => setProfileOpen(false)}
+        postedBy={postedBy}
+        job={job}
+      />
+    </>
   );
 }
 
@@ -1027,143 +1073,189 @@ export function AgencyFindJobCard({
   };
 
   if (viewMode === 'list') {
+    const metaBits = [
+      job.gender ? `Gender: ${job.gender}` : null,
+      bidsCount > 0 ? `${bidsCount} bid${bidsCount === 1 ? '' : 's'}` : null,
+      allowedPersons ? `${allowedPersons} staff` : null,
+    ].filter(Boolean);
+
     return (
       <Card
         onClick={handleCardClick}
         sx={{
-          p: 1.25,
+          p: { xs: 1.5, md: 1.75 },
           borderRadius: 2,
-          boxShadow: '0 2px 12px rgba(99, 115, 129, 0.1)',
-          display: 'flex',
-          flexDirection: { xs: 'column', md: 'row' },
-          alignItems: { xs: 'stretch', md: 'center' },
-          gap: 1.25,
+          border: (theme) => `1px solid ${theme.vars.palette.divider}`,
+          boxShadow: 'none',
+          bgcolor: 'background.paper',
+          display: 'grid',
+          gridTemplateColumns: {
+            xs: '1fr',
+            md: 'minmax(0, 1.45fr) minmax(180px, 1fr) minmax(120px, 0.75fr) auto',
+          },
+          columnGap: { md: 2 },
+          rowGap: 1.25,
+          alignItems: 'center',
+          transition: (theme) =>
+            theme.transitions.create(['border-color', 'box-shadow', 'background-color'], {
+              duration: theme.transitions.duration.shorter,
+            }),
           ...(onOpenJob
             ? {
-              cursor: 'pointer',
-              '&:hover': { boxShadow: '0 4px 16px rgba(99, 115, 129, 0.16)' },
-            }
+                cursor: 'pointer',
+                '&:hover': {
+                  borderColor: 'primary.light',
+                  boxShadow: (theme) => theme.customShadows?.z8 || theme.shadows[4],
+                  bgcolor: 'background.neutral',
+                },
+              }
             : null),
         }}
       >
-        <Stack direction="row" spacing={1.25} alignItems="flex-start" sx={{ flex: 1, minWidth: 0 }}>
-          <JobMediaThumb image={job.image} alt={job.title} width={44} height={44} />
+        <Stack direction="row" spacing={1.5} alignItems="flex-start" sx={{ minWidth: 0 }}>
+          <JobMediaThumb image={job.image} alt={job.title} width={52} height={52} />
 
-          <Box sx={{ flex: 1, minWidth: 0 }}>
-            <Stack spacing={0.15} sx={{ minWidth: 0, flex: 1 }}>
+          <Box sx={{ minWidth: 0, flex: 1 }}>
+            <Stack
+              direction="row"
+              alignItems="baseline"
+              spacing={0.75}
+              sx={{ minWidth: 0, mb: 0.35 }}
+              flexWrap="wrap"
+              useFlexGap
+            >
               <Tooltip title={job.title} arrow>
-                <Typography variant="subtitle2" fontWeight={700} noWrap>
+                <Typography variant="subtitle1" fontWeight={700} noWrap sx={{ lineHeight: 1.25 }}>
                   {job.title}
                 </Typography>
               </Tooltip>
               {(job.jobTypeTitle || job.role) && (
-                <Tooltip title={job.jobTypeTitle || job.role} arrow>
-                  <Typography variant="caption" color="text.secondary" noWrap>
-                    {job.jobTypeTitle || job.role}
-                  </Typography>
-                </Tooltip>
+                <Typography variant="caption" color="text.secondary" noWrap>
+                  {job.jobTypeTitle || job.role}
+                </Typography>
               )}
             </Stack>
-            <Stack direction="row" alignItems="center" spacing={1} sx={{ mb: 0.25 }} flexWrap="wrap" useFlexGap>
+
+            <Stack direction="row" alignItems="center" spacing={0.75} flexWrap="wrap" useFlexGap>
               <JobStatusChip job={job} variant={variant} />
               {hasJobDistance(job) ? (
                 <Chip
-                  label={job.distance}
                   size="small"
                   variant="outlined"
+                  icon={<Iconify icon="solar:routing-2-bold" width={12} />}
+                  label={job.distance}
                   sx={{
                     ...metaChipSx,
-                    flexShrink: 0,
+                    height: 22,
+                    '& .MuiChip-icon': { ml: 0.5, color: 'text.secondary' },
                   }}
                 />
               ) : null}
+              {job.postedAt ? (
+                <Typography variant="caption" sx={{ color: 'text.disabled', fontSize: 10 }}>
+                  {job.postedAt}
+                </Typography>
+              ) : null}
             </Stack>
 
-            <Tooltip title={job.description || ''} arrow placement="top" disableHoverListener={!job.description}>
-              <Typography sx={{ ...listDescriptionSx, minHeight: '1.1rem' }}>
-                {job.description || '—'}
-              </Typography>
-            </Tooltip>
-
-            {primaryShift && (
-              <Tooltip title={dateParts.label} arrow>
-                <Stack direction="row" alignItems="center" spacing={0.5} sx={{ mt: 0.35, minWidth: 0 }} flexWrap="wrap" useFlexGap>
-                  <Stack direction="row" alignItems="center" spacing={0.5} sx={shiftDateRowSx}>
-                    <Chip
-                      size="small"
-                      variant="outlined"
-                      icon={<Iconify icon="solar:calendar-bold" width={12} />}
-                      label={
-                        dateParts.hasDate
-                          ? dateParts.shortLabel ||
-                            `${dateParts.weekday} ${dateParts.day} ${dateParts.month}`
-                          : 'Date TBC'
-                      }
-                      sx={{ ...shiftDateChipSx, height: 22, '& .MuiChip-icon': { color: 'inherit', ml: 0.5 } }}
-                    />
-                    {dateParts.time ? (
-                      <Typography variant="caption" noWrap sx={{ color: 'inherit', fontWeight: 700 }}>
-                        {dateParts.time}
-                      </Typography>
-                    ) : null}
-                  </Stack>
-                  {hasMultipleSchedules && (
-                    <Button
-                      size="small"
-                      onClick={() => onViewAllSchedules?.(job)}
-                      sx={{ minWidth: 'auto', px: 0.5, py: 0, fontSize: 9, fontWeight: 700 }}
-                    >
-                      +{allShiftRows.length - 1} more
-                    </Button>
-                  )}
-                </Stack>
+            {job.description ? (
+              <Tooltip title={job.description} arrow placement="top">
+                <Typography sx={{ ...listDescriptionSx, mt: 0.5, color: 'text.secondary' }}>
+                  {job.description}
+                </Typography>
               </Tooltip>
-            )}
-
-            <JobLocationBlock job={job} sx={{ mt: 0.35 }} />
+            ) : null}
           </Box>
         </Stack>
 
-        <Stack
-          direction="row"
-          alignItems="center"
-          justifyContent={{ xs: 'space-between', md: 'flex-end' }}
-          spacing={1.25}
-          flexWrap="wrap"
-          useFlexGap
-          sx={{ flexShrink: 0, width: { xs: 1, md: 'auto' }, pl: { xs: 0, md: 0 } }}
-        >
-          <Stack alignItems={{ xs: 'flex-start', md: 'flex-end' }} spacing={0.25} sx={{ minWidth: 0 }}>
-            {job.postedAt && (
-              <Typography variant="caption" sx={{ color: 'text.disabled', fontSize: 10 }}>
-                {job.postedAt}
-              </Typography>
-            )}
-            {job.hourlyRate != null ? (
-              <Typography variant="subtitle2" fontWeight={700} noWrap sx={{ color: 'primary.main', lineHeight: 1.2 }}>
-                {fCurrency(job.hourlyRate)}/hr
-              </Typography>
-            ) : job.totalPay != null ? (
-              <Typography variant="subtitle2" fontWeight={700} sx={{ color: 'primary.main', lineHeight: 1.2 }}>
-                {fCurrency(job.totalPay)}
-              </Typography>
-            ) : null}
-            <Typography variant="caption" color="text.secondary" noWrap sx={{ fontSize: 10 }}>
-              Break: {formatBreakLabel(job)}
-            </Typography>
-            <Typography variant="caption" color="text.secondary" noWrap sx={{ fontSize: 10 }}>
-              {[
-                job.gender ? `Gender: ${job.gender}` : null,
-                bidsCount > 0 ? `${bidsCount} bid${bidsCount === 1 ? '' : 's'}` : null,
-                allowedPersons ? `${allowedPersons} staff` : null,
-              ]
-                .filter(Boolean)
-                .join(' · ') || null}
-            </Typography>
-          </Stack>
+        <Stack spacing={0.75} sx={{ minWidth: 0, px: { md: 0.5 } }}>
+          {primaryShift ? (
+            <Tooltip title={dateParts.label} arrow>
+              <Stack direction="row" alignItems="center" spacing={0.75} sx={{ minWidth: 0 }}>
+                <Box
+                  sx={{
+                    width: 32,
+                    height: 32,
+                    borderRadius: 1,
+                    flexShrink: 0,
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    bgcolor: 'primary.lighter',
+                    color: 'primary.dark',
+                  }}
+                >
+                  <Iconify icon="solar:calendar-bold" width={16} />
+                </Box>
+                <Box sx={{ minWidth: 0 }}>
+                  <Typography variant="body2" fontWeight={700} noWrap>
+                    {dateParts.hasDate
+                      ? dateParts.shortLabel ||
+                        `${dateParts.weekday} ${dateParts.day} ${dateParts.month}`
+                      : 'Date TBC'}
+                  </Typography>
+                  {dateParts.time ? (
+                    <Typography variant="caption" color="text.secondary" noWrap>
+                      {dateParts.time}
+                    </Typography>
+                  ) : null}
+                </Box>
+                {hasMultipleSchedules ? (
+                  <Button
+                    size="small"
+                    onClick={(event) => {
+                      event.stopPropagation();
+                      onViewAllSchedules?.(job);
+                    }}
+                    sx={{ minWidth: 'auto', px: 0.75, py: 0, fontSize: 10, fontWeight: 700 }}
+                  >
+                    +{allShiftRows.length - 1}
+                  </Button>
+                ) : null}
+              </Stack>
+            </Tooltip>
+          ) : null}
 
-          <Stack direction="row" alignItems="center" spacing={1} flexWrap="wrap" useFlexGap>
-            <JobActionButtons readOnly={readOnly}
+          <JobLocationBlock job={job} hideDistance sx={{ minHeight: 18 }} />
+        </Stack>
+
+        <Stack spacing={0.35} sx={{ minWidth: 0, textAlign: { xs: 'left', md: 'right' } }}>
+          {job.hourlyRate != null ? (
+            <Typography variant="h6" fontWeight={800} noWrap sx={{ color: 'primary.main', lineHeight: 1.2 }}>
+              {fCurrency(job.hourlyRate)}
+              <Typography component="span" variant="caption" sx={{ ml: 0.25, color: 'text.secondary', fontWeight: 600 }}>
+                /hr
+              </Typography>
+            </Typography>
+          ) : job.totalPay != null ? (
+            <Typography variant="h6" fontWeight={800} sx={{ color: 'primary.main', lineHeight: 1.2 }}>
+              {fCurrency(job.totalPay)}
+            </Typography>
+          ) : (
+            <Typography variant="body2" color="text.secondary">
+              Rate TBC
+            </Typography>
+          )}
+          <Typography variant="caption" color="text.secondary" noWrap>
+            Break: {formatBreakLabel(job)}
+          </Typography>
+          {metaBits.length ? (
+            <Typography variant="caption" color="text.secondary" noWrap>
+              {metaBits.join(' · ')}
+            </Typography>
+          ) : null}
+        </Stack>
+
+        <Stack
+          direction={{ xs: 'row', md: 'column' }}
+          alignItems={{ xs: 'center', md: 'stretch' }}
+          justifyContent={{ xs: 'space-between', md: 'center' }}
+          spacing={1}
+          sx={{ minWidth: { md: 148 } }}
+        >
+          <Stack spacing={0.75} sx={{ width: 1 }}>
+            <JobActionButtons
+              readOnly={readOnly}
               job={job}
               variant={variant}
               mode={mode}
@@ -1180,7 +1272,7 @@ export function AgencyFindJobCard({
               onRespondOffer={onRespondOffer}
               onCancelBooking={onCancelBooking}
               onChat={onChat}
-              sx={{ minWidth: { xs: 0, md: 88 }, py: 0.5, fontSize: 11 }}
+              sx={{ width: 1, minWidth: 0, py: 0.65, fontSize: 12 }}
             />
 
             {(showAttendance || showNotCheckedIn) && (
@@ -1193,13 +1285,19 @@ export function AgencyFindJobCard({
             )}
 
             {showCareDetails && (
-              <CareDetailsAction job={job} onOpen={onOpenCareDetails} />
+              <CareDetailsAction job={job} onOpen={onOpenCareDetails} sx={{ width: 1 }} />
             )}
-
-            <Box sx={{ minWidth: 0, maxWidth: { xs: 1, md: 140 } }}>
-              <PostedByFooter job={job} postedBy={postedBy} isCareHome={isCareHome} />
-            </Box>
           </Stack>
+
+          <Box
+            sx={{
+              minWidth: 0,
+              pt: { md: 0.25 },
+              borderTop: (theme) => ({ md: `1px dashed ${theme.vars.palette.divider}` }),
+            }}
+          >
+            <PostedByFooter job={job} postedBy={postedBy} isCareHome={isCareHome} />
+          </Box>
         </Stack>
       </Card>
     );

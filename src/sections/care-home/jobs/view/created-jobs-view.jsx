@@ -719,13 +719,13 @@ function CreatedJobsViewContent({ openPostOnMount = false, mode = 'careHome' }) 
   const [page, setPage] = useState(1);
   const { viewMode, handleViewModeChange: onViewModeChange } = usePersistedViewMode(
     isLocalAuthority
-      ? 'local-authority-created-jobs'
+      ? 'local-authority-created-jobs-v2'
       : isUser
-        ? 'user-created-jobs'
+        ? 'user-created-jobs-v2'
         : isHospital
-          ? 'hospital-created-jobs'
-          : 'care-home-created-jobs',
-    'grid'
+          ? 'hospital-created-jobs-v2'
+          : 'care-home-created-jobs-v2',
+    'list'
   );
   const rowsPerPage = viewMode === 'grid' ? ROWS_PER_PAGE_GRID : ROWS_PER_PAGE_LIST;
   const scopedBranchId =

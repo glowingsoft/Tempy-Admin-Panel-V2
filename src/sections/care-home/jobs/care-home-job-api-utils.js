@@ -109,6 +109,9 @@ export async function resolveDraftJobTypeForSubmit(draft, createJobType) {
   if (!title) {
     throw new Error('Please enter your specific role');
   }
+  if (title.length > 100) {
+    throw new Error('Specific role must be 100 characters or fewer');
+  }
   if (typeof createJobType !== 'function') {
     throw new Error('Could not save the custom role. Please try again.');
   }
@@ -228,6 +231,7 @@ function normalizeGender(value) {
 
 export function toApiGender(value) {
   const normalized = normalizeGender(value);
+  if (!normalized) return '';
   if (normalized === 'male') return 'Male';
   if (normalized === 'female') return 'Female';
   if (normalized === 'other') return 'Other';
@@ -399,6 +403,7 @@ export function mapCareHomeJobFromApi(item = {}) {
     raw: item,
     typeId,
     typeTitle,
+    customRole: String(item.customRole || '').trim(),
     branchId,
     description: String(item.description || '').trim(),
     status: normalizeJobStatus(item.status),
@@ -512,7 +517,6 @@ export function buildCareHomeJobPayload(draft = {}, branch = null, options = {})
       return shift;
     }),
     description: text(draft.description),
-    gender: toApiGender(draft.gender),
     instructions: text(draft.instructions),
     notes: text(draft.notes || draft.careNotes),
     contactDetails: {
@@ -526,6 +530,9 @@ export function buildCareHomeJobPayload(draft = {}, branch = null, options = {})
       relationship: text(draft.emergencyRelation || draft.emergencyRelationship),
     },
   };
+
+  const gender = toApiGender(draft.gender);
+  if (gender) body.gender = gender;
 
   const rate = toJobRate(draft.hourlyRate);
   if (draft.id && draft.canEditRateAndShiftTimes !== false && rate != null) {

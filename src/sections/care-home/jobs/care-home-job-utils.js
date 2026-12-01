@@ -591,7 +591,8 @@ export function withJobScheduleTimeOption(options = JOB_SCHEDULE_TIME_OPTIONS, t
  * @param {{ breakPaid?: boolean }} [options] — company default for paid vs unpaid
  */
 export function createDefaultSchedule(from = new Date(), options = {}) {
-  const breakPaid = options.breakPaid !== false;
+  // Customer add-shift default is unpaid unless paysBreaks / caller forces paid.
+  const breakPaid = options.breakPaid === true;
   return {
     id: createScheduleId(),
     date: getMinJobScheduleDate(from),
@@ -617,7 +618,7 @@ export function normalizeSchedule(entry, fallback = {}) {
       ? Boolean(entry.breakPaid)
       : fallback.breakPaid != null
         ? Boolean(fallback.breakPaid)
-        : true;
+        : false;
   const receivingBids = entry?.receivingBids ?? fallback.receivingBids ?? true;
 
   return {
@@ -728,7 +729,7 @@ export function jobToDraft(job) {
     type: job.typeTitle || job.type || '',
     typeId: job.typeId || '',
     typeTitle: job.typeTitle || '',
-    customRole: '',
+    customRole: String(job.customRole || '').trim(),
     branchId: job.branchId || '',
     address: job.address || '',
     location: job.location || null,
@@ -786,7 +787,7 @@ export function getScheduleBreakLabel(schedule, jobFallback) {
     schedule?.breakIncluded ?? jobFallback?.breakIncluded ?? breakMins > 0;
   if (!breakIncluded || !(breakMins > 0)) return 'No break';
 
-  const breakPaid = schedule?.breakPaid ?? jobFallback?.breakPaid ?? true;
+  const breakPaid = schedule?.breakPaid ?? jobFallback?.breakPaid ?? false;
   return `${breakPaid === false ? 'Unpaid' : 'Paid'} break: ${breakMins} min`;
 }
 
@@ -913,12 +914,17 @@ export function getGenderLabel(value) {
 }
 
 export function validateJobDraft(draft, now = new Date()) {
-  if (!GENDER_OPTIONS.some((option) => option.value === draft.gender)) {
-    return 'Please select gender';
+  const gender = String(draft?.gender || '').trim();
+  if (gender && !GENDER_OPTIONS.some((option) => option.value === gender)) {
+    return 'Please select a valid gender preference';
   }
   if (isOtherJobTypeSelected(draft)) {
-    if (!getCustomJobRoleLabel(draft)) {
+    const customRole = getCustomJobRoleLabel(draft);
+    if (!customRole) {
       return 'Please enter your specific role';
+    }
+    if (customRole.length > 100) {
+      return 'Specific role must be 100 characters or fewer';
     }
   } else if (!draft.typeId && !draft.type) {
     return 'Please select a job type';

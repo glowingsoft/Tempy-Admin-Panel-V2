@@ -7,7 +7,7 @@ import { AgencyShiftsView } from 'src/sections/agency/shifts/view/agency-shifts-
 
 // ----------------------------------------------------------------------
 
-const metadata = { title: `Shifts | Agency Dashboard - ${CONFIG.site.name}` };
+const metadata = { title: `Roster | Agency Dashboard - ${CONFIG.site.name}` };
 
 export default function AgencyShiftsPage() {
   const shouldRedirect = useRoleModuleGuard('agency.shifts');
