@@ -1,12 +1,12 @@
 import { Helmet } from 'react-helmet-async';
 
-import { TempyHomeView } from 'src/sections/tempy-home/view';
+import { TempyLandingView } from 'src/sections/tempy-landing/view';
 
 
 const metadata = {
-  title: 'Tempy - Care Staffing Marketplace',
+  title: 'Tempy - Find the right care. Compare bids, choose with confidence.',
   description:
-    'Tempy connects care homes, hospitals, agencies, and qualified healthcare professionals in real time. Post shifts instantly and receive bids from agencies and freelance carers nearby.',
+    'Post your care or staffing requirements and compare bids from agencies, home care providers and independent professionals. Review rates, experience, feedback and verified credentials in one place.',
 };
 
 export default function Page() {
@@ -17,7 +17,7 @@ export default function Page() {
         <meta name="description" content={metadata.description} />
       </Helmet>
 
-      <TempyHomeView />
+      <TempyLandingView />
     </>
   );
 }
