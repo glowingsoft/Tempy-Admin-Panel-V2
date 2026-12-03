@@ -58,9 +58,12 @@ import { usersApi } from 'src/store/Reducer/users-api';
 import { walletsApi } from 'src/store/Reducer/wallets-api';
 
 const DEBOUNCE_MS = 300;
+/** Skip re-invalidating the same RTK tags while mutation + socket both fire. */
+const TOUCH_COALESCE_MS = 1000;
 
 const pendingModels = new Set();
 let debounceTimer = null;
+const recentTouches = new Map();
 
 /** UI subscribers (local state that RTK invalidate alone cannot refresh). */
 const modelListeners = new Set();
@@ -236,7 +239,15 @@ const ROLE_PREFIX =
   /^(agency|homecarecompany|nurse|carehome|hospital|localauthority|user|admin)+/;
 
 function touch(api, tags) {
-  store.dispatch(api.util.invalidateTags(tags));
+  const tagList = Array.isArray(tags) ? tags : [tags];
+  const key = `${api.reducerPath}:${tagList
+    .map((tag) => (typeof tag === 'string' ? tag : `${tag?.type}:${tag?.id ?? '*'}`))
+    .join('|')}`;
+  const now = Date.now();
+  const last = recentTouches.get(key) || 0;
+  if (now - last < TOUCH_COALESCE_MS) return;
+  recentTouches.set(key, now);
+  store.dispatch(api.util.invalidateTags(tagList));
 }
 
 function touchDashboards() {

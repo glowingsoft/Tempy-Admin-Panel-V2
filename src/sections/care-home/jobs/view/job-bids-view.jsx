@@ -94,7 +94,7 @@ const DATE_FILTER_COUNT_KEYS = {
   nextWeek: 'nextWeekCount',
 };
 
-const PICKER_PAGE_SIZE = 50;
+const PICKER_PAGE_SIZE = 100;
 
 function mapJobForPicker(job) {
   if (!job?.id) return null;
@@ -240,8 +240,7 @@ export function JobBidsView({ mode = 'careHome' }) {
     () => ({
       page: 0,
       limit: branchPickerLimit,
-      status: '',
-      keyword: branchPickerKeyword,
+      ...(branchPickerKeyword ? { keyword: branchPickerKeyword } : {}),
     }),
     [branchPickerKeyword, branchPickerLimit]
   );
@@ -258,12 +257,12 @@ export function JobBidsView({ mode = 'careHome' }) {
     isFetching: jobsFetching,
     refetch: refetchJobs,
   } = isLocalAuthority
-    ? localAuthorityJobsQuery
-    : isUser
-      ? userJobsQuery
-      : isHospital
-        ? hospitalJobsQuery
-        : careHomeJobsQuery;
+      ? localAuthorityJobsQuery
+      : isUser
+        ? userJobsQuery
+        : isHospital
+          ? hospitalJobsQuery
+          : careHomeJobsQuery;
 
   const careHomeBranchesQuery = useGetCareHomeBranchesQuery(branchPickerArgs, { skip: skipCareHome });
   const hospitalBranchesQuery = useGetHospitalBranchesQuery(branchPickerArgs, { skip: !isHospital });
@@ -790,18 +789,18 @@ export function JobBidsView({ mode = 'careHome' }) {
         return response;
       } catch (err) {
         toast.error(
-          getJobApiErrorMessage(err) || err?.data?.message || err?.error || err?.message || 'Could not accept bid'
+          getJobApiErrorMessage(err) ||
+          err?.data?.message ||
+          err?.error ||
+          err?.message ||
+          'Could not accept bid — payment was not collected'
         );
         throw err;
       } finally {
         setUpdatingBidId(null);
-        try {
-          await refetchBids();
-        } catch {
-        }
       }
     },
-    [paymentBlocked, refetchBids, updateJobBid, updatingBidId]
+    [paymentBlocked, updateJobBid, updatingBidId]
   );
 
   const selectedJobInfo = useMemo(

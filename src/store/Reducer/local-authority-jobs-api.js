@@ -251,11 +251,13 @@ export const localAuthorityJobsApi = createApi({
         method: 'PUT',
         body,
       }),
-      invalidatesTags: (_result, _error, { id }) => [
-        { type: 'LocalAuthorityJobBid', id },
-        { type: 'LocalAuthorityJobBid', id: 'LIST' },
-        { type: 'LocalAuthorityJob', id: 'LIST' },
-      ],
+      invalidatesTags: (_result, error, { id }) =>
+        error
+          ? []
+          : [
+              { type: 'LocalAuthorityJobBid', id },
+              { type: 'LocalAuthorityJobBid', id: 'LIST' },
+            ],
     }),
 
     createLocalAuthorityBooking: builder.mutation({

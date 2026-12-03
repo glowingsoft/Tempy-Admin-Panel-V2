@@ -280,7 +280,7 @@ function PlatformFeeCard() {
   };
 
   return (
-    <Card sx={{ p: 3 }}>
+    <Card sx={{ position: 'relative',  p: 3 }}>
       <Typography variant="h6">Platform fee</Typography>
       <Typography variant="body2" color="text.secondary" sx={{ mt: 0.5, mb: 2 }}>
         Percent kept on each customer payment. Supplier payouts use the amount left after this fee.
@@ -378,7 +378,7 @@ export function AdminBookingTransactionsView() {
       <Stack spacing={3}>
         <PlatformFeeCard />
 
-        <Card sx={{ overflow: 'hidden' }}>
+        <Card sx={{ position: 'relative',  overflow: 'hidden' }}>
           <Box sx={{ px: 3, pt: 3, pb: 2 }}>
             <Typography variant="h6">Transactions</Typography>
             <Typography variant="body2" color="text.secondary" sx={{ mt: 0.5 }}>
@@ -421,7 +421,7 @@ export function AdminBookingTransactionsView() {
             </TextField>
           </Stack>
 
-          {isLoading && !transactions.length ? <ModuleLoading /> : null}
+          {isLoading && !transactions.length ? <ModuleLoading overlay /> : null}
 
           {isError && !data ? (
             <Alert severity="error" sx={{ mx: 3, mb: 3 }}>

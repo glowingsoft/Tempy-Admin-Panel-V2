@@ -277,7 +277,7 @@ export function CategoryListView({ categoryType }) {
           sx={{ mb: { xs: 3, md: 5 } }}
         />
 
-        <Card>
+        <Card sx={{ position: 'relative' }}>
           <StatusTabsFilter
             value={filters.state.status}
             options={STATUS_OPTIONS}
@@ -305,7 +305,7 @@ export function CategoryListView({ categoryType }) {
           )}
 
           <Box sx={{ position: 'relative' }}>
-            {isLoading && !sortedData.length ? <ModuleLoading /> : null}
+            {isLoading && !sortedData.length ? <ModuleLoading overlay /> : null}
 
             <Scrollbar>
               <Table size={table.dense ? 'small' : 'medium'} sx={{ minWidth: 960 }}>

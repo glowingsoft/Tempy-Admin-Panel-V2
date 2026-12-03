@@ -18,8 +18,10 @@ export function RHFDatePicker({ name, slotProps, ...other }) {
       render={({ field, fieldState: { error } }) => (
         <DatePicker
           {...field}
-          value={dayjs(field.value)}
-          onChange={(newValue) => field.onChange(dayjs(newValue).format())}
+          value={field.value ? dayjs(field.value) : null}
+          onChange={(newValue) =>
+            field.onChange(newValue && dayjs(newValue).isValid() ? dayjs(newValue).format() : null)
+          }
           format={formatStr.split.date}
           slotProps={{
             textField: {

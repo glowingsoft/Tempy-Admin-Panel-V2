@@ -12,6 +12,15 @@ import FormHelperText from '@mui/material/FormHelperText';
 
 // ----------------------------------------------------------------------
 
+const SELECT_MENU_PROPS = {
+  disablePortal: false,
+  // Keep above MUI Dialog (1300) so options stay visible in modals.
+  style: { zIndex: 1500 },
+  anchorOrigin: { vertical: 'bottom', horizontal: 'left' },
+  transformOrigin: { vertical: 'top', horizontal: 'left' },
+  PaperProps: { sx: { maxHeight: 240 } },
+};
+
 export function RHFSelect({
   name,
   native,
@@ -20,11 +29,17 @@ export function RHFSelect({
   helperText,
   inputProps,
   InputLabelProps,
+  SelectProps,
   ...other
 }) {
   const { control } = useFormContext();
 
   const labelId = `${name}-select-label`;
+  const {
+    MenuProps: selectMenuProps,
+    sx: selectSx,
+    ...restSelectProps
+  } = SelectProps || {};
 
   return (
     <Controller
@@ -35,15 +50,28 @@ export function RHFSelect({
           {...field}
           select
           fullWidth
-          SelectProps={{
-            native,
-            MenuProps: { PaperProps: { sx: { maxHeight: 220, ...slotProps?.paper } } },
-            sx: { textTransform: 'capitalize' },
-          }}
           InputLabelProps={{ htmlFor: labelId, ...InputLabelProps }}
           inputProps={{ id: labelId, ...inputProps }}
           error={!!error}
           helperText={error ? error?.message : helperText}
+          SelectProps={{
+            native,
+            sx: { textTransform: 'capitalize', ...selectSx },
+            MenuProps: {
+              ...SELECT_MENU_PROPS,
+              ...selectMenuProps,
+              PaperProps: {
+                ...SELECT_MENU_PROPS.PaperProps,
+                ...selectMenuProps?.PaperProps,
+                sx: {
+                  ...SELECT_MENU_PROPS.PaperProps.sx,
+                  ...slotProps?.paper,
+                  ...selectMenuProps?.PaperProps?.sx,
+                },
+              },
+            },
+            ...restSelectProps,
+          }}
           {...other}
         >
           {children}

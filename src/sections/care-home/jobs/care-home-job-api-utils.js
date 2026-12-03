@@ -167,10 +167,15 @@ export function pickJobSuccessToast(payload, fallback = '') {
 }
 
 const JOB_API_ERROR_MESSAGES = {
-  requiremandate: 'Set up a direct debit on Payments before posting a job.',
+  requiremandate: 'Set up a direct debit on Payments before accepting a bid.',
   direct_debit_mandate_required:
-    'There is no usable payment method, so the booking was not confirmed. Set up a card or bank payment link on Payments first.',
-  payment_failed: 'The direct debit could not be collected, so the booking was not kept.',
+    'There is no usable direct debit, so the bid was not accepted. Set up direct debit on Payments first.',
+  payment_failed:
+    'The direct debit payment failed, so the bid was not accepted. Fix your payment method on Payments and try again.',
+  payment_collection_failed:
+    'The direct debit payment failed, so the bid was not accepted. Fix your payment method on Payments and try again.',
+  mandate_inactive:
+    'Your direct debit is not usable, so the bid was not accepted. Set up direct debit on Payments first.',
   invalid_rate: 'Please enter a rate above 0.',
   only_job_creator_can_edit_rate_or_shift_time: 'Only the person who posted this job can change its rate or shift times.',
   cannot_edit_rate_or_shift_time_job_not_pending: 'The rate and shift times can no longer be changed because a shift on this job is already booked or completed.',
@@ -186,9 +191,31 @@ export function getJobApiErrorMessage(err) {
   const candidates = [err?.data?.code, err?.data?.error, err?.data?.message, err?.message];
   for (const value of candidates) {
     if (typeof value !== 'string') continue;
-    const mapped = JOB_API_ERROR_MESSAGES[value.trim().toLowerCase()];
+    const key = value.trim().toLowerCase();
+    const mapped = JOB_API_ERROR_MESSAGES[key];
     if (mapped) return mapped;
   }
+
+  const haystack = candidates
+    .filter((value) => typeof value === 'string')
+    .join(' ')
+    .toLowerCase();
+  if (
+    haystack.includes('payment_failed') ||
+    haystack.includes('payment failed') ||
+    haystack.includes('payment collection failed') ||
+    (haystack.includes('direct debit') && haystack.includes('fail'))
+  ) {
+    return JOB_API_ERROR_MESSAGES.payment_failed;
+  }
+  if (
+    haystack.includes('requiremandate') ||
+    haystack.includes('mandate_required') ||
+    haystack.includes('direct_debit_mandate_required')
+  ) {
+    return JOB_API_ERROR_MESSAGES.direct_debit_mandate_required;
+  }
+
   return null;
 }
 

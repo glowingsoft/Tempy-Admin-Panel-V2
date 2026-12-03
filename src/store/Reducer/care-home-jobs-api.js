@@ -248,11 +248,14 @@ export const careHomeJobsApi = createApi({
         method: 'PUT',
         body,
       }),
-      invalidatesTags: (result, error, { id }) => [
-        { type: 'CareHomeJobBid', id },
-        { type: 'CareHomeJobBid', id: 'LIST' },
-        { type: 'CareHomeJob', id: 'LIST' },
-      ],
+      // Success only — payment_failed must not refetch. Jobs/sidebar come from realtime.
+      invalidatesTags: (_result, error, { id }) =>
+        error
+          ? []
+          : [
+              { type: 'CareHomeJobBid', id },
+              { type: 'CareHomeJobBid', id: 'LIST' },
+            ],
     }),
 
     createCareHomeBooking: builder.mutation({

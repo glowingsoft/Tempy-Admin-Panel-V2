@@ -49,6 +49,7 @@ import { mapAgencyBranchFromApi, getAgencyBranchLocationLabel } from 'src/sectio
 import { BranchFormDialog, buildAgencyBranchPayload } from 'src/sections/branches/branch-form-dialog';
 import { buildUserAddressPayload, mapUserAddressFromApi } from 'src/sections/branches/user-address-utils';
 import { useRoleJobTypes } from 'src/sections/job-roles/use-role-job-types';
+import { BRANCH_LIST_ARGS, staleIfOlder } from 'src/store/rtk-query-defaults';
 
 import {
   GENDER_OPTIONS,
@@ -496,11 +497,8 @@ export function JobDraftForm({
     isError: typesError,
   } = useRoleJobTypes(mode);
 
-  const branchListArgs = useMemo(() => ({ page: 0, limit: 100, status: '' }), []);
-  const branchQueryOptions = useMemo(
-    () => ({ refetchOnMountOrArgChange: 60, refetchOnFocus: false }),
-    []
-  );
+  const branchListArgs = BRANCH_LIST_ARGS;
+  const branchQueryOptions = staleIfOlder;
 
   const careBranchesQuery = useGetCareHomeBranchesQuery(branchListArgs, {
     skip: skipCareHome,

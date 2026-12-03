@@ -4,11 +4,13 @@ import { extractBranchesList, mapAgencyBranchFromApi } from 'src/sections/branch
 
 import { API_ROUTES } from '../apiRoutes';
 import { createCustomFetchBaseQuery } from '../baseQuery';
+import { serializeBranchListQueryArgs } from '../rtk-query-defaults';
 
 export const agencyBranchesApi = createApi({
   reducerPath: 'agencyBranchesApi',
   baseQuery: createCustomFetchBaseQuery(),
   tagTypes: ['AgencyBranch'],
+  refetchOnFocus: false,
 
   endpoints: (builder) => ({
     getAgencyBranches: builder.query({
@@ -26,6 +28,7 @@ export const agencyBranchesApi = createApi({
           params,
         };
       },
+      serializeQueryArgs: serializeBranchListQueryArgs,
       transformResponse: (response) => {
         const data = extractBranchesList(response)
           .map(mapAgencyBranchFromApi)
@@ -56,7 +59,6 @@ export const agencyBranchesApi = createApi({
       invalidatesTags: [{ type: 'AgencyBranch', id: 'LIST' }],
     }),
 
-    /** PUT /web/agency/branches/:id — full update (name, location, status). */
     updateAgencyBranch: builder.mutation({
       query: ({ id, ...body }) => ({
         url: API_ROUTES.AGENCY_BRANCHES_BY_ID(id),

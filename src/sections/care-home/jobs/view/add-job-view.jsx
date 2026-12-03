@@ -22,21 +22,11 @@ import { DashboardContent } from 'src/layouts/dashboard';
 
 import { toast } from 'src/components/snackbar';
 import { Iconify } from 'src/components/iconify';
-import {
-  CustomerMandateNotice,
-  POST_JOB_PAYMENT_MESSAGE,
-  useCustomerMandateBlock,
-} from 'src/sections/agency/payments/customer-mandate-notice';
-
 import { useCreateCareHomeJobMutation } from 'src/store/Reducer/care-home-jobs-api';
 import { useCreateHospitalJobMutation } from 'src/store/Reducer/hospital-jobs-api';
 import { useCreateUserJobMutation } from 'src/store/Reducer/user-jobs-api';
 import { useCreateLocalAuthorityJobMutation } from 'src/store/Reducer/local-authority-jobs-api';
-import { useGetCareHomeBranchesQuery } from 'src/store/Reducer/care-home-branches-api';
-import { useGetHospitalBranchesQuery } from 'src/store/Reducer/hospital-branches-api';
-import { useGetLocalAuthorityBranchesQuery } from 'src/store/Reducer/local-authority-branches-api';
-import { useGetHomeCareCompanyBranchesQuery } from 'src/store/Reducer/home-care-company-branches-api';
-import { useUserAddressesQuery } from 'src/store/Reducer/user-branches-api';
+import { useActiveBranch } from 'src/sections/branches/active-branch-context';
 
 import { JobDraftForm } from '../care-home-job-form';
 import { JobCareDetailsFields } from '../job-care-details-fields';
@@ -91,7 +81,7 @@ function AddJobViewContent({ redirectPath, mode = 'careHome' }) {
   const isUser = mode === 'user';
   const isLocalAuthority = mode === 'localAuthority';
   const isHomeCareCompany = mode === 'homeCareCompany';
-  const skipCareHome = isHospital || isUser || isLocalAuthority || isHomeCareCompany;
+  const { branches } = useActiveBranch();
 
   const [createCareHomeJob] = useCreateCareHomeJobMutation();
   const [createHospitalJob] = useCreateHospitalJobMutation();
@@ -105,49 +95,6 @@ function AddJobViewContent({ redirectPath, mode = 'careHome' }) {
         ? createHospitalJob
         : createCareHomeJob;
 
-  const branchListArgs = useMemo(() => ({ page: 0, limit: 100, status: '' }), []);
-  const branchQueryOptions = { refetchOnMountOrArgChange: 60, refetchOnFocus: false };
-
-  const careHomeBranchesQuery = useGetCareHomeBranchesQuery(branchListArgs, {
-    skip: skipCareHome,
-    ...branchQueryOptions,
-  });
-  const hospitalBranchesQuery = useGetHospitalBranchesQuery(branchListArgs, {
-    skip: !isHospital,
-    ...branchQueryOptions,
-  });
-  const localAuthorityBranchesQuery = useGetLocalAuthorityBranchesQuery(branchListArgs, {
-    skip: !isLocalAuthority,
-    ...branchQueryOptions,
-  });
-  const homeCareCompanyBranchesQuery = useGetHomeCareCompanyBranchesQuery(branchListArgs, {
-    skip: !isHomeCareCompany,
-    ...branchQueryOptions,
-  });
-  const userBranchesQuery = useUserAddressesQuery(branchListArgs, {
-    skip: !isUser,
-    ...branchQueryOptions,
-  });
-  const branchesData = isUser
-    ? userBranchesQuery.data
-    : isLocalAuthority
-      ? localAuthorityBranchesQuery.data
-      : isHospital
-        ? hospitalBranchesQuery.data
-        : isHomeCareCompany
-          ? homeCareCompanyBranchesQuery.data
-          : careHomeBranchesQuery.data;
-  const branches = useMemo(
-    () =>
-      (branchesData?.data || []).filter((branch) => {
-        const status = String(branch.status || 'active').toLowerCase();
-        if (status === 'deleted' || status === 'delete' || status === 'inactive') return false;
-        return true;
-      }),
-    [branchesData?.data]
-  );
-
-  const { blocked: mandateBlocked } = useCustomerMandateBlock(mode);
   const { create: createJobType } = useRoleJobTypeMutations(mode);
   const [draft, setDraft] = useState(() => ({
     ...EMPTY_JOB_DRAFT,
@@ -187,10 +134,6 @@ function AddJobViewContent({ redirectPath, mode = 'careHome' }) {
   }, []);
 
   const handleSubmit = useCallback(async () => {
-    if (mandateBlocked) {
-      toast.error(POST_JOB_PAYMENT_MESSAGE);
-      return;
-    }
     const error = validateJobDraft(draft);
     if (error) {
       toast.error(error);
@@ -271,7 +214,6 @@ function AddJobViewContent({ redirectPath, mode = 'careHome' }) {
     draft,
     isHomeCareCompany,
     isUser,
-    mandateBlocked,
     redirectPath,
     router,
   ]);
@@ -287,7 +229,6 @@ function AddJobViewContent({ redirectPath, mode = 'careHome' }) {
         </Typography>
       </Stack>
 
-      <CustomerMandateNotice mode={mode} variant="postJob" sx={{ mb: 2 }} />
 
       <Card
         sx={{
@@ -331,7 +272,6 @@ function AddJobViewContent({ redirectPath, mode = 'careHome' }) {
             variant="contained"
             color="primary"
             loading={submitting}
-            disabled={mandateBlocked}
             onClick={handleSubmit}
           >
             Add job

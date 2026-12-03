@@ -135,7 +135,7 @@ export const agencyStaffApi = createApi({
       ],
     }),
 
-    /** GET /web/agency/staff/import/template — returns the CSV itself. */
+    /** GET /web/agency/staff/import/template — JSON `{ data: { url, fileName } }` (or raw CSV). */
     getAgencyStaffImportTemplate: builder.query({
       query: () => ({
         url: API_ROUTES.AGENCY_STAFF_IMPORT_TEMPLATE,

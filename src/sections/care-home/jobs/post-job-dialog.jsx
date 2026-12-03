@@ -14,11 +14,6 @@ import DialogActions from '@mui/material/DialogActions';
 import DialogContent from '@mui/material/DialogContent';
 
 import { toast } from 'src/components/snackbar';
-import {
-  CustomerMandateNotice,
-  POST_JOB_PAYMENT_MESSAGE,
-  useCustomerMandateBlock,
-} from 'src/sections/agency/payments/customer-mandate-notice';
 
 import { JobDraftForm } from './care-home-job-form';
 import { JobCareDetailsFields } from './job-care-details-fields';
@@ -72,7 +67,6 @@ export function PostJobDialog({
   typeFieldLabel = 'Type',
   intent = 'job',
 }) {
-  const { blocked: mandateBlocked } = useCustomerMandateBlock(mode);
   const { paysBreaks } = useCompanyPaysBreaks();
   const [draft, setDraft] = useState(EMPTY_JOB_DRAFT);
   const [step, setStep] = useState(1);
@@ -84,8 +78,6 @@ export function PostJobDialog({
 
   const isBookShift = intent === 'bookShift' && !editingJob;
   const isRequest = intent === 'request' && !editingJob;
-  // Client: Book a shift / request must stay open without DD. Post job (Jobs) still requires DD.
-  const requirePaymentForPost = !editingJob && !isBookShift && !isRequest && mandateBlocked;
   const dialogTitle = editingJob
     ? 'Edit job'
     : isBookShift
@@ -138,11 +130,6 @@ export function PostJobDialog({
   }, []);
 
   const handleNextStep = useCallback(() => {
-    if (requirePaymentForPost) {
-      setFormError(POST_JOB_PAYMENT_MESSAGE);
-      toast.error(POST_JOB_PAYMENT_MESSAGE);
-      return;
-    }
     const error = validateJobDraft(draft);
     if (error) {
       setFormError(error);
@@ -151,14 +138,9 @@ export function PostJobDialog({
     }
     setFormError('');
     setStep(2);
-  }, [draft, requirePaymentForPost]);
+  }, [draft]);
 
   const handleSubmit = useCallback(async () => {
-    if (requirePaymentForPost) {
-      setFormError(POST_JOB_PAYMENT_MESSAGE);
-      toast.error(POST_JOB_PAYMENT_MESSAGE);
-      return;
-    }
     const error = validateJobDraft(draft);
     if (error) {
       setFormError(error);
@@ -195,7 +177,7 @@ export function PostJobDialog({
     } finally {
       setSubmitting(false);
     }
-  }, [draft, onClose, onSubmit, requirePaymentForPost]);
+  }, [draft, onClose, onSubmit]);
 
   return (
     <Dialog
@@ -240,9 +222,6 @@ export function PostJobDialog({
       >
         {step === 1 ? (
           <>
-            {!editingJob && !isBookShift && !isRequest ? (
-              <CustomerMandateNotice mode={mode} variant="postJob" sx={{ mb: 2 }} />
-            ) : null}
             {editingJob && (
               <FormControl fullWidth size="small" sx={{ mb: 2.5 }}>
                 <InputLabel id="job-edit-status-label" shrink>
@@ -304,7 +283,6 @@ export function PostJobDialog({
               type="button"
               variant="contained"
               color="primary"
-              disabled={requirePaymentForPost}
               onClick={handleNextStep}
             >
               Next — Care details
@@ -315,7 +293,6 @@ export function PostJobDialog({
               variant="contained"
               color="primary"
               loading={submitting}
-              disabled={requirePaymentForPost}
               onClick={handleSubmit}
             >
               {submitLabel}

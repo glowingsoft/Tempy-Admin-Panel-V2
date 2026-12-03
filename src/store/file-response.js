@@ -46,3 +46,16 @@ export function pickTemplateUrl(json) {
     data?.url || data?.fileUrl || data?.templateUrl || data?.downloadUrl || ''
   ).trim();
 }
+
+/**
+ * Template JSON shape from BE:
+ * `{ message, data: { url, fileName } }`
+ */
+export function pickTemplateMeta(json, fallbackName = 'staff-import-sample.csv') {
+  const data = json?.data && typeof json.data === 'object' ? json.data : json;
+  const url = pickTemplateUrl(json);
+  const fileName = String(
+    data?.fileName || data?.filename || data?.name || json?.fileName || json?.filename || ''
+  ).trim() || fallbackName;
+  return { url, fileName };
+}

@@ -19,6 +19,7 @@ import { pickApiToastMessage } from 'src/store/handleApiError';
 import { RouterLink } from 'src/routes/components';
 import {
   CONFIRM_BOOKING_PAYMENT_MESSAGE,
+  ACCEPT_BID_PAYMENT_NOTICE,
 } from 'src/sections/agency/payments/customer-mandate-notice';
 
 import { BidDetailsDialog } from './job-bid-details-dialog';
@@ -194,6 +195,9 @@ export function BidCard({
     }
     if (paymentBlocked) {
       toast.error(paymentHint);
+      if (paymentsPath && typeof window !== 'undefined') {
+        window.location.assign(paymentsPath);
+      }
       return;
     }
     if (typeof onAccepted !== 'function') {
@@ -205,7 +209,10 @@ export function BidCard({
     try {
       const response = await onAccepted(bidId);
       toast.success(
-        pickApiToastMessage(response, `Bid from ${bid.name || 'bidder'} accepted`)
+        pickApiToastMessage(
+          response,
+          `Bid from ${bid.name || 'bidder'} accepted — payment collected by direct debit`
+        )
       );
       setConfirm(null);
       setDetailsOpen(false);
@@ -213,7 +220,7 @@ export function BidCard({
     } finally {
       setSubmitting(false);
     }
-  }, [bid.name, bidId, onAccepted, paymentBlocked, paymentHint]);
+  }, [bid.name, bidId, onAccepted, paymentBlocked, paymentHint, paymentsPath]);
 
   const handleConfirmDecline = useCallback(async () => {
     setSubmitting(true);
@@ -413,6 +420,9 @@ export function BidCard({
                 </>
               )}
             </Typography>
+            {confirmIsAccept && !paymentBlocked ? (
+              <Alert severity="info">{ACCEPT_BID_PAYMENT_NOTICE}</Alert>
+            ) : null}
             {confirmIsAccept && !nurseBidder ? (
               <Typography variant="body2" color="text.secondary">
                 {bid.name} will then assign one of their staff to the shift.
@@ -424,7 +434,7 @@ export function BidCard({
                 action={
                   paymentsPath ? (
                     <Button component={RouterLink} href={paymentsPath} color="inherit" size="small">
-                      Set up payment
+                      Set up direct debit
                     </Button>
                   ) : null
                 }
@@ -439,10 +449,9 @@ export function BidCard({
             variant="contained"
             color={confirmIsAccept ? 'primary' : 'error'}
             loading={submitting}
-            disabled={confirmIsAccept && paymentBlocked}
             onClick={confirmIsAccept ? handleConfirmAccept : handleConfirmDecline}
           >
-            {confirmIsAccept ? 'Accept bid' : 'Reject bid'}
+            {confirmIsAccept ? (paymentBlocked ? 'Set up direct debit' : 'Accept & pay') : 'Reject bid'}
           </LoadingButton>
         }
       />

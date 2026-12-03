@@ -25,6 +25,7 @@ import { CustomTabs } from 'src/components/custom-tabs';
 
 import { getAgencyStaffLocationOptionLabel } from 'src/sections/branches/agency-branch-utils';
 
+import { BRANCH_LIST_ARGS, staleIfOlder } from 'src/store/rtk-query-defaults';
 import { useGetAgencyBranchesQuery } from 'src/store/Reducer/agency-branches-api';
 import { getProfileUserId } from 'src/sections/account/account-profile-utils';
 import { CareTutorStaffPanel } from 'src/sections/care-tutor/care-tutor-staff-panel';
@@ -361,15 +362,10 @@ export function AgencyStaffDetailsContent({ staff }) {
   const { user } = useSelector((state) => state.user);
   const orgId = useMemo(() => getProfileUserId(user), [user]);
 
-  const { data: branchesData } = useGetAgencyBranchesQuery(
-    { page: 0, limit: 100 },
-    {
-      // Layout ActiveBranchProvider already loads the same list — reuse cache.
-      skip: Boolean(staff?.branchName),
-      refetchOnMountOrArgChange: 60,
-      refetchOnFocus: false,
-    }
-  );
+  const { data: branchesData } = useGetAgencyBranchesQuery(BRANCH_LIST_ARGS, {
+    skip: Boolean(staff?.branchName),
+    ...staleIfOlder,
+  });
   const branchLabel = useMemo(
     () => resolveBranchLabel(staff, branchesData?.data || []),
     [branchesData?.data, staff]

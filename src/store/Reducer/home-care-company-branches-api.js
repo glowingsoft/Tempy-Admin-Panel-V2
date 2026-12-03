@@ -4,11 +4,13 @@ import { extractBranchesList, mapAgencyBranchFromApi } from 'src/sections/branch
 
 import { API_ROUTES } from '../apiRoutes';
 import { createCustomFetchBaseQuery } from '../baseQuery';
+import { serializeBranchListQueryArgs } from '../rtk-query-defaults';
 
 export const homeCareCompanyBranchesApi = createApi({
   reducerPath: 'homeCareCompanyBranchesApi',
   baseQuery: createCustomFetchBaseQuery(),
   tagTypes: ['HomeCareCompanyBranch'],
+  refetchOnFocus: false,
 
   endpoints: (builder) => ({
     getHomeCareCompanyBranches: builder.query({
@@ -26,6 +28,7 @@ export const homeCareCompanyBranchesApi = createApi({
           params,
         };
       },
+      serializeQueryArgs: serializeBranchListQueryArgs,
       transformResponse: (response) => {
         const data = extractBranchesList(response)
           .map(mapAgencyBranchFromApi)
@@ -56,7 +59,6 @@ export const homeCareCompanyBranchesApi = createApi({
       invalidatesTags: [{ type: 'HomeCareCompanyBranch', id: 'LIST' }],
     }),
 
-    /** PUT /web/home-care-company/branches/:id — full update (name, location, status). */
     updateHomeCareCompanyBranch: builder.mutation({
       query: ({ id, ...body }) => ({
         url: API_ROUTES.HOME_CARE_COMPANY_BRANCHES_BY_ID(id),
@@ -69,7 +71,6 @@ export const homeCareCompanyBranchesApi = createApi({
       ],
     }),
 
-    /** DELETE /web/home-care-company/branches/:id */
     deleteHomeCareCompanyBranch: builder.mutation({
       query: (id) => ({
         url: API_ROUTES.HOME_CARE_COMPANY_BRANCHES_BY_ID(id),

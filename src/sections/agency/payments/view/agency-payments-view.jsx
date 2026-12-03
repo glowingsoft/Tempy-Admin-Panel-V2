@@ -77,7 +77,7 @@ export function AgencyPaymentsView() {
           <Typography variant="h4">Payments</Typography>
           <Typography variant="body2" color="text.secondary" sx={{ mt: 0.75 }}>
             {isCustomer
-              ? 'One direct debit covers every supplier you book. Tempy collects the accepted bid when the booking is created. A job cannot be posted until this direct debit can be used.'
+              ? 'One direct debit covers every supplier you book. Set it up before you accept a bid — Tempy collects the bid amount then. If payment fails, the bid is not accepted.'
               : 'You are owed the accepted bid minus the platform fee only after the shift is completed and the customer payment has been paid out. Add the bank account that should receive it.'}
           </Typography>
         </Box>

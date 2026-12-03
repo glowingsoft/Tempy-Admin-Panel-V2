@@ -33,6 +33,8 @@ import { CustomBreadcrumbs } from 'src/components/custom-breadcrumbs';
 import { ModuleLoading } from 'src/components/loading-screen';
 import { TableHeadCustom, TableNoData, TablePaginationCustom, useTable } from 'src/components/table';
 
+import { BRANCH_LIST_ARGS, staleIfOlder } from 'src/store/rtk-query-defaults';
+
 import {
   useCreateAgencyBranchMutation,
   useDeleteAgencyBranchMutation,
@@ -280,56 +282,55 @@ export function BranchesView() {
   const [branchToDelete, setBranchToDelete] = useState(null);
   const [statusCountCache, setStatusCountCache] = useState({});
 
-  const listQueryArgs = useMemo(
-    () => ({
-      page: 0,
-      limit: 100,
-      status: '',
-    }),
-    []
-  );
+  const listQueryArgs = BRANCH_LIST_ARGS;
 
   const {
     data: agencyBranchesData,
     isLoading: loadingAgencyBranches,
     error: agencyBranchesError,
     refetch: refetchAgencyBranches,
-  } = useGetAgencyBranchesQuery(listQueryArgs, { skip: !agencyMode });
+  } = useGetAgencyBranchesQuery(listQueryArgs, { skip: !agencyMode, ...staleIfOlder });
 
   const {
     data: careHomeBranchesData,
     isLoading: loadingCareHomeBranches,
     error: careHomeBranchesError,
     refetch: refetchCareHomeBranches,
-  } = useGetCareHomeBranchesQuery(listQueryArgs, { skip: !careHomeMode });
+  } = useGetCareHomeBranchesQuery(listQueryArgs, { skip: !careHomeMode, ...staleIfOlder });
 
   const {
     data: hospitalBranchesData,
     isLoading: loadingHospitalBranches,
     error: hospitalBranchesError,
     refetch: refetchHospitalBranches,
-  } = useGetHospitalBranchesQuery(listQueryArgs, { skip: !hospitalMode });
+  } = useGetHospitalBranchesQuery(listQueryArgs, { skip: !hospitalMode, ...staleIfOlder });
 
   const {
     data: localAuthorityBranchesData,
     isLoading: loadingLocalAuthorityBranches,
     error: localAuthorityBranchesError,
     refetch: refetchLocalAuthorityBranches,
-  } = useGetLocalAuthorityBranchesQuery(listQueryArgs, { skip: !localAuthorityMode });
+  } = useGetLocalAuthorityBranchesQuery(listQueryArgs, {
+    skip: !localAuthorityMode,
+    ...staleIfOlder,
+  });
 
   const {
     data: homeCareCompanyBranchesData,
     isLoading: loadingHomeCareCompanyBranches,
     error: homeCareCompanyBranchesError,
     refetch: refetchHomeCareCompanyBranches,
-  } = useGetHomeCareCompanyBranchesQuery(listQueryArgs, { skip: !homeCareCompanyMode });
+  } = useGetHomeCareCompanyBranchesQuery(listQueryArgs, {
+    skip: !homeCareCompanyMode,
+    ...staleIfOlder,
+  });
 
   const {
     data: userBranchesData,
     isLoading: loadingUserBranches,
     error: userBranchesError,
     refetch: refetchUserBranches,
-  } = useUserAddressesQuery(listQueryArgs, { skip: !userMode });
+  } = useUserAddressesQuery(listQueryArgs, { skip: !userMode, ...staleIfOlder });
 
   const [createAgencyBranch, { isLoading: creatingAgencyBranch }] = useCreateAgencyBranchMutation();
   const [updateAgencyBranch, { isLoading: updatingAgencyBranch }] = useUpdateAgencyBranchMutation();
@@ -690,8 +691,8 @@ export function BranchesView() {
           sx={{ mb: { xs: 2, md: 3 } }}
         />
 
-        <Card sx={{ width: 1 }}>
-          {listLoading && !visibleBranches.length ? <ModuleLoading /> : null}
+        <Card sx={{ position: 'relative',  width: 1 }}>
+          {listLoading && !visibleBranches.length ? <ModuleLoading overlay /> : null}
 
           <BranchTableToolbar
             filters={filters}

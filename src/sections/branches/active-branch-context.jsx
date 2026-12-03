@@ -8,7 +8,7 @@ import { useGetLocalAuthorityBranchesQuery } from 'src/store/Reducer/local-autho
 import { useGetHomeCareCompanyBranchesQuery } from 'src/store/Reducer/home-care-company-branches-api';
 import { useUserAddressesQuery } from 'src/store/Reducer/user-branches-api';
 
-import { BRANCH_LIST_ARGS } from 'src/store/rtk-query-defaults';
+import { BRANCH_LIST_ARGS, staleIfOlder } from 'src/store/rtk-query-defaults';
 
 import {
   ALL_SITES_ID,
@@ -31,16 +31,27 @@ export function ActiveBranchProvider({ children }) {
   const role = resolveBranchRole(user);
   const userId = String(user?.basicInfo?._id || user?.basicInfo?.id || user?._id || user?.id || '');
 
-  const careHomeQuery = useGetCareHomeBranchesQuery(LIST_ARGS, { skip: role !== 'careHome' });
-  const hospitalQuery = useGetHospitalBranchesQuery(LIST_ARGS, { skip: role !== 'hospital' });
+  const careHomeQuery = useGetCareHomeBranchesQuery(LIST_ARGS, {
+    skip: role !== 'careHome',
+    ...staleIfOlder,
+  });
+  const hospitalQuery = useGetHospitalBranchesQuery(LIST_ARGS, {
+    skip: role !== 'hospital',
+    ...staleIfOlder,
+  });
   const localAuthorityQuery = useGetLocalAuthorityBranchesQuery(LIST_ARGS, {
     skip: role !== 'localAuthority',
+    ...staleIfOlder,
   });
   const homeCareCompanyQuery = useGetHomeCareCompanyBranchesQuery(LIST_ARGS, {
     skip: role !== 'homeCareCompany',
+    ...staleIfOlder,
   });
-  const agencyQuery = useGetAgencyBranchesQuery(LIST_ARGS, { skip: role !== 'agency' });
-  const userQuery = useUserAddressesQuery({ page: 0, limit: 100 }, { skip: role !== 'user' });
+  const agencyQuery = useGetAgencyBranchesQuery(LIST_ARGS, {
+    skip: role !== 'agency',
+    ...staleIfOlder,
+  });
+  const userQuery = useUserAddressesQuery(LIST_ARGS, { skip: role !== 'user', ...staleIfOlder });
 
   const query =
     role === 'hospital'

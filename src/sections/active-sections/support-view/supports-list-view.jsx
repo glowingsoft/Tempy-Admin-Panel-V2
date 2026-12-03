@@ -421,8 +421,9 @@ export function SupportListView() {
             />
           </Stack>
 
+          <Box sx={{ position: 'relative', minHeight: 280 }}>
           {isLoading && !filteredItems.length ? (
-            <ModuleLoading />
+            <ModuleLoading overlay />
           ) : (
             <Scrollbar>
               <Table size="medium" sx={{ minWidth: 960 }}>
@@ -507,6 +508,7 @@ export function SupportListView() {
               </Table>
             </Scrollbar>
           )}
+          </Box>
           {!isLoading ? (
             <TablePaginationCustom
               page={safePage}

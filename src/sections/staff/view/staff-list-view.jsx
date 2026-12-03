@@ -156,8 +156,8 @@ export function StaffListView() {
           sx={{ mb: { xs: 2, md: 3 } }}
         />
 
-        <Card>
-          {isLoading && !staffList.length ? <ModuleLoading /> : null}
+        <Card sx={{ position: 'relative' }}>
+          {isLoading && !staffList.length ? <ModuleLoading overlay /> : null}
 
           <StaffTableToolbar
             filters={filters}

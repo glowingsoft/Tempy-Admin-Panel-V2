@@ -751,7 +751,9 @@ export function AgencyEarningsView({ role = 'agency' }) {
           {error?.data?.message || error?.error || `Could not load ${labels.title.toLowerCase()}`}
         </Alert>
       ) : isLoading || !data ? (
-        <ModuleLoading />
+        <Box sx={{ position: 'relative', minHeight: 320 }}>
+          <ModuleLoading overlay />
+        </Box>
       ) : (
         <Grid container spacing={3}>
           {snapshotCards.map((card) => (

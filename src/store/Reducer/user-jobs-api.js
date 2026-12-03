@@ -247,11 +247,13 @@ export const userJobsApi = createApi({
         method: 'PUT',
         body,
       }),
-      invalidatesTags: (_result, _error, { id }) => [
-        { type: 'UserJobBid', id },
-        { type: 'UserJobBid', id: 'LIST' },
-        { type: 'UserJob', id: 'LIST' },
-      ],
+      invalidatesTags: (_result, error, { id }) =>
+        error
+          ? []
+          : [
+              { type: 'UserJobBid', id },
+              { type: 'UserJobBid', id: 'LIST' },
+            ],
     }),
 
     createUserBooking: builder.mutation({

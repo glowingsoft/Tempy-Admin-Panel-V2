@@ -175,7 +175,7 @@ export function SampleListView() {
           <TableContainer sx={{ position: 'relative', overflow: 'unset', zIndex: 100 }}>
             <Scrollbar sx={{ minHeight: 444 }}>
               {isLoading && !data.length ? (
-                <ModuleLoading />
+                <ModuleLoading overlay />
               ) : (
                 <Table size={table.dense ? 'small' : 'medium'} sx={{ minWidth: 800 }}>
                   <TableHeadCustom

@@ -1,9 +1,12 @@
+import dayjs from 'dayjs';
 import { z as zod } from 'zod';
 import { useState, useCallback, useEffect } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { isValidPhoneNumber } from 'react-phone-number-input/input';
 import { useLocation } from 'react-router-dom';
+
+import { DOB_FUTURE_MESSAGE, isDobNotInFuture } from 'src/utils/dob';
 
 import { useDispatch } from 'react-redux';
 
@@ -134,7 +137,11 @@ export const SignUpSchema = zod
     city: zod.string().trim().min(1, { message: 'City is required!' }),
     country: zod.string().trim().min(1, { message: 'Country is required!' }),
     postalCode: zod.string().trim().min(1, { message: 'Postal code is required!' }),
-    dob: zod.any().optional(),
+    dob: zod
+      .any()
+      .optional()
+      .nullable()
+      .refine((value) => isDobNotInFuture(value), { message: DOB_FUTURE_MESSAGE }),
     gender: zod.string().optional(),
     taxNumber: zod.string().optional(),
     phoneNumber: schemaHelper.phoneNumber({ isValidPhoneNumber }),
@@ -1110,7 +1117,12 @@ export function JwtSignUpView() {
       </Grid>
 
       <Grid xs={12} sm={6}>
-        <Field.DatePicker name="dob" label="Date of birth (optional)" />
+        <Field.DatePicker
+          name="dob"
+          label="Date of birth (optional)"
+          maxDate={dayjs()}
+          disableFuture
+        />
       </Grid>
     </Grid>
   );
