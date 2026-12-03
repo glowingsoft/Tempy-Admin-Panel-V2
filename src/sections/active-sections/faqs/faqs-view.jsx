@@ -345,6 +345,7 @@ export function FaqsView() {
               />
             </Stack>
           )}
+          </Box>
         </Box>
       </Box>
 
