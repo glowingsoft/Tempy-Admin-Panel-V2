@@ -19,11 +19,15 @@ const PAYMENTS_PATH_BY_ROLE = {
   user: paths.dashboard.individualHomeCare.payments,
 };
 
+/** @deprecated DD is no longer required to post a job — kept for any leftover imports. */
 export const POST_JOB_PAYMENT_MESSAGE =
-  'Set up a direct debit on Payments before posting a job.';
+  'Set up a direct debit on Payments before accepting a bid.';
 
 export const CONFIRM_BOOKING_PAYMENT_MESSAGE =
-  'Set up a card or bank payment link on Payments before confirming a booking.';
+  'Set up a direct debit on Payments before accepting a bid. Payment is collected when you accept.';
+
+export const ACCEPT_BID_PAYMENT_NOTICE =
+  'Accepting this bid collects the bid amount by direct debit now. If payment fails, the bid will not be accepted.';
 
 export function useCustomerMandateBlock(mode) {
   const sessionUser = useSelector((state) => state.user?.user);
@@ -59,13 +63,11 @@ export function useCustomerMandateBlock(mode) {
   };
 }
 
-/** @param {'postJob' | 'confirm'} [variant] */
+/** Shown on bid lists — DD is required at accept time, not when posting a job. */
 export function CustomerMandateNotice({ sx, mode, variant = 'confirm' }) {
   const { showNotice, paymentsPath } = useCustomerMandateBlock(mode);
 
-  if (!showNotice) return null;
-
-  const isPostJob = variant === 'postJob';
+  if (!showNotice || variant === 'postJob') return null;
 
   return (
     <Alert
@@ -73,13 +75,11 @@ export function CustomerMandateNotice({ sx, mode, variant = 'confirm' }) {
       sx={sx}
       action={
         <Button component={RouterLink} href={paymentsPath} color="inherit" size="small">
-          {isPostJob ? 'Set up direct debit' : 'Set up payment'}
+          Set up direct debit
         </Button>
       }
     >
-      {isPostJob
-        ? 'Posting a job is blocked until this direct debit can be used. Set it up on Payments first.'
-        : 'You can request shifts now. Confirming a booking stays blocked until a card or bank payment link is set up on Payments.'}
+      Accepting a bid collects payment by direct debit. Set it up on Payments before you accept a bid.
     </Alert>
   );
 }

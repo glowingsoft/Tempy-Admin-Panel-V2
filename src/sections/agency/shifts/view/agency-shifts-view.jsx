@@ -97,6 +97,7 @@ import {
 import { getAgencyUserLatLng, extractLatLng } from 'src/sections/agency/jobs/agency-job-api-utils';
 import { getProfileUserId } from 'src/sections/account/account-profile-utils';
 import { useGetUserByIdQuery } from 'src/store/Reducer/users-api';
+import { BRANCH_LIST_ARGS } from 'src/store/rtk-query-defaults';
 import { useGetAgencyBranchesQuery } from 'src/store/Reducer/agency-branches-api';
 import {
   useCancelAgencyBookingMutation,
@@ -1668,9 +1669,9 @@ function ShiftCell({
               entryStyle.label,
               timeLabel,
               entryNote ||
-                (entry.busy || entry.blocksAutoAccept
-                  ? 'Busy / unavailable — blocked from auto-accept'
-                  : ''),
+              (entry.busy || entry.blocksAutoAccept
+                ? 'Busy / unavailable — blocked from auto-accept'
+                : ''),
             ].filter(Boolean);
             return (
               <Tooltip key={entry.id || entry.apiId || `${entry.date}-${entry.startTime}`} title={tooltipParts.join(' · ')} arrow>
@@ -2480,11 +2481,11 @@ export function AgencyShiftsView({
   const { isPanning, handleMouseDown: handleGridMouseDown } = useDragScroll(gridRef);
 
   const agencyBranchesQuery = useGetAgencyBranchesQuery(
-    { page: 0, limit: 100 },
+    BRANCH_LIST_ARGS,
     { skip: !useCalendarApi || !isAgencyApi, refetchOnMountOrArgChange: 60, refetchOnFocus: false }
   );
   const hccBranchesQuery = useGetHomeCareCompanyBranchesQuery(
-    { page: 0, limit: 100 },
+    BRANCH_LIST_ARGS,
     {
       skip: !useCalendarApi || !isHomeCareCompanyApi,
       refetchOnMountOrArgChange: 60,
@@ -2492,7 +2493,7 @@ export function AgencyShiftsView({
     }
   );
   const nurseBranchesQuery = useGetNurseBranchesQuery(
-    { page: 0, limit: 100, status: '' },
+    BRANCH_LIST_ARGS,
     { skip: true }
   );
   const branchesQuery = isNurseApi
@@ -2881,7 +2882,6 @@ export function AgencyShiftsView({
         ? hccCalendarQuery
         : agencyCalendarQuery;
 
-  // Diary overlay: /availability/calendar includes repeating rules (old list does not).
   const availabilityQueryArgs = useMemo(() => {
     if (!calendarRange?.startDate || !calendarRange?.endDate) return null;
     return {
@@ -3819,7 +3819,6 @@ export function AgencyShiftsView({
         return;
       }
 
-      // Part-day / night windows — open time picker (day-off all-day alone is not enough for night care).
       if (type === 'busy' || type === 'day-off' || type === 'add-leave' || type === 'other') {
         if (staff?.isVacant || staff?.isPlaceholder) {
           toast.info('Select a staff member first');
@@ -4033,14 +4032,7 @@ export function AgencyShiftsView({
     <LayoutRoot disablePadding maxWidth={false} sx={layoutSx}>
       {((useCalendarApi && isCalendarLoading && !calendarSynced) ||
         (postedJobsLoading && !postedJobs?.length)) ? (
-        <ModuleLoading
-          sx={{
-            position: 'absolute',
-            inset: 0,
-            zIndex: 3,
-            bgcolor: 'background.paper',
-          }}
-        />
+        <ModuleLoading overlay sx={{ zIndex: 3 }} />
       ) : null}
       <Box sx={{ display: 'flex', flex: 1, minHeight: 0, overflow: 'hidden', flexDirection: isMobile ? 'column' : 'row' }}>
         <LeftSidebar

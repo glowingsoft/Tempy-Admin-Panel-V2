@@ -209,8 +209,9 @@ export function AdminRecruitmentView() {
           </Alert>
         ) : null}
 
+        <Box sx={{ position: 'relative', minHeight: 280 }}>
         {isLoading ? (
-          <ModuleLoading />
+          <ModuleLoading overlay />
         ) : (
         <Scrollbar>
           <Table size="small" sx={{ minWidth: 1080 }}>
@@ -268,6 +269,7 @@ export function AdminRecruitmentView() {
           </Table>
         </Scrollbar>
         )}
+        </Box>
 
         {!isLoading ? (
           <TablePaginationCustom

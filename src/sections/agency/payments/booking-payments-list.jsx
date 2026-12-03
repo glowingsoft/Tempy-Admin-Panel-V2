@@ -302,7 +302,9 @@ export function BookingPaymentsList({ role = 'care-home', isCustomer = false }) 
           {handleApiError(error) || 'Could not load payments'}
         </Alert>
       ) : isLoading ? (
-        <ModuleLoading />
+        <Box sx={{ position: 'relative', minHeight: 280 }}>
+          <ModuleLoading overlay />
+        </Box>
       ) : visiblePayments.length ? (
         <>
           <Scrollbar>

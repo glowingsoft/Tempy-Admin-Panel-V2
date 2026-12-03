@@ -425,8 +425,8 @@ export function AgencyBidsView({ mode = 'agency' }) {
           sx={{ mb: { xs: 2, md: 3 } }}
         />
 
-        <Card>
-          {listLoading && !bids.length ? <ModuleLoading /> : null}
+        <Card sx={{ position: 'relative' }}>
+          {listLoading && !bids.length ? <ModuleLoading overlay /> : null}
 
           <AgencyBidTableToolbar
             filters={filters}

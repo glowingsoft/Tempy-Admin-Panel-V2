@@ -4,11 +4,13 @@ import { extractBranchesList, mapAgencyBranchFromApi } from 'src/sections/branch
 
 import { API_ROUTES } from '../apiRoutes';
 import { createCustomFetchBaseQuery } from '../baseQuery';
+import { serializeBranchListQueryArgs } from '../rtk-query-defaults';
 
 export const hospitalBranchesApi = createApi({
   reducerPath: 'hospitalBranchesApi',
   baseQuery: createCustomFetchBaseQuery(),
   tagTypes: ['HospitalBranch'],
+  refetchOnFocus: false,
 
   endpoints: (builder) => ({
     getHospitalBranches: builder.query({
@@ -26,6 +28,7 @@ export const hospitalBranchesApi = createApi({
           params,
         };
       },
+      serializeQueryArgs: serializeBranchListQueryArgs,
       transformResponse: (response) => {
         const data = extractBranchesList(response)
           .map(mapAgencyBranchFromApi)
@@ -56,7 +59,6 @@ export const hospitalBranchesApi = createApi({
       invalidatesTags: [{ type: 'HospitalBranch', id: 'LIST' }],
     }),
 
-    /** PUT /web/hospital/branches/:id — full update (name, location, status). */
     updateHospitalBranch: builder.mutation({
       query: ({ id, ...body }) => ({
         url: API_ROUTES.HOSPITAL_BRANCHES_BY_ID(id),
@@ -69,7 +71,6 @@ export const hospitalBranchesApi = createApi({
       ],
     }),
 
-    /** DELETE /web/hospital/branches/:id */
     deleteHospitalBranch: builder.mutation({
       query: (id) => ({
         url: API_ROUTES.HOSPITAL_BRANCHES_BY_ID(id),

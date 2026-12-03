@@ -243,7 +243,7 @@ export function SampleListView() {
           sx={{ mb: { xs: 3, md: 5 } }}
         />
 
-        <Card>
+        <Card sx={{ position: 'relative' }}>
           {/* Status Tabs Filter - Conditionally Rendered */}
           <StatusTabsFilterWrapper
             filterField={statusFilterField}
@@ -275,7 +275,7 @@ export function SampleListView() {
           )}
 
           <Box sx={{ position: 'relative' }}>
-            {isLoading && !sortedData.length ? <ModuleLoading /> : null}
+            {isLoading && !sortedData.length ? <ModuleLoading overlay /> : null}
 
             <Scrollbar>
               <Table size={table.dense ? 'small' : 'medium'} sx={{ minWidth: 960 }}>

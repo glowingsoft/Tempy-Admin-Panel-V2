@@ -62,13 +62,13 @@ export function TempyStaffSearchModal({ open, onClose, speciality = '', location
         </IconButton>
       </DialogTitle>
 
-      <DialogContent sx={{ px: 0, pb: 1 }}>
+      <DialogContent sx={{ px: 0, pb: 1, position: 'relative', minHeight: 240 }}>
         <Typography variant="body2" color="text.secondary" sx={{ px: 3, mb: 1.5 }}>
           {getStaffSpecialtyLabel(speciality) || speciality}
           {location?.fullAddress ? ` · ${location.fullAddress}` : ''}
         </Typography>
 
-        {isLoading && !staff.length ? <ModuleLoading sx={{ py: 4 }} /> : null}
+        {isLoading && !staff.length ? <ModuleLoading overlay sx={{ py: 4 }} /> : null}
 
         {isError && !isFetching ? (
           <Alert severity="error" sx={{ mx: 3, mb: 1.5 }}>

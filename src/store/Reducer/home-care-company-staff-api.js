@@ -143,7 +143,7 @@ export const homeCareCompanyStaffApi = createApi({
       ],
     }),
 
-    /** GET /web/home-care-company/staff/import/template — returns the CSV itself. */
+    /** GET /web/home-care-company/staff/import/template — JSON `{ data: { url, fileName } }` (or raw CSV). */
     getHomeCareCompanyStaffImportTemplate: builder.query({
       query: () => ({
         url: API_ROUTES.HOME_CARE_COMPANY_STAFF_IMPORT_TEMPLATE,

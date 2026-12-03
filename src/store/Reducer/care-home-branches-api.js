@@ -4,11 +4,13 @@ import { extractBranchesList, mapAgencyBranchFromApi } from 'src/sections/branch
 
 import { API_ROUTES } from '../apiRoutes';
 import { createCustomFetchBaseQuery } from '../baseQuery';
+import { serializeBranchListQueryArgs } from '../rtk-query-defaults';
 
 export const careHomeBranchesApi = createApi({
   reducerPath: 'careHomeBranchesApi',
   baseQuery: createCustomFetchBaseQuery(),
   tagTypes: ['CareHomeBranch'],
+  refetchOnFocus: false,
 
   endpoints: (builder) => ({
     getCareHomeBranches: builder.query({
@@ -26,6 +28,7 @@ export const careHomeBranchesApi = createApi({
           params,
         };
       },
+      serializeQueryArgs: serializeBranchListQueryArgs,
       transformResponse: (response) => {
         const data = extractBranchesList(response)
           .map(mapAgencyBranchFromApi)
@@ -56,7 +59,6 @@ export const careHomeBranchesApi = createApi({
       invalidatesTags: [{ type: 'CareHomeBranch', id: 'LIST' }],
     }),
 
-    /** PUT /web/care-home/branches/:id — full update (name, location, status). */
     updateCareHomeBranch: builder.mutation({
       query: ({ id, ...body }) => ({
         url: API_ROUTES.CARE_HOME_BRANCHES_BY_ID(id),
@@ -69,7 +71,6 @@ export const careHomeBranchesApi = createApi({
       ],
     }),
 
-    /** DELETE /web/care-home/branches/:id */
     deleteCareHomeBranch: builder.mutation({
       query: (id) => ({
         url: API_ROUTES.CARE_HOME_BRANCHES_BY_ID(id),

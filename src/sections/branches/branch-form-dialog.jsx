@@ -543,13 +543,16 @@ export function BranchFormDialog({
                   InputLabelProps={{ shrink: true }}
                   fullWidth
                 />
-                <Field.Text
+                <Field.CountrySelect
                   name="country"
                   label="Country"
+                  placeholder="Select country"
                   size="small"
-                  InputLabelProps={{ shrink: true }}
                   fullWidth
-                  inputProps={{ autoComplete: 'off' }}
+                  getValue="label"
+                  componentsProps={{
+                    popper: { sx: { zIndex: 1500 } },
+                  }}
                 />
               </Stack>
 

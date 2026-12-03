@@ -132,7 +132,7 @@ function DetailGrid({ children }) {
 
 function SectionCard({ title, children }) {
   return (
-    <Card sx={{ p: 3 }}>
+    <Card sx={{ position: 'relative',  p: 3 }}>
       <Typography variant="h6" sx={{ mb: 2 }}>
         {title}
       </Typography>
@@ -280,7 +280,11 @@ export function BranchDetailsView() {
         sx={{ mb: { xs: 3, md: 4 } }}
       />
 
-      {loading && !branch ? <ModuleLoading /> : null}
+      {loading && !branch ? (
+        <Box sx={{ position: 'relative', minHeight: 320 }}>
+          <ModuleLoading overlay />
+        </Box>
+      ) : null}
 
       {!loading && !branch ? (
         <Alert severity="warning" sx={{ mb: 2 }}>
@@ -300,7 +304,7 @@ export function BranchDetailsView() {
             >
               Back to {nav.nounPlural.toLowerCase()}
             </Button>
-            <Card sx={{ p: { xs: 2, md: 2.5 } }}>
+            <Card sx={{ position: 'relative',  p: { xs: 2, md: 2.5 } }}>
               <Stack
                 direction={{ xs: 'column', md: 'row' }}
                 spacing={2}

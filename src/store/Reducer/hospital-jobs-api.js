@@ -248,11 +248,13 @@ export const hospitalJobsApi = createApi({
         method: 'PUT',
         body,
       }),
-      invalidatesTags: (_result, _error, { id }) => [
-        { type: 'HospitalJobBid', id },
-        { type: 'HospitalJobBid', id: 'LIST' },
-        { type: 'HospitalJob', id: 'LIST' },
-      ],
+      invalidatesTags: (_result, error, { id }) =>
+        error
+          ? []
+          : [
+              { type: 'HospitalJobBid', id },
+              { type: 'HospitalJobBid', id: 'LIST' },
+            ],
     }),
 
     createHospitalBooking: builder.mutation({

@@ -325,8 +325,9 @@ function AdminJobTypesViewContent() {
             </Alert>
           ) : null}
 
+          <Box sx={{ position: 'relative', minHeight: 280 }}>
           {isLoading ? (
-            <ModuleLoading />
+            <ModuleLoading overlay />
           ) : (
             <Scrollbar sx={{ width: 1 }}>
               <Table size="small" sx={{ minWidth: 960 }}>
@@ -389,6 +390,7 @@ function AdminJobTypesViewContent() {
             </Scrollbar>
           )}
 
+          </Box>
           {!isLoading ? (
             <TablePaginationCustom
               count={totalCount}
@@ -611,8 +613,9 @@ function LocalJobTypesViewContent() {
             </Alert>
           ) : null}
 
+          <Box sx={{ position: 'relative', minHeight: 280 }}>
           {isLoading ? (
-            <ModuleLoading />
+            <ModuleLoading overlay />
           ) : (
             <Scrollbar>
               <Table sx={{ minWidth: 720 }}>
@@ -668,6 +671,7 @@ function LocalJobTypesViewContent() {
             </Scrollbar>
           )}
 
+          </Box>
           {!isLoading ? (
             <TablePaginationCustom
               count={jobTypes.length}

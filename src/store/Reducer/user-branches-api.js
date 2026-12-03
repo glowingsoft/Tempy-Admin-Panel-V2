@@ -10,6 +10,7 @@ import {
 
 import { API_ROUTES } from '../apiRoutes';
 import { createCustomFetchBaseQuery } from '../baseQuery';
+import { serializeBranchListQueryArgs } from '../rtk-query-defaults';
 
 function resolveUserAddressOwnerId(state) {
   const impersonation = state?.impersonation;
@@ -29,6 +30,7 @@ export const userBranchesApi = createApi({
   reducerPath: 'userBranchesApi',
   baseQuery: createCustomFetchBaseQuery(),
   tagTypes: ['UserBranch'],
+  refetchOnFocus: false,
 
   endpoints: (builder) => ({
     getUserBranches: builder.query({
@@ -45,6 +47,7 @@ export const userBranchesApi = createApi({
           params,
         };
       },
+      serializeQueryArgs: serializeBranchListQueryArgs,
       transformResponse: (response) => {
         const list = extractUserAddressesList(response);
         const data = list.map(mapUserAddressFromApi).filter((item) => item?.id);
@@ -111,7 +114,6 @@ export const useCreateUserAddressMutation = useCreateUserBranchMutation;
 export const useUpdateUserAddressMutation = useUpdateUserBranchMutation;
 export const useDeleteUserAddressMutation = useDeleteUserBranchMutation;
 
-/** Skips until impersonation target or logged-in profile id is available. */
 export function useUserAddressesQuery(overrides = {}, queryOptions = {}) {
   const state = useSelector((root) => root);
   const ownerId = resolveUserAddressOwnerId(state);

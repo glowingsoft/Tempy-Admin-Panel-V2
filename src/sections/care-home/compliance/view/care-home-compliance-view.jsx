@@ -41,7 +41,7 @@ function SummaryTile({ label, value, color, icon }) {
   return (
     <Card
       variant="outlined"
-      sx={{
+      sx={{ position: 'relative', 
         px: 2,
         py: 1.5,
         minWidth: 148,
@@ -85,7 +85,7 @@ function WorkerComplianceCard({ row }) {
 
   return (
     <Card
-      sx={{
+      sx={{ position: 'relative', 
         p: 2.25,
         height: '100%',
         borderRadius: 2,
@@ -293,7 +293,8 @@ export function CareHomeComplianceView() {
           })}
         </Stack>
 
-        {listLoading && !filteredWorkers.length ? <ModuleLoading /> : null}
+        <Box sx={{ position: 'relative', minHeight: 320 }}>
+        {listLoading && !filteredWorkers.length ? <ModuleLoading overlay /> : null}
 
         {!canLoadWorkers ? (
           <EmptyContent
@@ -341,6 +342,7 @@ export function CareHomeComplianceView() {
             ))}
           </Grid>
         )}
+        </Box>
           </>
         )}
       </Stack>

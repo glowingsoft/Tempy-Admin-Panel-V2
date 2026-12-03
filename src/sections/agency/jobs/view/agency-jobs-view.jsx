@@ -2382,8 +2382,9 @@ export function AgencyJobsView({ mode = 'agency' }) {
         </Button>
       </Stack>
 
+      <Box sx={{ position: 'relative', minHeight: 320, flex: 1 }}>
       {listLoading ? (
-        <ModuleLoading />
+        <ModuleLoading overlay />
       ) : viewMode === 'calendar' ? (
         <JobsAltViewBoundary>
           <AgencyJobsCalendarView
@@ -2512,6 +2513,7 @@ export function AgencyJobsView({ mode = 'agency' }) {
           sx={{ mt: 4, display: 'flex', justifyContent: 'center' }}
         />
       )}
+      </Box>
 
       <AgencyJobBidDialog
         open={Boolean(bidJob)}

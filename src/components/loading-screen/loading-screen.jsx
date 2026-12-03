@@ -1,5 +1,6 @@
 import Box from '@mui/material/Box';
 import Portal from '@mui/material/Portal';
+import { alpha } from '@mui/material/styles';
 
 import { AnimateLogo1 } from 'src/components/animate';
 
@@ -32,10 +33,34 @@ export function LoadingScreen({ portal, sx, ...other }) {
 }
 
 /**
- * In-page module loader: the same animated logo, padded to sit inside page content.
- * Use it when a module has nothing to show yet. Background refetches and socket
- * refreshes should stay silent and leave existing content visible.
+ * In-page module loader.
+ * - Default: padded block for full-module empty states / early returns.
+ * - `overlay`: sits on top of a `position: relative` parent (e.g. table Card)
+ *   so toolbar + table stay in place instead of being pushed down.
  */
-export function ModuleLoading({ sx, ...other }) {
+export function ModuleLoading({ sx, overlay = false, ...other }) {
+  if (overlay) {
+    return (
+      <Box
+        role="status"
+        aria-label="Loading"
+        sx={{
+          position: 'absolute',
+          inset: 0,
+          zIndex: 10,
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'center',
+          minHeight: 280,
+          bgcolor: (theme) => alpha(theme.palette.background.paper, 0.72),
+          ...sx,
+        }}
+        {...other}
+      >
+        <AnimateLogo1 />
+      </Box>
+    );
+  }
+
   return <LoadingScreen role="status" aria-label="Loading" sx={{ py: 8, ...sx }} {...other} />;
 }

@@ -30,6 +30,7 @@ import {
 } from 'src/sections/branches/agency-branch-utils';
 import { ensureFormAddressCoordinates } from 'src/sections/branches/address-form-utils';
 
+import { DOB_FUTURE_MESSAGE, isDobNotInFuture, todayDateInputValue } from 'src/utils/dob';
 import { BRANCH_LIST_ARGS } from 'src/store/rtk-query-defaults';
 import { useGetAgencyBranchesQuery } from 'src/store/Reducer/agency-branches-api';
 import { useGetAgencyStaffNursesQuery } from 'src/store/Reducer/agency-staff-api';
@@ -151,7 +152,10 @@ const AgencyStaffFormSchema = zod
     email: zod.string().optional(),
     phoneNumber: zod.string().optional(),
     password: zod.string().optional(),
-    dob: zod.string().optional(),
+    dob: zod
+      .string()
+      .optional()
+      .refine((value) => isDobNotInFuture(value), { message: DOB_FUTURE_MESSAGE }),
     gender: zod.string().optional(),
     location: zod.preprocess(asTrimmedString, zod.string().optional()),
     fullAddress: zod.preprocess(asTrimmedString, zod.string().optional()),
@@ -939,6 +943,7 @@ export function AgencyStaffFormDialog({
                         type="date"
                         disabled={isRegistryLocked}
                         InputLabelProps={{ shrink: true }}
+                        inputProps={{ max: todayDateInputValue() }}
                       />
                       <Field.Select
                         name="gender"

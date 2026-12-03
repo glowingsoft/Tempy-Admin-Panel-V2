@@ -4,11 +4,13 @@ import { extractBranchesList, mapAgencyBranchFromApi } from 'src/sections/branch
 
 import { API_ROUTES } from '../apiRoutes';
 import { createCustomFetchBaseQuery } from '../baseQuery';
+import { serializeBranchListQueryArgs } from '../rtk-query-defaults';
 
 export const localAuthorityBranchesApi = createApi({
   reducerPath: 'localAuthorityBranchesApi',
   baseQuery: createCustomFetchBaseQuery(),
   tagTypes: ['LocalAuthorityBranch'],
+  refetchOnFocus: false,
 
   endpoints: (builder) => ({
     getLocalAuthorityBranches: builder.query({
@@ -26,6 +28,7 @@ export const localAuthorityBranchesApi = createApi({
           params,
         };
       },
+      serializeQueryArgs: serializeBranchListQueryArgs,
       transformResponse: (response) => {
         const data = extractBranchesList(response)
           .map(mapAgencyBranchFromApi)
@@ -56,7 +59,6 @@ export const localAuthorityBranchesApi = createApi({
       invalidatesTags: [{ type: 'LocalAuthorityBranch', id: 'LIST' }],
     }),
 
-    /** PUT /web/local-authority/branches/:id — full update (name, location, status). */
     updateLocalAuthorityBranch: builder.mutation({
       query: ({ id, ...body }) => ({
         url: API_ROUTES.LOCAL_AUTHORITY_BRANCHES_BY_ID(id),
@@ -69,7 +71,6 @@ export const localAuthorityBranchesApi = createApi({
       ],
     }),
 
-    /** DELETE /web/local-authority/branches/:id */
     deleteLocalAuthorityBranch: builder.mutation({
       query: (id) => ({
         url: API_ROUTES.LOCAL_AUTHORITY_BRANCHES_BY_ID(id),

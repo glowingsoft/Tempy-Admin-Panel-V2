@@ -306,8 +306,9 @@ export function AdminAllegationsView() {
           ) : null}
         </Stack>
 
+        <Box sx={{ position: 'relative', minHeight: 280 }}>
         {isLoading ? (
-          <ModuleLoading />
+          <ModuleLoading overlay />
         ) : isError ? (
           <Alert severity="error" sx={{ m: 2.5 }}>
             {apiMessage(error, 'Could not load allegations')}
@@ -384,6 +385,7 @@ export function AdminAllegationsView() {
             </Table>
           </Scrollbar>
         )}
+        </Box>
 
         <TablePaginationCustom
           count={pagerCount}

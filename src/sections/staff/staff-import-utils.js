@@ -1,15 +1,19 @@
 /** Staff CSV import — preview helpers + import response summary. */
 
-import { pickTemplateUrl } from 'src/store/file-response';
+import { pickTemplateMeta } from 'src/store/file-response';
 
-export const STAFF_IMPORT_HEADERS = ['name', 'email', 'phone', 'role', 'team'];
+export const STAFF_IMPORT_HEADERS = ['name', 'email', 'phone', 'role', 'team', 'branch', 'taxNumber'];
 
-/** Sample only — prefer the live GET …/staff/import/template from the server. */
-export const STAFF_IMPORT_TEMPLATE_CSV = [
-  STAFF_IMPORT_HEADERS.join(','),
-  'Sam Taylor,sam.taylor@example.com,07123456789,healthcareAssistant,Care - Days',
-  'Alex Morgan,alex.morgan@example.com,07987654321,generalNurse,Nursing',
-].join('\n');
+/** Offline fallback only — prefer GET …/staff/import/template → data.url. */
+export const STAFF_IMPORT_TEMPLATE_CSV = `${STAFF_IMPORT_HEADERS.join(',')}\n`;
+
+/** Keep the header line only (offline fallback / rare raw-CSV responses). */
+export function stripCsvToHeaderOnly(csvText = '') {
+  const text = String(csvText || '').replace(/^\uFEFF/, '');
+  const lines = text.split(/\r?\n/);
+  const header = lines.find((line) => String(line || '').trim());
+  return header ? `${header.trim()}\n` : '';
+}
 
 /** Save a Blob to disk under `filename`. */
 export function saveBlobAsFile(blob, filename = 'download.csv') {
@@ -21,7 +25,18 @@ export function saveBlobAsFile(blob, filename = 'download.csv') {
   URL.revokeObjectURL(url);
 }
 
-export function downloadStaffImportTemplate(filename = 'staff-import-template.csv') {
+function triggerUrlDownload(url, filename) {
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = filename;
+  link.target = '_blank';
+  link.rel = 'noopener noreferrer';
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+}
+
+export function downloadStaffImportTemplate(filename = 'staff-import-sample.csv') {
   saveBlobAsFile(
     new Blob([STAFF_IMPORT_TEMPLATE_CSV], { type: 'text/csv;charset=utf-8;' }),
     filename
@@ -29,23 +44,33 @@ export function downloadStaffImportTemplate(filename = 'staff-import-template.cs
 }
 
 /**
- * Save whatever the template endpoint returned — the file itself, or JSON
- * pointing at a hosted copy. Returns false when the response held neither.
+ * Save the template from GET …/staff/import/template.
+ * BE returns JSON `{ data: { url, fileName } }` (S3 link) — download that file.
+ * Older blob CSV responses are still supported. Returns false when neither shape is present.
  */
-export function saveTemplateResponse(response, fallbackName = 'staff-import-template.csv') {
-  if (response?.blob?.size) {
-    saveBlobAsFile(response.blob, response.filename || fallbackName);
+export async function saveTemplateResponse(response, fallbackName = 'staff-import-sample.csv') {
+  const { url, fileName } = pickTemplateMeta(response?.json, response?.filename || fallbackName);
+
+  // Preferred: hosted template URL from the API (agency / home-care-company).
+  if (url) {
+    try {
+      const res = await fetch(url);
+      if (!res.ok) throw new Error(`template fetch ${res.status}`);
+      const blob = await res.blob();
+      if (blob?.size) {
+        saveBlobAsFile(blob, fileName);
+        return true;
+      }
+    } catch {
+      // S3 may block browser CORS — open/download the link directly.
+    }
+    triggerUrlDownload(url, fileName);
     return true;
   }
 
-  const url = pickTemplateUrl(response?.json);
-  if (url) {
-    const link = document.createElement('a');
-    link.href = url;
-    link.download = response?.filename || fallbackName;
-    link.target = '_blank';
-    link.rel = 'noopener';
-    link.click();
+  if (response?.blob?.size) {
+    const filename = response?.filename || fileName || fallbackName;
+    saveBlobAsFile(response.blob, filename);
     return true;
   }
 
@@ -269,80 +294,190 @@ function collectImportErrors(source) {
   return collectImportErrorRows(source).map(formatImportErrorRow).filter(Boolean);
 }
 
+function countResultsByAction(results = [], action = '') {
+  const needle = String(action || '').trim().toLowerCase();
+  if (!needle || !Array.isArray(results)) return 0;
+  return results.filter((row) => String(row?.action || '').trim().toLowerCase() === needle).length;
+}
+
+function formatResultMessage(row) {
+  if (!row || typeof row !== 'object') return '';
+  const bits = [];
+  if (row.row != null) bits.push(`Row ${row.row}`);
+  if (row.name) bits.push(row.name);
+  if (row.email) bits.push(row.email);
+  const where = bits.length ? `${bits.join(' · ')}: ` : '';
+  return `${where}${row.message || row.action || ''}`.trim();
+}
+
 /**
- * Read imported/failed counts from common import response shapes.
- * `imported` / `failed` are `null` when the API did not send a count.
+ * Normalize Tempy staff CSV import payloads:
+ * `{ data: { imported, failed, errors, summary: { created, skipped, ... }, results } }`
+ * including 201 / 207 multi-status responses.
  */
 export function summarizeStaffImportResponse(response) {
   const root = response && typeof response === 'object' ? response : {};
   const data =
     root.data && typeof root.data === 'object' && !Array.isArray(root.data) ? root.data : root;
-  const nestedResult =
-    data.result && typeof data.result === 'object' && !Array.isArray(data.result)
-      ? data.result
-      : null;
-  const sources = [data, nestedResult, root].filter(Boolean);
+  const summaryObj =
+    data.summary && typeof data.summary === 'object' && !Array.isArray(data.summary)
+      ? data.summary
+      : root.summary && typeof root.summary === 'object' && !Array.isArray(root.summary)
+        ? root.summary
+        : {};
+  const results = Array.isArray(data.results)
+    ? data.results
+    : Array.isArray(root.results)
+      ? root.results
+      : [];
 
-  let imported = null;
-  let failed = null;
+  const createdFromResults = countResultsByAction(results, 'created') + countResultsByAction(results, 'invited');
+  const skippedFromResults = countResultsByAction(results, 'skipped');
+  const failedFromResults =
+    countResultsByAction(results, 'failed') + countResultsByAction(results, 'error');
 
-  sources.forEach((source) => {
-    if (imported == null) {
-      imported = toCount(
-        source.imported ??
-          source.importedCount ??
-          source.successCount ??
-          source.created ??
-          source.createdCount ??
-          source.totalImported ??
-          source.successful ??
-          source.staffCreated
-      );
-    }
-    if (imported == null && Array.isArray(source.createdStaff)) {
-      imported = source.createdStaff.length;
-    }
-    if (imported == null && Array.isArray(source.staff) && source.staff.length) {
-      imported = source.staff.length;
-    }
-    if (failed == null) {
-      failed = toCount(
-        source.failed ??
-          source.failedCount ??
-          source.errorCount ??
-          source.skipped ??
-          source.skippedCount ??
-          source.totalFailed
-      );
-    }
-  });
+  let imported = toCount(data.imported ?? data.importedCount ?? data.successCount);
+  if (imported == null) imported = toCount(summaryObj.created ?? summaryObj.invited ?? summaryObj.imported);
+  if (imported == null && createdFromResults) imported = createdFromResults;
+  if (imported == null && Array.isArray(data.createdStaff)) imported = data.createdStaff.length;
 
-  if (imported == null && Array.isArray(root.data) && root.data.length) {
-    imported = root.data.length;
-  }
+  let failed = toCount(data.failed ?? data.failedCount ?? data.errorCount);
+  if (failed == null) failed = toCount(summaryObj.failed);
+  if (failed == null && failedFromResults) failed = failedFromResults;
+
+  let skipped = toCount(summaryObj.skipped ?? summaryObj.skippedCount ?? data.skipped);
+  if (skipped == null && skippedFromResults) skipped = skippedFromResults;
+
+  const total = toCount(summaryObj.total) ?? toCount(data.total);
 
   const errorRows = [
     ...collectImportErrorRows(data.errors),
     ...collectImportErrorRows(data.failedRows),
     ...collectImportErrorRows(data.failures),
-    ...collectImportErrorRows(nestedResult?.errors),
     ...collectImportErrorRows(root.errors),
+    ...results
+      .filter((row) => {
+        const action = String(row?.action || '').trim().toLowerCase();
+        return action === 'failed' || action === 'error';
+      })
+      .map((row) => ({
+        row: row.row ?? null,
+        email: String(row.email || '').trim(),
+        name: String(row.name || '').trim(),
+        message: String(row.message || 'Import failed').trim(),
+      })),
   ];
 
   const errors = errorRows.map(formatImportErrorRow).filter(Boolean);
+  if (failed == null && errorRows.length) failed = errorRows.length;
 
-  if (failed == null && errorRows.length) {
-    failed = errorRows.length;
-  }
+  const skipMessages = results
+    .filter((row) => String(row?.action || '').trim().toLowerCase() === 'skipped')
+    .map(formatResultMessage)
+    .filter(Boolean);
 
   const message = String(root.message || data.message || '').trim();
+  const importedCount = imported ?? 0;
+  const failedCount = failed ?? 0;
+  const skippedCount = skipped ?? 0;
+  const hasExplicitCounts = imported != null || failed != null || skipped != null || results.length > 0;
+
+  let outcome = 'unknown';
+  if (hasExplicitCounts) {
+    if (importedCount > 0 && (failedCount > 0 || skippedCount > 0 || errors.length > 0)) {
+      outcome = 'partial';
+    } else if (importedCount > 0) {
+      outcome = 'success';
+    } else if (skippedCount > 0 && failedCount === 0 && errors.length === 0) {
+      outcome = 'skipped';
+    } else {
+      outcome = 'failed';
+    }
+  } else if (errors.length) {
+    outcome = 'failed';
+  }
 
   return {
-    imported,
-    failed,
+    imported: importedCount,
+    failed: failedCount,
+    skipped: skippedCount,
+    total: total ?? importedCount + failedCount + skippedCount,
+    created: toCount(summaryObj.created) ?? importedCount,
+    invited: toCount(summaryObj.invited) ?? 0,
     errors,
     errorRows,
+    skipMessages,
+    results,
     message,
-    hasExplicitCounts: imported != null || failed != null,
+    hasExplicitCounts,
+    outcome,
   };
+}
+
+function isSampleTemplateSkip(summary) {
+  const haystack = [...(summary.skipMessages || []), summary.message || '']
+    .join(' ')
+    .toLowerCase();
+  return haystack.includes('sample row') || haystack.includes('from the template');
+}
+
+/** Shared toasts for agency / HCC staff CSV import. Returns `{ ok, summary }`. */
+export function notifyStaffImportSummary(summary, { toast, fallbackRowCount = 0 } = {}) {
+  if (!toast || typeof toast.success !== 'function') {
+    return { ok: false, summary };
+  }
+
+  if (
+    summary.outcome === 'failed' ||
+    (summary.hasExplicitCounts && summary.imported === 0 && summary.outcome !== 'skipped')
+  ) {
+    const detail =
+      summary.errors[0] ||
+      (summary.message && !/completed/i.test(summary.message) ? summary.message : '') ||
+      'No staff were imported. Check the errors and upload the file again.';
+    toast.error(detail);
+    if (summary.errors.length > 1) {
+      toast.warning(`${summary.errors.length} row errors — first: ${summary.errors[0]}`);
+    }
+    return { ok: false, summary };
+  }
+
+  if (summary.outcome === 'skipped') {
+    if (isSampleTemplateSkip(summary)) {
+      toast.warning(
+        `0 imported — the server skipped ${summary.skipped} sample template row${
+          summary.skipped === 1 ? '' : 's'
+        }. Replace them with real staff details (new emails) and import again.`
+      );
+    } else {
+      toast.warning(
+        summary.skipMessages[0] ||
+          `0 imported — ${summary.skipped} row${summary.skipped === 1 ? '' : 's'} skipped (already on your staff list).`
+      );
+    }
+    return { ok: false, summary };
+  }
+
+  if (summary.outcome === 'success' || summary.outcome === 'partial') {
+    const failedBit = summary.failed > 0 ? ` · ${summary.failed} failed` : '';
+    const skippedBit = summary.skipped > 0 ? ` · ${summary.skipped} skipped` : '';
+    toast.success(
+      `Imported ${summary.imported} staff${failedBit}${skippedBit}. Imported staff stay Pending until they accept.`
+    );
+  } else {
+    toast.success(
+      summary.message ||
+        `Import finished for ${fallbackRowCount} row${fallbackRowCount === 1 ? '' : 's'}. Check Staff including Pending.`
+    );
+  }
+
+  if (summary.errors.length && summary.imported > 0) {
+    toast.warning(
+      summary.errors.length === 1
+        ? summary.errors[0]
+        : `${summary.failed || summary.errors.length} failed — ${summary.errors[0]}`
+    );
+  }
+
+  return { ok: true, summary };
 }

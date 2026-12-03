@@ -46,6 +46,7 @@ import { HomeCareCompanyStaffDetailsDialog } from '../home-care-company-staff-de
 import { StaffImportDialog } from 'src/sections/staff/staff-import-dialog';
 import {
   downloadStaffImportTemplate,
+  notifyStaffImportSummary,
   saveTemplateResponse,
   summarizeStaffImportResponse,
 } from 'src/sections/staff/staff-import-utils';
@@ -241,48 +242,16 @@ export function HomeCareCompanyStaffListView() {
         filters.setState({ name: '', status: 'all' });
         table.onResetPage();
 
-        // 207 / partial responses can report success with imported === 0.
-        if (summary.hasExplicitCounts && (summary.imported ?? 0) === 0) {
-          const detail =
-            summary.errors[0] ||
-            summary.message ||
-            'No staff were created. Check the CSV columns match the downloaded template.';
-          toast.error(detail);
-          if (summary.errors.length > 1) {
-            toast.warning(`${summary.errors.length} row errors — first: ${summary.errors[0]}`);
-          }
-          return false;
-        }
-
-        if (summary.imported != null) {
-          const failedBit =
-            summary.failed > 0 ? ` · ${summary.failed} failed` : '';
-          toast.success(
-            summary.message ||
-              `Imported ${summary.imported} staff${failedBit}. Imported staff stay Pending until they accept.`
-          );
-        } else {
-          toast.success(
-            pickApiToastMessage(
-              response,
-              `Import finished for ${rows.length} row${rows.length === 1 ? '' : 's'}. Check Staff including Pending.`
-            )
-          );
-        }
-
-        if (summary.errors.length && (summary.imported ?? 0) > 0) {
-          toast.warning(
-            summary.errors.length === 1
-              ? summary.errors[0]
-              : `${summary.failed ?? summary.errors.length} failed — ${summary.errors[0]}`
-          );
-        }
-
-        importDialog.onFalse();
-        return true;
+        const result = notifyStaffImportSummary(summary, { toast, fallbackRowCount: rows.length });
+        if (result.ok) importDialog.onFalse();
+        return result;
       } catch (error) {
+        const summary = summarizeStaffImportResponse(error?.data || error);
+        if (summary.hasExplicitCounts || summary.errors.length) {
+          return notifyStaffImportSummary(summary, { toast, fallbackRowCount: rows.length });
+        }
         toast.error(handleApiError(error) || 'Failed to import staff');
-        return false;
+        return { ok: false, summary: null };
       } finally {
         setImporting(false);
       }
@@ -293,19 +262,19 @@ export function HomeCareCompanyStaffListView() {
   const handleDownloadTemplate = useCallback(async () => {
     try {
       const response = await fetchImportTemplate().unwrap();
-      if (saveTemplateResponse(response, 'home-care-company-staff-import-template.csv')) return;
+      if (await saveTemplateResponse(response, 'staff-import-sample.csv')) return;
 
-      downloadStaffImportTemplate('home-care-company-staff-import-template.csv');
+      downloadStaffImportTemplate('staff-import-sample.csv');
       toast.warning(
-        'Server template was empty — downloaded a sample CSV. Prefer the live template when available.'
+        'Server template was empty — downloaded a blank CSV. Prefer the live template when available.'
       );
     } catch (error) {
-      downloadStaffImportTemplate('home-care-company-staff-import-template.csv');
+      downloadStaffImportTemplate('staff-import-sample.csv');
       toast.warning(
         error?.data?.json?.message ||
           error?.data?.message ||
           error?.error ||
-          'Could not download the server template — using the sample CSV instead.'
+          'Could not download the server template — using a blank CSV instead.'
       );
     }
   }, [fetchImportTemplate]);
@@ -340,8 +309,8 @@ export function HomeCareCompanyStaffListView() {
           sx={{ mb: { xs: 2, md: 3 } }}
         />
 
-        <Card>
-          {listLoading && !staffList.length ? <ModuleLoading /> : null}
+        <Card sx={{ position: 'relative' }}>
+          {listLoading && !staffList.length ? <ModuleLoading overlay /> : null}
 
           <StaffTableToolbar
             filters={filters}

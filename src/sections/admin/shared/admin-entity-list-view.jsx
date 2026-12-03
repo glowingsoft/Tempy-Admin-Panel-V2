@@ -307,9 +307,9 @@ export function AdminEntityListView({
             </TextField>
           </Stack>
 
-          <Box sx={{ position: 'relative' }}>
+          <Box sx={{ position: 'relative', minHeight: 280 }}>
             {showLoading ? (
-              <ModuleLoading />
+              <ModuleLoading overlay />
             ) : (
               <Scrollbar sx={{ width: 1 }}>
                 <Table size="medium" sx={{ minWidth: 960 }}>

@@ -282,8 +282,9 @@ export function FaqsView() {
             </Alert>
           )}
 
+          <Box sx={{ position: 'relative', minHeight: 280 }}>
           {isLoading && !faqs.length ? (
-            <ModuleLoading />
+            <ModuleLoading overlay />
           ) : (
             <Stack spacing={2}>
               {faqs.length ? (

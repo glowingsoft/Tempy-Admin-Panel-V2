@@ -87,6 +87,7 @@ import { handleApiError, pickApiToastMessage } from 'src/store/handleApiError';
 import { DashboardContent } from 'src/layouts/dashboard';
 import { hideScrollY } from 'src/theme/styles/mixins';
 import { StandaloneAddressInput } from 'src/sections/tempy-home/standalone-address-input';
+import { BRANCH_LIST_ARGS } from 'src/store/rtk-query-defaults';
 import { useGetCareHomeBranchesQuery } from 'src/store/Reducer/care-home-branches-api';
 import { useGetHospitalBranchesQuery } from 'src/store/Reducer/hospital-branches-api';
 import { useGetLocalAuthorityBranchesQuery } from 'src/store/Reducer/local-authority-branches-api';
@@ -1325,10 +1326,7 @@ function shiftEntryDate(key, entry) {
   return match ? match[1] : '';
 }
 
-/**
- * Overlay open (unbooked) posted jobs onto empty vacant cells only.
- * Never overwrites calendar bookings, leave, or optimistic cells already on the grid.
- */
+
 function mergeOpenPostedJobsIntoShifts(baseShifts, postedJobs = [], teamsList = [], dayKeys = []) {
   const days = new Set((dayKeys || []).map(String).filter(Boolean));
   if (!days.size || !Array.isArray(postedJobs) || !postedJobs.length) return baseShifts;
@@ -3081,15 +3079,15 @@ function ShiftsViewContent({
   const [postJobIntent, setPostJobIntent] = useState('bookShift');
 
   const careHomeBranchesQuery = useGetCareHomeBranchesQuery(
-    { page: 0, limit: 100 },
+    BRANCH_LIST_ARGS,
     { skip: !useCalendarApi || !isCareHomeApi, refetchOnMountOrArgChange: 60, refetchOnFocus: false }
   );
   const hospitalBranchesQuery = useGetHospitalBranchesQuery(
-    { page: 0, limit: 100 },
+    BRANCH_LIST_ARGS,
     { skip: !useCalendarApi || !isHospitalApi, refetchOnMountOrArgChange: 60, refetchOnFocus: false }
   );
   const localAuthorityBranchesQuery = useGetLocalAuthorityBranchesQuery(
-    { page: 0, limit: 100 },
+    BRANCH_LIST_ARGS,
     {
       skip: !useCalendarApi || !isLocalAuthorityApi,
       refetchOnMountOrArgChange: 60,
@@ -3099,7 +3097,7 @@ function ShiftsViewContent({
   const userId = isUserApi ? getProfileUserId(user) : '';
   const userProfileQuery = useGetUserByIdQuery(userId, { skip: !isUserApi || !userId });
   const userBranchesQuery = useUserAddressesQuery(
-    { page: 0, limit: 100 },
+    BRANCH_LIST_ARGS,
     { skip: !useCalendarApi || !isUserApi }
   );
 
@@ -3282,19 +3280,19 @@ function ShiftsViewContent({
         : careHomeCancelState.isLoading;
 
   const careHomeJobsQuery = useGetCareHomeJobsQuery(
-    { page: 0, limit: 100 },
+    BRANCH_LIST_ARGS,
     { skip: !useCalendarApi || !isCareHomeApi }
   );
   const hospitalJobsQuery = useGetHospitalJobsQuery(
-    { page: 0, limit: 100 },
+    BRANCH_LIST_ARGS,
     { skip: !useCalendarApi || !isHospitalApi }
   );
   const userJobsQuery = useGetUserJobsQuery(
-    { page: 0, limit: 100 },
+    BRANCH_LIST_ARGS,
     { skip: !useCalendarApi || !isUserApi }
   );
   const localAuthorityJobsQuery = useGetLocalAuthorityJobsQuery(
-    { page: 0, limit: 100 },
+    BRANCH_LIST_ARGS,
     { skip: !useCalendarApi || !isLocalAuthorityApi }
   );
   const employerJobsQuery = isLocalAuthorityApi
@@ -3567,8 +3565,7 @@ function ShiftsViewContent({
 
         if (!teamMatched) {
           toast.warning(
-            `No "${resolvedDraft.type || resolvedDraft.typeTitle}" row on this rota — showing the request on ${
-              targetMember?.name || 'the selected staff'
+            `No "${resolvedDraft.type || resolvedDraft.typeTitle}" row on this rota — showing the request on ${targetMember?.name || 'the selected staff'
             } for that date.`
           );
         }
@@ -3582,11 +3579,10 @@ function ShiftsViewContent({
           pickJobSuccessToast(
             createdPayload,
             sentToAgency
-              ? `Direct request sent${
-                  resolvedDraft.agencyName || staff?.agencyName
-                    ? ` to ${resolvedDraft.agencyName || staff.agencyName}`
-                    : ''
-                } — it will show on Agency → Find Jobs`
+              ? `Direct request sent${resolvedDraft.agencyName || staff?.agencyName
+                ? ` to ${resolvedDraft.agencyName || staff.agencyName}`
+                : ''
+              } — it will show on Agency → Find Jobs`
               : 'Request sent to worker (not an agency — will not appear on Agency Find Jobs)'
           )
         );
@@ -4581,14 +4577,7 @@ function ShiftsViewContent({
         >
           {((useCalendarApi && isCalendarLoading && !calendarSynced) ||
             (postedJobsLoading && !postedJobs?.length)) ? (
-            <ModuleLoading
-              sx={{
-                position: 'absolute',
-                inset: 0,
-                zIndex: 3,
-                bgcolor: 'background.paper',
-              }}
-            />
+            <ModuleLoading overlay sx={{ zIndex: 3 }} />
           ) : null}
           <Box sx={{ display: 'flex', flex: 1, minHeight: 0, overflow: 'hidden', flexDirection: isMobile ? 'column' : 'row' }}>
             <LeftSidebar

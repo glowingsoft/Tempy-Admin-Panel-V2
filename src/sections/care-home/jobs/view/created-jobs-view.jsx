@@ -64,11 +64,6 @@ import {
   useLazyGetLocalAuthorityJobByIdQuery,
   useUpdateLocalAuthorityJobMutation,
 } from 'src/store/Reducer/local-authority-jobs-api';
-import { useGetCareHomeBranchesQuery } from 'src/store/Reducer/care-home-branches-api';
-import { useGetHospitalBranchesQuery } from 'src/store/Reducer/hospital-branches-api';
-import { useGetLocalAuthorityBranchesQuery } from 'src/store/Reducer/local-authority-branches-api';
-import { useGetHomeCareCompanyBranchesQuery } from 'src/store/Reducer/home-care-company-branches-api';
-import { useUserAddressesQuery } from 'src/store/Reducer/user-branches-api';
 import {
   useCreateReviewMutation,
   useDeleteReviewMutation,
@@ -297,7 +292,7 @@ function CreatedJobCard({ job, viewMode = 'grid', onDelete, onLeaveReview, onOpe
     return (
       <Card
         onClick={handleOpen}
-        sx={{
+        sx={{ position: 'relative', 
           p: 1.5,
           borderRadius: 2,
           boxShadow: '0 2px 12px rgba(99, 115, 129, 0.1)',
@@ -446,7 +441,7 @@ function CreatedJobCard({ job, viewMode = 'grid', onDelete, onLeaveReview, onOpe
   return (
     <Card
       onClick={handleOpen}
-      sx={{
+      sx={{ position: 'relative', 
         p: 2.5,
         height: '100%',
         borderRadius: 2,
@@ -664,7 +659,7 @@ function CreatedJobsViewContent({ openPostOnMount = false, mode = 'careHome' }) 
   const [activeHorizon, setActiveHorizon] = useState('all');
   const [listFilters, setListFilters] = useState(EMPTY_JOB_LIST_FILTERS);
   const [editingJob, setEditingJob] = useState(null);
-  const { activeBranchId, activeBranchName, isAllSites } = useActiveBranch();
+  const { activeBranchId, activeBranchName, isAllSites, branches } = useActiveBranch();
   const postDialog = useBoolean();
   const deleteDialog = useBoolean();
   const reviewDialog = useBoolean();
@@ -673,48 +668,6 @@ function CreatedJobsViewContent({ openPostOnMount = false, mode = 'careHome' }) 
   const isLocalAuthority = mode === 'localAuthority';
   const isHomeCareCompany = mode === 'homeCareCompany';
   const skipCareHome = isHospital || isUser || isLocalAuthority || isHomeCareCompany;
-
-  const branchListArgs = useMemo(() => ({ page: 0, limit: 100, status: '' }), []);
-  const branchQueryOptions = { refetchOnMountOrArgChange: 60, refetchOnFocus: false };
-
-  const careHomeBranchesQuery = useGetCareHomeBranchesQuery(branchListArgs, {
-    skip: skipCareHome,
-    ...branchQueryOptions,
-  });
-  const hospitalBranchesQuery = useGetHospitalBranchesQuery(branchListArgs, {
-    skip: !isHospital,
-    ...branchQueryOptions,
-  });
-  const localAuthorityBranchesQuery = useGetLocalAuthorityBranchesQuery(branchListArgs, {
-    skip: !isLocalAuthority,
-    ...branchQueryOptions,
-  });
-  const homeCareCompanyBranchesQuery = useGetHomeCareCompanyBranchesQuery(branchListArgs, {
-    skip: !isHomeCareCompany,
-    ...branchQueryOptions,
-  });
-  const userBranchesQuery = useUserAddressesQuery(branchListArgs, {
-    skip: !isUser,
-    ...branchQueryOptions,
-  });
-  const branchesData = isUser
-    ? userBranchesQuery.data
-    : isLocalAuthority
-      ? localAuthorityBranchesQuery.data
-      : isHospital
-        ? hospitalBranchesQuery.data
-        : isHomeCareCompany
-          ? homeCareCompanyBranchesQuery.data
-          : careHomeBranchesQuery.data;
-  const branches = useMemo(
-    () =>
-      (branchesData?.data || []).filter((branch) => {
-        const status = String(branch.status || 'active').toLowerCase();
-        if (status === 'deleted' || status === 'delete' || status === 'inactive') return false;
-        return true;
-      }),
-    [branchesData?.data]
-  );
 
   const [page, setPage] = useState(1);
   const { viewMode, handleViewModeChange: onViewModeChange } = usePersistedViewMode(
@@ -1586,7 +1539,8 @@ function CreatedJobsViewContent({ openPostOnMount = false, mode = 'careHome' }) 
           </Stack>
         )}
 
-        {listLoading && !displayedJobs.length ? <ModuleLoading /> : null}
+        <Box sx={{ position: 'relative', minHeight: 320 }}>
+        {listLoading && !displayedJobs.length ? <ModuleLoading overlay /> : null}
 
         {listLoading && !displayedJobs.length ? null : displayedJobs.length === 0 ? (
           <EmptyContent
@@ -1667,6 +1621,7 @@ function CreatedJobsViewContent({ openPostOnMount = false, mode = 'careHome' }) 
             sx={{ mt: 4, display: 'flex', justifyContent: 'center' }}
           />
         )}
+        </Box>
       </DashboardContent>
 
       <PostJobDialog

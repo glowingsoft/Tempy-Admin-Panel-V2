@@ -4,11 +4,13 @@ import { extractBranchesList, mapAgencyBranchFromApi } from 'src/sections/branch
 
 import { API_ROUTES } from '../apiRoutes';
 import { createCustomFetchBaseQuery } from '../baseQuery';
+import { serializeBranchListQueryArgs } from '../rtk-query-defaults';
 
 export const nurseBranchesApi = createApi({
   reducerPath: 'nurseBranchesApi',
   baseQuery: createCustomFetchBaseQuery(),
   tagTypes: ['NurseBranch'],
+  refetchOnFocus: false,
 
   endpoints: (builder) => ({
     getNurseBranches: builder.query({
@@ -26,6 +28,7 @@ export const nurseBranchesApi = createApi({
           params,
         };
       },
+      serializeQueryArgs: serializeBranchListQueryArgs,
       transformResponse: (response) => {
         const data = extractBranchesList(response)
           .map(mapAgencyBranchFromApi)

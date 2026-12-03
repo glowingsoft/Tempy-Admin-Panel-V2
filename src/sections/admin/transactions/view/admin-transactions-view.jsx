@@ -338,8 +338,9 @@ export function AdminTransactionsView() {
           />
         </Stack>
 
+        <Box sx={{ position: 'relative', minHeight: 280 }}>
         {isLoading ? (
-          <ModuleLoading />
+          <ModuleLoading overlay />
         ) : (
           <Scrollbar>
             <Table sx={{ minWidth: 1180 }}>
@@ -451,6 +452,7 @@ export function AdminTransactionsView() {
             </Table>
           </Scrollbar>
         )}
+        </Box>
         {!isLoading ? (
           <TablePaginationCustom
             page={page}

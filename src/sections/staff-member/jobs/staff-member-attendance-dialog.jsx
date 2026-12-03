@@ -252,7 +252,7 @@ export function StaffMemberAttendanceDialog({ open, job, attendance, loading = f
 
   return (
     <>
-      <Dialog open={open} onClose={onClose} fullWidth maxWidth="sm">
+      <Dialog open={open} onClose={onClose} fullWidth maxWidth="sm" sx={{ '& .MuiDialog-paper': { position: 'relative' } }}>
         <DialogTitle sx={{ pr: 6 }}>
           Attendance
           <Typography variant="body2" sx={{ color: 'text.secondary' }}>
@@ -269,7 +269,7 @@ export function StaffMemberAttendanceDialog({ open, job, attendance, loading = f
           </IconButton>
         </DialogTitle>
 
-        {loading && !hasRecord ? <ModuleLoading sx={{ py: 4 }} /> : null}
+        {loading && !hasRecord ? <ModuleLoading overlay sx={{ py: 4 }} /> : null}
 
         <DialogContent dividers>
           {!hasRecord && !loading ? (
