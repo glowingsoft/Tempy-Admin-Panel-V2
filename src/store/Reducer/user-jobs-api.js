@@ -86,12 +86,18 @@ export const userJobsApi = createApi({
     }),
 
     updateUserJobType: builder.mutation({
-      query: ({ id, ...body }) => ({
-        url: API_ROUTES.USER_JOB_TYPES_BY_ID(id),
-        method: 'PUT',
-        headers: { 'Content-Type': 'application/json' },
-        body,
-      }),
+      query: ({ id, ...body }) => {
+        const recordId = String(id || '').trim();
+        if (!recordId || recordId === '[object Object]') {
+          throw new Error('Invalid job type id');
+        }
+        return {
+          url: API_ROUTES.USER_JOB_TYPES_BY_ID(recordId),
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body,
+        };
+      },
       invalidatesTags: (_result, _error, { id }) => [
         { type: 'UserJobType', id },
         { type: 'UserJobType', id: 'LIST' },
@@ -99,10 +105,16 @@ export const userJobsApi = createApi({
     }),
 
     deleteUserJobType: builder.mutation({
-      query: (id) => ({
-        url: API_ROUTES.USER_JOB_TYPES_BY_ID(id),
-        method: 'DELETE',
-      }),
+      query: (id) => {
+        const recordId = String(id || '').trim();
+        if (!recordId || recordId === '[object Object]') {
+          throw new Error('Invalid job type id');
+        }
+        return {
+          url: API_ROUTES.USER_JOB_TYPES_BY_ID(recordId),
+          method: 'DELETE',
+        };
+      },
       invalidatesTags: (_result, _error, id) => [
         { type: 'UserJobType', id },
         { type: 'UserJobType', id: 'LIST' },

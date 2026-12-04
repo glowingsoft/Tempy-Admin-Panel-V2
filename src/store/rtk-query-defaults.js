@@ -10,6 +10,13 @@ export const staleIfOlder = {
   refetchOnReconnect: true,
 };
 
+/** Shared sites list — layout already subscribed; don't remount-refetch on every module. */
+export const branchListQueryOptions = {
+  refetchOnMountOrArgChange: false,
+  refetchOnFocus: false,
+  refetchOnReconnect: false,
+};
+
 
 export function normalizeBranchListArgs(queryArgs = {}) {
   const page = Number(queryArgs?.page);

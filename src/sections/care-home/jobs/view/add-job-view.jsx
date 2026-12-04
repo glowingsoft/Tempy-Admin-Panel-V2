@@ -26,7 +26,9 @@ import { useCreateCareHomeJobMutation } from 'src/store/Reducer/care-home-jobs-a
 import { useCreateHospitalJobMutation } from 'src/store/Reducer/hospital-jobs-api';
 import { useCreateUserJobMutation } from 'src/store/Reducer/user-jobs-api';
 import { useCreateLocalAuthorityJobMutation } from 'src/store/Reducer/local-authority-jobs-api';
+import { useUploadAwsFileMutation } from 'src/store/Reducer/upload-api';
 import { useActiveBranch } from 'src/sections/branches/active-branch-context';
+import { flushJobDraftMedia } from 'src/utils/deferred-upload';
 
 import { JobDraftForm } from '../care-home-job-form';
 import { JobCareDetailsFields } from '../job-care-details-fields';
@@ -83,6 +85,7 @@ function AddJobViewContent({ redirectPath, mode = 'careHome' }) {
   const isHomeCareCompany = mode === 'homeCareCompany';
   const { branches } = useActiveBranch();
 
+  const [uploadAwsFile] = useUploadAwsFileMutation();
   const [createCareHomeJob] = useCreateCareHomeJobMutation();
   const [createHospitalJob] = useCreateHospitalJobMutation();
   const [createUserJob] = useCreateUserJobMutation();
@@ -166,7 +169,8 @@ function AddJobViewContent({ redirectPath, mode = 'careHome' }) {
     setSubmitting(true);
 
     try {
-      const resolvedDraft = await resolveDraftJobTypeForSubmit(draft, createJobType);
+      const mediaDraft = await flushJobDraftMedia(draft, uploadAwsFile);
+      const resolvedDraft = await resolveDraftJobTypeForSubmit(mediaDraft, createJobType);
       const isDirectRequest = Boolean(
         resolvedDraft.requestFromAgency ||
           resolvedDraft.agencyId ||
@@ -216,6 +220,7 @@ function AddJobViewContent({ redirectPath, mode = 'careHome' }) {
     isUser,
     redirectPath,
     router,
+    uploadAwsFile,
   ]);
 
   return (

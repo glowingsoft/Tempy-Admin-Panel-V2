@@ -11,7 +11,6 @@ const EDIT_STAFF_STATUS_OPTIONS = [
   { value: 'inactive', label: 'Inactive' },
   { value: 'active', label: 'Active' },
   { value: 'deleted', label: 'Deleted' },
-  { value: 'left', label: 'Left' },
 ];
 
 const ADMIN_STAFF_STATUS_OPTIONS = [
@@ -19,7 +18,6 @@ const ADMIN_STAFF_STATUS_OPTIONS = [
   { value: 'inactive', label: 'Inactive' },
   { value: 'active', label: 'Active' },
   { value: 'deleted', label: 'Deleted' },
-  { value: 'left', label: 'Left' },
 ];
 
 function getStatusLabel(value) {

@@ -23,7 +23,6 @@ import { CustomBreadcrumbs } from 'src/components/custom-breadcrumbs';
 import { rowInPage, TablePaginationCustom, useTable } from 'src/components/table';
 import { ModuleLoading } from 'src/components/loading-screen';
 
-import { useStaffCancellationStats } from 'src/sections/staff-member/jobs/use-staff-cancellation-stats';
 import {
   formatCancellationHistoryMessage,
   LATE_CANCELLATION_RATING_WARNING,
@@ -46,7 +45,6 @@ function toStar(value) {
 export function StaffMemberReviewsView() {
   const [starFilter, setStarFilter] = useState(0);
   const table = useTable({ defaultRowsPerPage: 10 });
-  const cancellationStats = useStaffCancellationStats();
   const {
     reviews,
     overallAverage,
@@ -55,6 +53,7 @@ export function StaffMemberReviewsView() {
     penaltyReviewCount,
     starCounts,
     criteriaAverages,
+    cancellationStats,
     isLoading,
     isError,
     error,

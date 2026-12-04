@@ -1,4 +1,4 @@
-import { useCallback, useState } from 'react';
+import { useCallback } from 'react';
 import { useDropzone } from 'react-dropzone';
 import { useFormContext, useFormState } from 'react-hook-form';
 
@@ -6,7 +6,6 @@ import Box from '@mui/material/Box';
 import Chip from '@mui/material/Chip';
 import Stack from '@mui/material/Stack';
 import Button from '@mui/material/Button';
-import CircularProgress from '@mui/material/CircularProgress';
 import Typography from '@mui/material/Typography';
 
 import { varAlpha } from 'src/theme/styles';
@@ -16,8 +15,11 @@ import { toast } from 'src/components/snackbar';
 import {
   formatOversizedUploadMessage,
   partitionUploadFilesBySize,
-  useUploadAwsFileMutation,
 } from 'src/store/Reducer/upload-api';
+import {
+  createPendingUpload,
+  revokePendingUploadPreview,
+} from 'src/utils/deferred-upload';
 
 const DOCUMENT_ICONS = {
   'Government-issued ID': 'solar:card-bold-duotone',
@@ -85,11 +87,9 @@ export function StaffDocumentUploadRow({
   const { errors } = useFormState({ control, name });
   const errorMessage = errors?.[name]?.message;
   const uploadedFiles = watch(name) || [];
-  const [uploadAwsFile] = useUploadAwsFileMutation();
-  const [uploading, setUploading] = useState(false);
 
   const onDrop = useCallback(
-    async (acceptedFiles) => {
+    (acceptedFiles) => {
       if (!acceptedFiles.length) return;
 
       const { accepted, oversized } = partitionUploadFilesBySize(acceptedFiles);
@@ -98,43 +98,15 @@ export function StaffDocumentUploadRow({
       }
       if (!accepted.length) return;
 
-      setUploading(true);
-      try {
-        const nextFiles = [];
-        for (const file of accepted) {
-          const localName = String(file?.name || '').trim() || 'file';
-          const result = await uploadAwsFile(file).unwrap();
-          // Backend: originalName → name, file (key, may include "/") → url.
-          const url = result?.file || result?.url || result?.fileUrl || '';
-          const nameFromApi = String(result?.name || result?.originalName || localName).trim();
-          if (url) {
-            nextFiles.push({
-              file: result?.file || url,
-              fileUrl: result?.fileUrl || url,
-              url,
-              name: nameFromApi,
-              originalName: nameFromApi,
-              fileName: nameFromApi,
-            });
-          }
-        }
-        if (nextFiles.length) {
-          setValue(name, [...uploadedFiles, ...nextFiles], { shouldValidate: true });
-        }
-      } catch (err) {
-        const oversizedFromApi = err?.data?.oversizedFiles || err?.data?.data?.oversizedFiles;
-        if (Array.isArray(oversizedFromApi) && oversizedFromApi.length) {
-          toast.error(formatOversizedUploadMessage(oversizedFromApi));
-        } else {
-          toast.error(
-            err?.data?.message || err?.error || err?.message || 'Could not upload document.'
-          );
-        }
-      } finally {
-        setUploading(false);
+      const pending = accepted.map((file) => createPendingUpload(file)).filter(Boolean);
+      if (pending.length) {
+        setValue(name, [...uploadedFiles, ...pending], {
+          shouldValidate: true,
+          shouldDirty: true,
+        });
       }
     },
-    [name, setValue, uploadAwsFile, uploadedFiles]
+    [name, setValue, uploadedFiles]
   );
 
   const { getRootProps, getInputProps, open, isDragActive } = useDropzone({
@@ -142,7 +114,6 @@ export function StaffDocumentUploadRow({
     accept,
     noClick: true,
     noKeyboard: true,
-    disabled: uploading,
     onDrop,
   });
 
@@ -179,22 +150,15 @@ export function StaffDocumentUploadRow({
             flexShrink: 0,
           }}
         >
-          {uploading ? (
-            <CircularProgress size={18} />
-          ) : (
-            <Iconify icon={getDocumentIcon(label)} width={22} />
-          )}
+          <Iconify icon={getDocumentIcon(label)} width={22} />
         </Box>
 
         <Box sx={{ flex: 1, minWidth: 0 }}>
           <Typography variant="subtitle2" noWrap>
             {label}
           </Typography>
-          <Typography
-            variant="caption"
-            color={errorMessage && !uploading ? 'error.main' : 'text.secondary'}
-          >
-            {uploading ? 'Uploading…' : errorMessage || helperText}
+          <Typography variant="caption" color={errorMessage ? 'error.main' : 'text.secondary'}>
+            {errorMessage || helperText}
           </Typography>
         </Box>
 
@@ -202,10 +166,9 @@ export function StaffDocumentUploadRow({
           size="small"
           variant="outlined"
           onClick={open}
-          disabled={uploading}
           startIcon={<Iconify icon="eva:cloud-upload-fill" width={16} />}
         >
-          Upload
+          Add
         </Button>
       </Stack>
 
@@ -230,8 +193,9 @@ export function StaffDocumentUploadRow({
               icon={<FileTypeIcon file={file} />}
               label={getFileName(file)}
               onDelete={() => {
+                revokePendingUploadPreview(file);
                 const next = uploadedFiles.filter((_, i) => i !== index);
-                setValue(name, next, { shouldValidate: true });
+                setValue(name, next, { shouldValidate: true, shouldDirty: true });
               }}
               sx={{ maxWidth: 220 }}
             />

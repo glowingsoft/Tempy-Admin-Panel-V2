@@ -44,7 +44,12 @@ import {
 } from './account-profile-utils';
 import { isStaffMemberAccount } from 'src/sections/staff-member/profile/staff-member-profile-store';
 import { StaffMemberPersonalSummaryField } from 'src/sections/staff-member/profile/staff-member-personal-summary-field';
-import { resolveProfileAssetUrl, resolveUploadedAssetUrl } from 'src/store/Reducer/upload-api';
+import {
+  resolveProfileAssetUrl,
+  resolveUploadedAssetUrl,
+  useUploadAwsFileMutation,
+} from 'src/store/Reducer/upload-api';
+import { flushPendingUpload, toUploadedUrlString } from 'src/utils/deferred-upload';
 import { getDashboardRootPath } from 'src/auth/utils/dashboard-path-utils';
 import { isValidLngLat } from 'src/sections/branches/geo-coordinates';
 import { geocodeAddress } from 'src/sections/tempy-home/standalone-address-input';
@@ -152,6 +157,7 @@ export function AccountGeneral() {
     refetch,
   } = useGetUserByIdQuery(userId, { skip: !userId });
 
+  const [uploadAwsFile] = useUploadAwsFileMutation();
   const [updateUser, { isLoading: updating }] = useUpdateUserByIdMutation();
   const [deleteAccount, { isLoading: deleting }] = useDeleteAccountMutation();
   const [logoutApi] = useLogoutMutation();
@@ -250,9 +256,17 @@ export function AccountGeneral() {
           };
         }
 
+        // Upload queued avatar only on Save — keep form values if upload fails.
+        const flushedPhoto = await flushPendingUpload(profileData.photoURL, uploadAwsFile);
+        const photoForApi = flushedPhoto;
+        if (flushedPhoto !== profileData.photoURL) {
+          setValue('photoURL', flushedPhoto, { shouldDirty: true });
+        }
+
         const payload = {
           ...buildUpdateProfilePayload({
             ...profileData,
+            photoURL: photoForApi,
             ...(canConfigureBreaks ? { paysBreaks } : {}),
           }),
           ...(staffProfile
@@ -267,7 +281,8 @@ export function AccountGeneral() {
 
         const updatedName = updated.name || payload.name;
         const updatedPhoto =
-          resolveUploadedAssetUrl(data.photoURL) ||
+          toUploadedUrlString(flushedPhoto) ||
+          resolveUploadedAssetUrl(flushedPhoto) ||
           updated.profileIcon ||
           payload.profileIcon;
 

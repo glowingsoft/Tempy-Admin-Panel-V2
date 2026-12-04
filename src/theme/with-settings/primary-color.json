@@ -16,11 +16,11 @@
     "contrastText": "#FFFFFF"
   },
   "blue": {
-    "lighter": "#CDE9FD",
-    "light": "#6BB1F8",
-    "main": "#0C68E9",
-    "dark": "#063BA7",
-    "darker": "#021D6F",
+    "lighter": "#EFF8FD",
+    "light": "#A8DCF8",
+    "main": "#1D72BD",
+    "dark": "#0B3D70",
+    "darker": "#072A52",
     "contrastText": "#FFFFFF"
   },
   "orange": {

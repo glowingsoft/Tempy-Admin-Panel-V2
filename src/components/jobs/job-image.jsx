@@ -5,17 +5,24 @@ import Stack from '@mui/material/Stack';
 import Typography from '@mui/material/Typography';
 
 import { Upload } from 'src/components/upload';
-import { toast } from 'src/components/snackbar';
+import { resolveUploadedAssetUrl } from 'src/store/Reducer/upload-api';
 import {
-  useUploadAwsFileMutation,
-  resolveUploadedAssetUrl,
-} from 'src/store/Reducer/upload-api';
+  createPendingUpload,
+  isPendingUploadFile,
+  revokePendingUploadPreview,
+} from 'src/utils/deferred-upload';
 
 const MAX_SOURCE_BYTES = 5 * 1024 * 1024;
 const ACCEPTED_IMAGE_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
 
 export function resolveJobImageSrc(image) {
   if (!image) return '';
+  if (typeof File !== 'undefined' && image instanceof File) {
+    return URL.createObjectURL(image);
+  }
+  if (isPendingUploadFile(image)) {
+    return String(image.preview || '').trim() || resolveUploadedAssetUrl(image);
+  }
   if (typeof image === 'string') {
     const value = image.trim();
     if (
@@ -32,11 +39,9 @@ export function resolveJobImageSrc(image) {
 
 export function JobImageUpload({ value, onChange, disabled = false, required = false }) {
   const [error, setError] = useState('');
-  const [processing, setProcessing] = useState(false);
-  const [uploadAwsFile] = useUploadAwsFileMutation();
 
   const handleDrop = useCallback(
-    async (acceptedFiles) => {
+    (acceptedFiles) => {
       const file = acceptedFiles?.[0];
       if (!file) return;
 
@@ -49,28 +54,30 @@ export function JobImageUpload({ value, onChange, disabled = false, required = f
         return;
       }
 
-      setProcessing(true);
       setError('');
-      try {
-        const result = await uploadAwsFile(file).unwrap();
-        const url = resolveUploadedAssetUrl(result?.fileUrl || result) || result?.fileUrl || result?.file || '';
-        if (!url) throw new Error('Upload succeeded but no file URL was returned.');
-        onChange(url);
-      } catch (err) {
-        const message =
-          err?.data?.message || err?.error || err?.message || 'Could not upload this image.';
-        setError(message);
-        toast.error(message);
-      } finally {
-        setProcessing(false);
-      }
+      revokePendingUploadPreview(value);
+      // Queue locally — AWS upload runs on Save Changes.
+      onChange(createPendingUpload(file));
     },
-    [onChange, uploadAwsFile]
+    [onChange, value]
   );
 
   const handleRejected = useCallback(() => {
     setError('Please choose a JPG, PNG or WebP image smaller than 5 MB.');
   }, []);
+
+  const handleDelete = useCallback(() => {
+    setError('');
+    revokePendingUploadPreview(value);
+    onChange('');
+  }, [onChange, value]);
+
+  const previewValue =
+    typeof File !== 'undefined' && value instanceof File
+      ? value
+      : isPendingUploadFile(value)
+        ? value.pendingFile || value
+        : value;
 
   return (
     <Stack spacing={1}>
@@ -78,26 +85,28 @@ export function JobImageUpload({ value, onChange, disabled = false, required = f
         <Typography variant="subtitle2" fontWeight={600}>
           {required ? 'Job image (required)' : 'Job image (optional)'}
         </Typography>
-        {processing && (
+        {isPendingUploadFile(value) ? (
           <Typography variant="caption" color="text.secondary">
-            Uploading image…
+            Selected — uploads when you save
           </Typography>
-        )}
+        ) : null}
       </Stack>
 
       <Upload
-        value={value}
-        disabled={disabled || processing}
+        value={previewValue}
+        disabled={disabled}
         accept={{ 'image/jpeg': ['.jpg', '.jpeg'], 'image/png': ['.png'], 'image/webp': ['.webp'] }}
         maxSize={MAX_SOURCE_BYTES}
         onDrop={handleDrop}
         onDropRejected={handleRejected}
-        onDelete={() => {
-          setError('');
-          onChange('');
-        }}
+        onDelete={handleDelete}
         error={Boolean(error)}
-        helperText={error || (required ? 'Required · JPG, PNG or WebP · maximum 5 MB' : 'JPG, PNG or WebP · maximum 5 MB')}
+        helperText={
+          error ||
+          (required
+            ? 'Required · JPG, PNG or WebP · maximum 5 MB'
+            : 'JPG, PNG or WebP · maximum 5 MB')
+        }
         sx={{ '& > div:first-of-type': { minHeight: 164 } }}
       />
     </Stack>
@@ -128,9 +137,10 @@ export function JobMediaThumb({
     setFailed(false);
   }, [src]);
 
-  const numericSize = [width, height]
-    .map((value) => Number(value))
-    .find((value) => Number.isFinite(value) && value > 0) || 48;
+  const numericSize =
+    [width, height]
+      .map((value) => Number(value))
+      .find((value) => Number.isFinite(value) && value > 0) || 48;
 
   return (
     <Avatar
@@ -147,8 +157,7 @@ export function JobMediaThumb({
         fontSize: Math.max(14, Math.round(numericSize * 0.38)),
         bgcolor: 'primary.lighter',
         color: 'primary.darker',
-        border: (theme) =>
-          `1px solid ${(theme.vars || theme).palette.divider}`,
+        border: (theme) => `1px solid ${(theme.vars || theme).palette.divider}`,
         ...sx,
       }}
     >

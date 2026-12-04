@@ -27,8 +27,13 @@ import { Iconify } from 'src/components/iconify';
 import { Scrollbar } from 'src/components/scrollbar';
 import { ConfirmDialog } from 'src/components/custom-dialog';
 import { CustomBreadcrumbs } from 'src/components/custom-breadcrumbs';
-import { ModuleLoading } from 'src/components/loading-screen';
-import { TableHeadCustom, TableNoData, TablePaginationCustom, useTable } from 'src/components/table';
+import {
+  TableHeadCustom,
+  TableNoData,
+  TablePaginationCustom,
+  TableSkeleton,
+  useTable,
+} from 'src/components/table';
 
 import { handleApiError } from 'src/store/handleApiError';
 
@@ -210,76 +215,82 @@ export function AdminRecruitmentView() {
         ) : null}
 
         <Box sx={{ position: 'relative', minHeight: 280 }}>
-        {isLoading ? (
-          <ModuleLoading overlay />
-        ) : (
-        <Scrollbar>
-          <Table size="small" sx={{ minWidth: 1080 }}>
-            <TableHeadCustom headLabel={TABLE_HEAD} />
+          <Scrollbar>
+            <Table size="small" sx={{ minWidth: 1080 }}>
+              <TableHeadCustom headLabel={TABLE_HEAD} />
 
-            <TableBody>
-              {dataFiltered.map((row) => {
-                const status = getRecruitmentStatusOption(row.status);
-                const canEnd = !row.endedAt && (row.status === 'accepted' || row.status === 'hired');
-                return (
-                  <TableRow key={row.id} hover>
-                    <TableCell>
-                      <Typography variant="subtitle2">{row.workerName}</Typography>
-                      <Typography variant="caption" color="text.secondary">
-                        {row.workerEmail}
-                      </Typography>
-                    </TableCell>
+              <TableBody>
+                {isLoading ? (
+                  <TableSkeleton headLabel={TABLE_HEAD} rowCount={table.rowsPerPage} dense />
+                ) : (
+                  <>
+                    {dataFiltered.map((row) => {
+                      const status = getRecruitmentStatusOption(row.status);
+                      const canEnd =
+                        !row.endedAt && (row.status === 'accepted' || row.status === 'hired');
+                      return (
+                        <TableRow key={row.id} hover>
+                          <TableCell>
+                            <Typography variant="subtitle2">{row.workerName}</Typography>
+                            <Typography variant="caption" color="text.secondary">
+                              {row.workerEmail}
+                            </Typography>
+                          </TableCell>
 
-                    <TableCell>
-                      <Typography variant="body2">{row.employerName}</Typography>
-                      <Typography variant="caption" color="text.secondary">
-                        {row.employerType || '—'}
-                      </Typography>
-                    </TableCell>
+                          <TableCell>
+                            <Typography variant="body2">{row.employerName}</Typography>
+                            <Typography variant="caption" color="text.secondary">
+                              {row.employerType || '—'}
+                            </Typography>
+                          </TableCell>
 
-                    <TableCell>{row.supplierType || '—'}</TableCell>
-                    <TableCell align="center">{row.shiftsWorked}</TableCell>
-                    <TableCell align="center">{fCurrency(row.fee)}</TableCell>
+                          <TableCell>{row.supplierType || '—'}</TableCell>
+                          <TableCell align="center">{row.shiftsWorked}</TableCell>
+                          <TableCell align="center">{fCurrency(row.fee)}</TableCell>
 
-                    <TableCell>
-                      <Label color={status.color} variant="soft">
-                        {status.label}
-                      </Label>
-                    </TableCell>
+                          <TableCell>
+                            <Label color={status.color} variant="soft">
+                              {status.label}
+                            </Label>
+                          </TableCell>
 
-                    <TableCell>{row.offerDate ? fDate(row.offerDate) : '—'}</TableCell>
-                    <TableCell>{row.respondedAt ? fDate(row.respondedAt) : '—'}</TableCell>
-                    <TableCell>{row.endedAt ? fDate(row.endedAt) : '—'}</TableCell>
+                          <TableCell>{row.offerDate ? fDate(row.offerDate) : '—'}</TableCell>
+                          <TableCell>{row.respondedAt ? fDate(row.respondedAt) : '—'}</TableCell>
+                          <TableCell>{row.endedAt ? fDate(row.endedAt) : '—'}</TableCell>
 
-                    <TableCell align="right">
-                      {canEnd ? (
-                        <Button size="small" color="error" variant="outlined" onClick={() => setEndingRow(row)}>
-                          End hire
-                        </Button>
-                      ) : (
-                        '—'
-                      )}
-                    </TableCell>
-                  </TableRow>
-                );
-              })}
+                          <TableCell align="right">
+                            {canEnd ? (
+                              <Button
+                                size="small"
+                                color="error"
+                                variant="outlined"
+                                onClick={() => setEndingRow(row)}
+                              >
+                                End hire
+                              </Button>
+                            ) : (
+                              '—'
+                            )}
+                          </TableCell>
+                        </TableRow>
+                      );
+                    })}
 
-              <TableNoData notFound={notFound} />
-            </TableBody>
-          </Table>
-        </Scrollbar>
-        )}
+                    <TableNoData notFound={notFound} />
+                  </>
+                )}
+              </TableBody>
+            </Table>
+          </Scrollbar>
         </Box>
 
-        {!isLoading ? (
-          <TablePaginationCustom
-            page={table.page}
-            count={totalRecords}
-            rowsPerPage={table.rowsPerPage}
-            onPageChange={table.onChangePage}
-            onRowsPerPageChange={table.onChangeRowsPerPage}
-          />
-        ) : null}
+        <TablePaginationCustom
+          page={table.page}
+          count={totalRecords}
+          rowsPerPage={table.rowsPerPage}
+          onPageChange={table.onChangePage}
+          onRowsPerPageChange={table.onChangeRowsPerPage}
+        />
       </Card>
 
       <ConfirmDialog

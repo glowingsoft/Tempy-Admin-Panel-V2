@@ -97,8 +97,6 @@ import {
 import { getAgencyUserLatLng, extractLatLng } from 'src/sections/agency/jobs/agency-job-api-utils';
 import { getProfileUserId } from 'src/sections/account/account-profile-utils';
 import { useGetUserByIdQuery } from 'src/store/Reducer/users-api';
-import { BRANCH_LIST_ARGS } from 'src/store/rtk-query-defaults';
-import { useGetAgencyBranchesQuery } from 'src/store/Reducer/agency-branches-api';
 import {
   useCancelAgencyBookingMutation,
   useCreateAgencyAvailabilityMutation,
@@ -110,7 +108,6 @@ import {
 } from 'src/store/Reducer/agency-availability-api';
 import { useGetAgencyBidsQuery } from 'src/store/Reducer/agency-bids-api';
 import { canAssignFromAgencyBid } from 'src/sections/agency/bids/agency-bid-api-utils';
-import { useGetHomeCareCompanyBranchesQuery } from 'src/store/Reducer/home-care-company-branches-api';
 import {
   useCancelHomeCareCompanyBookingMutation,
   useCreateHomeCareCompanyAvailabilityMutation,
@@ -119,7 +116,6 @@ import {
   useGetHomeCareCompanyBookingCalendarQuery,
   useUpdateHomeCareCompanyAvailabilityMutation,
 } from 'src/store/Reducer/home-care-company-availability-api';
-import { useGetNurseBranchesQuery } from 'src/store/Reducer/nurse-branches-api';
 import {
   useCreateNurseAvailabilityMutation,
   useDeleteNurseAvailabilityMutation,
@@ -127,6 +123,7 @@ import {
   useGetNurseBookingCalendarQuery,
   useUpdateNurseAvailabilityMutation,
 } from 'src/store/Reducer/nurse-availability-api';
+import { useActiveBranch } from 'src/sections/branches/active-branch-context';
 import { useViewOnly } from 'src/hooks/use-view-only';
 import {
   rotaBorder,
@@ -1337,7 +1334,7 @@ function getShiftStyle(shift) {
   }
   if (shift.onCall) return { bg: '#e3f2fd', border: '#90caf9', color: '#1565c0', label: apiLabel || 'On Call' };
   if (shift.sleepover) return { bg: '#ede7f6', border: '#b39ddb', color: '#5e35b1', label: apiLabel || 'Sleepover' };
-  if (shift.allDay) return { bg: '#EEF0FC', border: '#D5DAF7', color: '#5865DC', label: apiLabel || '+ All Day' };
+  if (shift.allDay) return { bg: '#EFF8FD', border: '#A8DCF8', color: '#1D72BD', label: apiLabel || '+ All Day' };
   return { bg: '#eeeeee', border: '#e0e0e0', color: '#424242', label: null };
 }
 
@@ -2480,31 +2477,12 @@ export function AgencyShiftsView({
   const gridRef = useRef(null);
   const { isPanning, handleMouseDown: handleGridMouseDown } = useDragScroll(gridRef);
 
-  const agencyBranchesQuery = useGetAgencyBranchesQuery(
-    BRANCH_LIST_ARGS,
-    { skip: !useCalendarApi || !isAgencyApi, refetchOnMountOrArgChange: 60, refetchOnFocus: false }
-  );
-  const hccBranchesQuery = useGetHomeCareCompanyBranchesQuery(
-    BRANCH_LIST_ARGS,
-    {
-      skip: !useCalendarApi || !isHomeCareCompanyApi,
-      refetchOnMountOrArgChange: 60,
-      refetchOnFocus: false,
-    }
-  );
-  const nurseBranchesQuery = useGetNurseBranchesQuery(
-    BRANCH_LIST_ARGS,
-    { skip: true }
-  );
-  const branchesQuery = isNurseApi
-    ? nurseBranchesQuery
-    : isHomeCareCompanyApi
-      ? hccBranchesQuery
-      : agencyBranchesQuery;
-  const agencyBranches = isNurseApi ? [] : branchesQuery.data?.data || [];
-  const isBranchesLoading = isNurseApi ? false : branchesQuery.isLoading;
-  const isBranchesError = isNurseApi ? false : branchesQuery.isError;
-  const branchesResult = isNurseApi ? null : branchesQuery.data;
+  const { branches: activeBranches, loading: activeBranchesLoading } = useActiveBranch();
+  // Sites list from ActiveBranchProvider — avoid remount Branch API on Shifts nav.
+  const agencyBranches = isNurseApi ? [] : activeBranches;
+  const isBranchesLoading = isNurseApi ? false : Boolean(useCalendarApi && activeBranchesLoading);
+  const isBranchesError = false;
+  const branchesResult = isNurseApi ? null : { data: agencyBranches };
 
 
   const profileUserId = getProfileUserId(user);

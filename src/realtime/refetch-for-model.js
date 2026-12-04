@@ -143,8 +143,7 @@ const MODEL_ALIASES = {
   homecarecompanybranch: 'branches',
   nursebranch: 'branches',
   userbranch: 'branches',
-  location: 'branches',
-  locations: 'branches',
+  // Do not map generic "location(s)" → branches (over-invalidated sites on unrelated events).
 
   leave: 'availability',
   leaves: 'availability',
@@ -528,7 +527,8 @@ export function queueModelRefetch(model) {
   if (!key) return;
 
   if (!MODEL_REFETCH[key]) {
-    // Unknown model — still refresh the lists that drive buttons/status/data on screen.
+    // Unknown model — refresh common lists, but not branches (sites rarely change and
+    // were being invalidated on every unrecognized socket payload / nav-adjacent noise).
     [
       'job',
       'booking',
@@ -536,7 +536,6 @@ export function queueModelRefetch(model) {
       'notification',
       'user',
       'staff',
-      'branches',
       'availability',
     ].forEach((fallback) => pendingModels.add(fallback));
   } else {
@@ -562,7 +561,6 @@ export function refetchMainLists() {
     'Notification',
     'User',
     'Staff',
-    'Branches',
     'Availability',
     'SupportRequest',
     'Earnings',

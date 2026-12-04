@@ -33,11 +33,17 @@ import { CustomBreadcrumbs } from 'src/components/custom-breadcrumbs';
 import { ConfirmDialog } from 'src/components/custom-dialog';
 import { Field, Form } from 'src/components/hook-form';
 import { Iconify } from 'src/components/iconify';
-import { ModuleLoading } from 'src/components/loading-screen';
 import { Label } from 'src/components/label';
 import { Scrollbar } from 'src/components/scrollbar';
 import { toast } from 'src/components/snackbar';
-import { rowInPage, TableHeadCustom, TableNoData, TablePaginationCustom, useTable } from 'src/components/table';
+import {
+  rowInPage,
+  TableHeadCustom,
+  TableNoData,
+  TablePaginationCustom,
+  TableSkeleton,
+  useTable,
+} from 'src/components/table';
 
 import { handleApiError, isRateLimitError } from 'src/store/handleApiError';
 import {
@@ -422,102 +428,106 @@ export function SupportListView() {
           </Stack>
 
           <Box sx={{ position: 'relative', minHeight: 280 }}>
-          {isLoading && !filteredItems.length ? (
-            <ModuleLoading overlay />
-          ) : (
             <Scrollbar>
               <Table size="medium" sx={{ minWidth: 960 }}>
                 <TableHeadCustom headLabel={TABLE_HEAD} rowCount={filteredItems.length} />
 
                 <TableBody>
-                  {pageRows.map((row, index) => (
-                    <TableRow key={row.id} hover>
-                      <TableCell>{safePage * table.rowsPerPage + index + 1}</TableCell>
+                  {isLoading && !filteredItems.length ? (
+                    <TableSkeleton headLabel={TABLE_HEAD} rowCount={table.rowsPerPage} />
+                  ) : (
+                    <>
+                      {pageRows.map((row, index) => (
+                        <TableRow key={row.id} hover>
+                          <TableCell>{safePage * table.rowsPerPage + index + 1}</TableCell>
 
-                      <TableCell>
-                        <Stack direction="row" spacing={1.5} alignItems="center">
-                          <Avatar src={row.avatar} alt={row.name} sx={{ width: 36, height: 36 }}>
-                            {row.name?.[0]}
-                          </Avatar>
-                          <Box sx={{ minWidth: 0 }}>
-                            <Typography variant="subtitle2" noWrap>
-                              {row.name}
-                            </Typography>
-                            <Typography variant="caption" sx={{ color: 'text.secondary' }} noWrap>
-                              {row.email || row.phone || '—'}
-                            </Typography>
-                          </Box>
-                        </Stack>
-                      </TableCell>
+                          <TableCell>
+                            <Stack direction="row" spacing={1.5} alignItems="center">
+                              <Avatar src={row.avatar} alt={row.name} sx={{ width: 36, height: 36 }}>
+                                {row.name?.[0]}
+                              </Avatar>
+                              <Box sx={{ minWidth: 0 }}>
+                                <Typography variant="subtitle2" noWrap>
+                                  {row.name}
+                                </Typography>
+                                <Typography
+                                  variant="caption"
+                                  sx={{ color: 'text.secondary' }}
+                                  noWrap
+                                >
+                                  {row.email || row.phone || '—'}
+                                </Typography>
+                              </Box>
+                            </Stack>
+                          </TableCell>
 
-                      <TableCell sx={{ maxWidth: 180 }}>
-                        <Typography
-                          variant="body2"
-                          noWrap
-                          title={row.subject || undefined}
-                          sx={{ overflow: 'hidden', textOverflow: 'ellipsis' }}
-                        >
-                          {row.subject || '—'}
-                        </Typography>
-                      </TableCell>
-
-                      <TableCell sx={{ maxWidth: 220 }}>
-                        <Typography
-                          variant="body2"
-                          noWrap
-                          title={row.message || undefined}
-                          sx={{ overflow: 'hidden', textOverflow: 'ellipsis' }}
-                        >
-                          {row.message || '—'}
-                        </Typography>
-                      </TableCell>
-
-                      <TableCell sx={{ whiteSpace: 'nowrap' }}>
-                        {row.createdAt ? fDateTime(row.createdAt) : '—'}
-                      </TableCell>
-
-                      <TableCell>
-                        <Label variant="soft" color={statusColor(row.status)}>
-                          {statusLabel(row.status)}
-                        </Label>
-                      </TableCell>
-
-                      <TableCell align="right">
-                        <Stack direction="row" justifyContent="flex-end" spacing={0.25}>
-                          <Tooltip title="Edit">
-                            <IconButton size="small" onClick={() => handleOpenEdit(row)}>
-                              <Iconify icon="solar:pen-bold" width={18} />
-                            </IconButton>
-                          </Tooltip>
-                          <Tooltip title="Delete">
-                            <IconButton
-                              size="small"
-                              color="error"
-                              onClick={() => handleAskDelete(row)}
+                          <TableCell sx={{ maxWidth: 180 }}>
+                            <Typography
+                              variant="body2"
+                              noWrap
+                              title={row.subject || undefined}
+                              sx={{ overflow: 'hidden', textOverflow: 'ellipsis' }}
                             >
-                              <Iconify icon="solar:trash-bin-trash-bold" width={18} />
-                            </IconButton>
-                          </Tooltip>
-                        </Stack>
-                      </TableCell>
-                    </TableRow>
-                  ))}
+                              {row.subject || '—'}
+                            </Typography>
+                          </TableCell>
 
-                  <TableNoData notFound={!filteredItems.length} />
+                          <TableCell sx={{ maxWidth: 220 }}>
+                            <Typography
+                              variant="body2"
+                              noWrap
+                              title={row.message || undefined}
+                              sx={{ overflow: 'hidden', textOverflow: 'ellipsis' }}
+                            >
+                              {row.message || '—'}
+                            </Typography>
+                          </TableCell>
+
+                          <TableCell sx={{ whiteSpace: 'nowrap' }}>
+                            {row.createdAt ? fDateTime(row.createdAt) : '—'}
+                          </TableCell>
+
+                          <TableCell>
+                            <Label variant="soft" color={statusColor(row.status)}>
+                              {statusLabel(row.status)}
+                            </Label>
+                          </TableCell>
+
+                          <TableCell align="right">
+                            <Stack direction="row" justifyContent="flex-end" spacing={0.25}>
+                              <Tooltip title="Edit">
+                                <IconButton size="small" onClick={() => handleOpenEdit(row)}>
+                                  <Iconify icon="solar:pen-bold" width={18} />
+                                </IconButton>
+                              </Tooltip>
+                              <Tooltip title="Delete">
+                                <IconButton
+                                  size="small"
+                                  color="error"
+                                  onClick={() => handleAskDelete(row)}
+                                >
+                                  <Iconify icon="solar:trash-bin-trash-bold" width={18} />
+                                </IconButton>
+                              </Tooltip>
+                            </Stack>
+                          </TableCell>
+                        </TableRow>
+                      ))}
+
+                      <TableNoData notFound={!filteredItems.length} />
+                    </>
+                  )}
                 </TableBody>
               </Table>
             </Scrollbar>
-          )}
           </Box>
-          {!isLoading ? (
-            <TablePaginationCustom
-              page={safePage}
-              count={filteredItems.length}
-              rowsPerPage={table.rowsPerPage}
-              onPageChange={table.onChangePage}
-              onRowsPerPageChange={table.onChangeRowsPerPage}
-            />
-          ) : null}
+          <TablePaginationCustom
+            page={safePage}
+            count={filteredItems.length}
+            rowsPerPage={table.rowsPerPage}
+            onPageChange={table.onChangePage}
+            onRowsPerPageChange={table.onChangeRowsPerPage}
+          />
         </Card>
       </Box>
 

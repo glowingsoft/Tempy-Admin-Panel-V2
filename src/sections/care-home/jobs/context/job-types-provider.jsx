@@ -71,3 +71,8 @@ export function useJobTypes() {
 
   return context;
 }
+
+/** Prefer shared provider data so pages do not fire a second /job/type request. */
+export function useOptionalJobTypes() {
+  return useContext(JobTypesContext);
+}

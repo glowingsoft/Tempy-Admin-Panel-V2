@@ -13,9 +13,11 @@ import DialogContent from '@mui/material/DialogContent';
 import FormControlLabel from '@mui/material/FormControlLabel';
 
 import { useViewOnly } from 'src/hooks/use-view-only';
+import { usePathname } from 'src/routes/hooks';
 
 import { toast } from 'src/components/snackbar';
 
+import { staleIfOlder } from 'src/store/rtk-query-defaults';
 import {
   useAcceptTermsMutation,
   useGetTermsStatusQuery,
@@ -26,25 +28,39 @@ import { getRelationshipSide } from 'src/sections/supplier-relationship/supplier
 
 import { RICH_TEXT_SX } from './rich-text-sx';
 import { resolveSettingsAccountKey } from './dashboard-settings-api-utils';
-import { resolveTermsForAccount } from './resolve-terms-content';
+import { hasLocalDraftTerms, resolveTermsForAccount } from './resolve-terms-content';
+
+/** Help/CMS pages do not need the acceptance gate or Terms API. */
+const SKIP_TERMS_STATUS_PATH_RE =
+  /\/(faqs|support|about-us|about|privacy-policy|privacy|contact-us|contact)(\/|$)/i;
 
 export function TermsAcceptanceDialog({ open: openProp, onClose, onAccepted }) {
+  const pathname = usePathname();
   const { user } = useSelector((state) => state.user);
   const viewOnly = useViewOnly();
   const isSupplier = getRelationshipSide(user) === 'supplier' && !viewOnly;
   const controlled = openProp !== undefined;
+  const skipStatusOnPage = !controlled && SKIP_TERMS_STATUS_PATH_RE.test(String(pathname || ''));
 
   const [agreed, setAgreed] = useState(false);
 
   const { data: status } = useGetTermsStatusQuery(undefined, {
-    skip: controlled ? !openProp : !isSupplier,
+    skip: controlled ? !openProp : !isSupplier || skipStatusOnPage,
+    ...staleIfOlder,
   });
-  const open = controlled ? Boolean(openProp) : Boolean(isSupplier && status?.needsAcceptance);
+  const open = controlled
+    ? Boolean(openProp)
+    : Boolean(isSupplier && !skipStatusOnPage && status?.needsAcceptance);
   const alreadyAccepted = controlled && status?.needsAcceptance === false;
   const readOnly = alreadyAccepted || viewOnly;
 
   const accountKey = resolveSettingsAccountKey(user);
-  const { data: apiTerms } = useGetTermsConditionsQuery({ accountKey }, { skip: !open });
+  // Supplier / HCC copy is served from local FE drafts — don't hit Terms content API.
+  const useLocalTerms = hasLocalDraftTerms(accountKey);
+  const { data: apiTerms } = useGetTermsConditionsQuery(
+    { accountKey },
+    { skip: !open || !accountKey || useLocalTerms, ...staleIfOlder }
+  );
   const terms = useMemo(
     () => resolveTermsForAccount(accountKey, apiTerms),
     [accountKey, apiTerms]

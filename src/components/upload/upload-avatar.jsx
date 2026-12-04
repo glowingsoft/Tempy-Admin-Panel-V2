@@ -33,6 +33,10 @@ export function UploadAvatar({ sx, error, value, disabled, helperText, ...other 
       setPreview(resolveProfileAssetUrl(value) || value);
     } else if (value instanceof File) {
       setPreview(URL.createObjectURL(value));
+    } else if (typeof value?.preview === 'string' && value.preview) {
+      setPreview(value.preview);
+    } else if (value?.pendingFile instanceof File) {
+      setPreview(URL.createObjectURL(value.pendingFile));
     } else if (value?.fileUrl) {
       setPreview(resolveProfileAssetUrl(value.fileUrl) || String(value.fileUrl));
     } else if (typeof value?.file === 'string') {

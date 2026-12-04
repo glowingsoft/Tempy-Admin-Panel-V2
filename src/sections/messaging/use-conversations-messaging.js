@@ -13,6 +13,7 @@ import {
   useUpdateConversationActionMutation,
 } from 'src/store/Reducer/conversations-api';
 import { useUploadAwsFileMutation } from 'src/store/Reducer/upload-api';
+import { onAppSocketReconnect } from 'src/realtime/app-socket';
 
 import { markConversationRead, getMessagePreview, createMessageId, formatMessageTime } from './messages-utils';
 import {
@@ -101,11 +102,8 @@ export function useConversationsMessaging({ preferredParticipantId = '' } = {}) 
 
   const filterVisibleMessages = useCallback((messages = []) => messages || [], []);
 
-  useEffect(() => {
-    setMessagesLimit(100);
-  }, [selectedObjectId]);
-
   const {
+
     data: conversationsData,
     isLoading,
     isFetching,
@@ -235,6 +233,7 @@ export function useConversationsMessaging({ preferredParticipantId = '' } = {}) 
     const objectId = String(first.objectId || first.participantId || '').trim();
     const conversationId = String(first.id || '').trim();
     if (objectId) {
+      setMessagesLimit(100);
       setSelectedObjectId(objectId);
       if (conversationId) setSelectedConversationId(conversationId);
     }
@@ -345,9 +344,14 @@ export function useConversationsMessaging({ preferredParticipantId = '' } = {}) 
     await refetch();
   }, [refetch, refetchMessages]);
 
-  const handleSocketConnect = useCallback(() => {
-    refreshOpenChat();
-  }, [refreshOpenChat]);
+  // Do not refetch messages on socket "connect"/listener attach — selecting a
+  // conversation already runs useGetConversationMessagesQuery once. Calling
+  // refetchMessages from onConnect duplicated GET /conversations/messages.
+  // Refresh the open thread only after a real socket reconnect.
+  useEffect(() => {
+    if (!currentUserId || !selectedObjectId) return undefined;
+    return onAppSocketReconnect(refreshOpenChat);
+  }, [currentUserId, refreshOpenChat, selectedObjectId]);
 
   const { emitDeleteMessage, emitDeleteConversation } = useConversationsSocket({
     enabled: Boolean(currentUserId && selectedObjectId),
@@ -358,7 +362,6 @@ export function useConversationsMessaging({ preferredParticipantId = '' } = {}) 
     onMessageDeleted: handleSocketMessageDeleted,
     onConversationDeleted: handleSocketConversationDeleted,
     onOnlineStatus: handleOnlineStatus,
-    onConnect: handleSocketConnect,
   });
 
   const handleConversationsChange = useCallback((next) => {
@@ -368,6 +371,8 @@ export function useConversationsMessaging({ preferredParticipantId = '' } = {}) 
   const handleSelectConversation = useCallback((conversation) => {
     const objectId = String(conversation?.participantId || conversation?.objectId || '').trim();
     const conversationId = String(conversation?.id || '').trim();
+    // Reset limit in the same update as the peer so RTK fires one Messages request.
+    setMessagesLimit(100);
     setSelectedObjectId(objectId);
     if (conversationId) setSelectedConversationId(conversationId);
   }, []);
@@ -852,6 +857,7 @@ export function useConversationsMessaging({ preferredParticipantId = '' } = {}) 
       resolvedConversation?.id || `draft-${participantId}`
     ).trim();
 
+    setMessagesLimit(100);
     setSelectedObjectId(participantId);
     setSelectedConversationId(conversationId);
 

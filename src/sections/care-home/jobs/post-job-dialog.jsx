@@ -243,14 +243,16 @@ export function PostJobDialog({
               </FormControl>
             )}
 
-            <JobDraftForm
-              mode={mode}
-              draft={draft}
-              onChange={handleDraftChange}
-              onSchedulesChange={handleSchedulesChange}
-              calendarTeamLabels={calendarTeamLabels}
-              typeFieldLabel={typeFieldLabel}
-            />
+            {open ? (
+              <JobDraftForm
+                mode={mode}
+                draft={draft}
+                onChange={handleDraftChange}
+                onSchedulesChange={handleSchedulesChange}
+                calendarTeamLabels={calendarTeamLabels}
+                typeFieldLabel={typeFieldLabel}
+              />
+            ) : null}
           </>
         ) : (
           <JobCareDetailsFields draft={draft} onChange={handleDraftChange} />

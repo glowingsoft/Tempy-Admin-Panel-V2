@@ -1,15 +1,30 @@
+import { isMongoObjectId } from 'src/sections/branches/agency-branch-utils';
 
 function pickId(...values) {
   for (const value of values) {
     if (value == null || value === '') continue;
     if (typeof value === 'object') {
-      const nested = pickId(value._id, value.id);
+      const nested = pickId(value.$oid, value.oid, value._id, value.id);
       if (nested) return nested;
       continue;
     }
-    return String(value);
+    const id = String(value).trim();
+    if (!id || id === '[object Object]') continue;
+    if (isMongoObjectId(id)) return id;
   }
+
+  for (const value of values) {
+    if (value == null || value === '' || typeof value === 'object') continue;
+    const id = String(value).trim();
+    if (id && id !== '[object Object]') return id;
+  }
+
   return '';
+}
+
+/** Public helper so edit/delete always send a real record id. */
+export function resolveAdminJobRoleId(item = {}) {
+  return pickId(item.id, item._id, item.raw?.id, item.raw?._id);
 }
 
 /** API may send `earnings: { amount, formatted, hours, bookings }` or a bare number. */

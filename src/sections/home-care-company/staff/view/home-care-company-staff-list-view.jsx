@@ -17,7 +17,6 @@ import { toast } from 'src/components/snackbar';
 import { mergeStatusCounts } from 'src/utils/status-counts';
 import { handleApiError, pickApiToastMessage } from 'src/store/handleApiError';
 import { Iconify } from 'src/components/iconify';
-import { ModuleLoading } from 'src/components/loading-screen';
 import { Scrollbar } from 'src/components/scrollbar';
 import { ConfirmDialog } from 'src/components/custom-dialog';
 import { CustomBreadcrumbs } from 'src/components/custom-breadcrumbs';
@@ -28,6 +27,7 @@ import {
   TableEmptyRows,
   TableHeadCustom,
   TablePaginationCustom,
+  TableSkeleton,
 } from 'src/components/table';
 import { AGENCY_STAFF_STATUS_TABS } from 'src/_mock/_staff';
 import {
@@ -310,8 +310,6 @@ export function HomeCareCompanyStaffListView() {
         />
 
         <Card sx={{ position: 'relative' }}>
-          {listLoading && !staffList.length ? <ModuleLoading overlay /> : null}
-
           <StaffTableToolbar
             filters={filters}
             staffList={staffList}
@@ -350,22 +348,33 @@ export function HomeCareCompanyStaffListView() {
                 <TableHeadCustom headLabel={TABLE_HEAD} rowCount={dataFiltered.length} />
 
                 <TableBody>
-                  {dataFiltered.map((row) => (
-                    <AgencyStaffTableRow
-                      key={row.id}
-                      row={row}
-                      onViewRow={handleViewRow}
-                      onEditRow={viewOnly ? undefined : handleEditRow}
-                      onDeleteRow={viewOnly ? undefined : handleDeleteClick}
+                  {listLoading && !dataFiltered.length ? (
+                    <TableSkeleton
+                      headLabel={TABLE_HEAD}
+                      rowCount={table.rowsPerPage}
+                      dense={table.dense}
                     />
-                  ))}
+                  ) : (
+                    <>
+                      {dataFiltered.map((row) => (
+                        <AgencyStaffTableRow
+                          key={row.id}
+                          row={row}
+                          onViewRow={handleViewRow}
+                          onEditRow={viewOnly ? undefined : handleEditRow}
+                          onDeleteRow={viewOnly ? undefined : handleDeleteClick}
+                        />
+                      ))}
 
-                  <TableEmptyRows
-                    height={table.dense ? 56 : 76}
-                    emptyRows={emptyRows(table.page, table.rowsPerPage, dataFiltered.length)}
-                  />
+                      <TableEmptyRows
+                        height={table.dense ? 56 : 76}
+                        colSpan={TABLE_HEAD.length}
+                        emptyRows={emptyRows(table.page, table.rowsPerPage, dataFiltered.length)}
+                      />
 
-                  <TableNoData notFound={notFound} />
+                      <TableNoData notFound={notFound} />
+                    </>
+                  )}
                 </TableBody>
               </Table>
             </Scrollbar>

@@ -27,9 +27,8 @@ import { toast } from 'src/components/snackbar';
 import { Iconify } from 'src/components/iconify';
 import { Label } from 'src/components/label';
 import { Scrollbar } from 'src/components/scrollbar';
-import { TableHeadCustom, TablePaginationCustom } from 'src/components/table';
+import { TableHeadCustom, TablePaginationCustom, TableSkeleton } from 'src/components/table';
 
-import { ModuleLoading } from 'src/components/loading-screen';
 import { DashboardEmptyState } from 'src/sections/dashboard/dashboard-empty-state';
 
 const PAYMENT_STATUS_OPTIONS = [
@@ -301,87 +300,100 @@ export function BookingPaymentsList({ role = 'care-home', isCustomer = false }) 
         <Alert severity="error" sx={{ mx: 3, mb: 3 }}>
           {handleApiError(error) || 'Could not load payments'}
         </Alert>
-      ) : isLoading ? (
-        <Box sx={{ position: 'relative', minHeight: 280 }}>
-          <ModuleLoading overlay />
-        </Box>
-      ) : visiblePayments.length ? (
+      ) : isLoading || visiblePayments.length ? (
         <>
           <Scrollbar>
             <Table size="small" sx={{ minWidth: isCustomer ? 1100 : 1280 }}>
               <TableHeadCustom headLabel={tableHead} />
               <TableBody>
-                {visiblePayments.map((row) => (
-                  <TableRow key={row.id || row.reference} hover>
-                    <TableCell>
-                      <Typography variant="subtitle2">{row.reference || '—'}</Typography>
-                      {row.transactionId ? (
-                        <Typography variant="caption" noWrap display="block" title={row.transactionId} sx={{ color: 'text.secondary', maxWidth: 180 }}>
-                          {row.transactionId}
-                        </Typography>
-                      ) : null}
-                    </TableCell>
-                    <TableCell>
-                      <Typography variant="body2" noWrap sx={{ maxWidth: 160 }}>
-                        {row.jobName || '—'}
-                      </Typography>
-                      {row.employer?.name ? (
-                        <Typography variant="caption" noWrap display="block" sx={{ color: 'text.secondary', maxWidth: 160 }}>
-                          {isCustomer ? 'Supplier' : 'Employer'}: {row.employer.name}
-                        </Typography>
-                      ) : null}
-                    </TableCell>
-                    {!isCustomer ? (
+                {isLoading ? (
+                  <TableSkeleton headLabel={tableHead} rowCount={rowsPerPage} dense />
+                ) : (
+                  visiblePayments.map((row) => (
+                    <TableRow key={row.id || row.reference} hover>
                       <TableCell>
-                        <PersonCell person={row.customer} />
+                        <Typography variant="subtitle2">{row.reference || '—'}</Typography>
+                        {row.transactionId ? (
+                          <Typography
+                            variant="caption"
+                            noWrap
+                            display="block"
+                            title={row.transactionId}
+                            sx={{ color: 'text.secondary', maxWidth: 180 }}
+                          >
+                            {row.transactionId}
+                          </Typography>
+                        ) : null}
                       </TableCell>
-                    ) : null}
-                    <TableCell>
-                      <PersonCell person={row.worker} />
-                    </TableCell>
-                    <TableCell>
-                      <Typography variant="body2">{row.date || '—'}</Typography>
-                      <Typography variant="caption" display="block" sx={{ color: 'text.secondary' }}>
-                        {row.time || '—'}
-                      </Typography>
-                      {breakLabel(row) ? (
-                        <Typography variant="caption" sx={{ color: 'text.disabled' }}>
-                          {breakLabel(row)}
+                      <TableCell>
+                        <Typography variant="body2" noWrap sx={{ maxWidth: 160 }}>
+                          {row.jobName || '—'}
                         </Typography>
+                        {row.employer?.name ? (
+                          <Typography
+                            variant="caption"
+                            noWrap
+                            display="block"
+                            sx={{ color: 'text.secondary', maxWidth: 160 }}
+                          >
+                            {isCustomer ? 'Supplier' : 'Employer'}: {row.employer.name}
+                          </Typography>
+                        ) : null}
+                      </TableCell>
+                      {!isCustomer ? (
+                        <TableCell>
+                          <PersonCell person={row.customer} />
+                        </TableCell>
                       ) : null}
-                    </TableCell>
-                    <TableCell align="center">{hoursLabel(row.hours)}</TableCell>
-                    <TableCell align="right">
-                      <Typography variant="subtitle2">{row.formatted || fCurrency(row.amount)}</Typography>
-                    </TableCell>
-                    {!isCustomer ? (
-                      <TableCell align="right">{fCurrency(row.platformFee)}</TableCell>
-                    ) : null}
-                    <TableCell>
-                      <Label variant="soft" color={statusColor(row.status)}>
-                        {humanizeStatus(row.status)}
-                      </Label>
-                    </TableCell>
-                    <TableCell>
-                      <Label variant="soft" color={statusColor(row.bookingStatus)}>
-                        {humanizeStatus(row.bookingStatus)}
-                      </Label>
-                    </TableCell>
-                    <TableCell sx={{ textTransform: 'capitalize' }}>{row.gateway || '—'}</TableCell>
-                    <TableCell>{row.paidAt || '—'}</TableCell>
-                    <TableCell align="right">
-                      <Button
-                        size="small"
-                        color="inherit"
-                        disabled={!row.bookingId || downloadingId === row.bookingId}
-                        onClick={() => handleDownloadInvoice(row)}
-                        startIcon={<Iconify icon="solar:download-bold" width={16} />}
-                      >
-                        {downloadingId === row.bookingId ? 'Downloading' : 'PDF'}
-                      </Button>
-                    </TableCell>
-                  </TableRow>
-                ))}
+                      <TableCell>
+                        <PersonCell person={row.worker} />
+                      </TableCell>
+                      <TableCell>
+                        <Typography variant="body2">{row.date || '—'}</Typography>
+                        <Typography variant="caption" display="block" sx={{ color: 'text.secondary' }}>
+                          {row.time || '—'}
+                        </Typography>
+                        {breakLabel(row) ? (
+                          <Typography variant="caption" sx={{ color: 'text.disabled' }}>
+                            {breakLabel(row)}
+                          </Typography>
+                        ) : null}
+                      </TableCell>
+                      <TableCell align="center">{hoursLabel(row.hours)}</TableCell>
+                      <TableCell align="right">
+                        <Typography variant="subtitle2">
+                          {row.formatted || fCurrency(row.amount)}
+                        </Typography>
+                      </TableCell>
+                      {!isCustomer ? (
+                        <TableCell align="right">{fCurrency(row.platformFee)}</TableCell>
+                      ) : null}
+                      <TableCell>
+                        <Label variant="soft" color={statusColor(row.status)}>
+                          {humanizeStatus(row.status)}
+                        </Label>
+                      </TableCell>
+                      <TableCell>
+                        <Label variant="soft" color={statusColor(row.bookingStatus)}>
+                          {humanizeStatus(row.bookingStatus)}
+                        </Label>
+                      </TableCell>
+                      <TableCell sx={{ textTransform: 'capitalize' }}>{row.gateway || '—'}</TableCell>
+                      <TableCell>{row.paidAt || '—'}</TableCell>
+                      <TableCell align="right">
+                        <Button
+                          size="small"
+                          color="inherit"
+                          disabled={!row.bookingId || downloadingId === row.bookingId}
+                          onClick={() => handleDownloadInvoice(row)}
+                          startIcon={<Iconify icon="solar:download-bold" width={16} />}
+                        >
+                          {downloadingId === row.bookingId ? 'Downloading' : 'PDF'}
+                        </Button>
+                      </TableCell>
+                    </TableRow>
+                  ))
+                )}
               </TableBody>
             </Table>
           </Scrollbar>
@@ -391,7 +403,11 @@ export function BookingPaymentsList({ role = 'care-home', isCustomer = false }) 
         <>
           <DashboardEmptyState
             message="No payments yet"
-            hint={hasFilters ? 'Nothing matches these filters.' : 'Payments appear here once a booking is created.'}
+            hint={
+              hasFilters
+                ? 'Nothing matches these filters.'
+                : 'Payments appear here once a booking is created.'
+            }
             minHeight={220}
           />
           {pagination}

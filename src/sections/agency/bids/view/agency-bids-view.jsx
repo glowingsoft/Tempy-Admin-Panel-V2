@@ -26,10 +26,12 @@ import {
 } from 'src/sections/messaging/open-direct-chat';
 
 import { useBoolean } from 'src/hooks/use-boolean';
+import { useDebounce } from 'src/hooks/use-debounce';
 import { useViewOnly } from 'src/hooks/use-view-only';
 import { useSetState } from 'src/hooks/use-set-state';
 
 import { fCurrency } from 'src/utils/format-number';
+import { mergeStatusCounts } from 'src/utils/status-counts';
 
 import { DashboardContent } from 'src/layouts/dashboard';
 import { AGENCY_BID_TABS } from 'src/_mock/_agency-bids';
@@ -43,11 +45,16 @@ import { useGetNurseBidsQuery, useUpdateNurseBidMutation } from 'src/store/Reduc
 import { Label } from 'src/components/label';
 import { toast } from 'src/components/snackbar';
 import { Iconify } from 'src/components/iconify';
-import { ModuleLoading } from 'src/components/loading-screen';
 import { Scrollbar } from 'src/components/scrollbar';
 import { ConfirmDialog } from 'src/components/custom-dialog';
 import { CustomBreadcrumbs } from 'src/components/custom-breadcrumbs';
-import { rowInPage, TableHeadCustom, TablePaginationCustom, useTable } from 'src/components/table';
+import {
+  rowInPage,
+  TableHeadCustom,
+  TablePaginationCustom,
+  TableSkeleton,
+  useTable,
+} from 'src/components/table';
 import { JobMediaThumb } from 'src/components/jobs/job-image';
 
 import { getProfileUserId } from 'src/sections/account/account-profile-utils';
@@ -172,17 +179,19 @@ export function AgencyBidsView({ mode = 'agency' }) {
 
   const filters = useSetState({ name: '', status: 'all' });
   const table = useTable({ defaultRowsPerPage: 10 });
+  const searchKeyword = useDebounce(String(filters.state.name || '').trim(), 300);
 
   const [selectedBid, setSelectedBid] = useState(null);
   const [editingBid, setEditingBid] = useState(null);
   const [bidToWithdraw, setBidToWithdraw] = useState(null);
+  const [statusCountCache, setStatusCountCache] = useState({});
 
   const bidsQueryArgs = useMemo(
     () => ({
       page: 0,
       limit: 100,
-      // Always load all statuses — filter client-side so dropdown counts stay stable.
-      status: '',
+      status: filters.state.status === 'all' ? '' : filters.state.status,
+      keyword: searchKeyword,
       ...(currentUserId
         ? {
           userId: currentUserId,
@@ -191,7 +200,7 @@ export function AgencyBidsView({ mode = 'agency' }) {
         }
         : {}),
     }),
-    [currentUserId, isImpersonating, isStaffMember]
+    [currentUserId, filters.state.status, isImpersonating, isStaffMember, searchKeyword]
   );
 
   const agencyBidsQuery = useGetAgencyBidsQuery(bidsQueryArgs, {
@@ -245,31 +254,39 @@ export function AgencyBidsView({ mode = 'agency' }) {
       }),
     [bidsResponse?.data, ownerUserIds, isImpersonating, isStaffMember]
   );
-  const bidCountMeta = {};
   const listLoading = isLoading;
 
-  const statusCounts = useMemo(() => {
-    const fromList = (status) =>
-      bids.filter((bid) => normalizeAgencyBidStatus(bid.status) === status).length;
+  useEffect(() => {
+    if (listLoading) return;
+    const normalizedList = bids.map((bid) => ({
+      ...bid,
+      status: normalizeAgencyBidStatus(bid.status),
+    }));
+    setStatusCountCache((prev) =>
+      mergeStatusCounts(prev, {
+        list: normalizedList,
+        status: filters.state.status,
+        totalRecords: bidsResponse?.total_length ?? bidsResponse?.meta?.totalRecords,
+        meta: bidsResponse?.meta,
+      })
+    );
+  }, [bids, bidsResponse, filters.state.status, listLoading]);
 
-    return AGENCY_BID_TABS.reduce((acc, tab) => {
-      if (tab.value === 'all') {
-        acc.all = bids.length;
-      } else {
-        acc[tab.value] = fromList(tab.value);
-      }
-      return acc;
-    }, {});
-  }, [bids]);
+  const statusCounts = statusCountCache;
 
+  // API already applies status/keyword; keep a light client pass as a safety net + newest sort.
   const dataFiltered = useMemo(
-    () => applyFilter({ inputData: bids, filters: filters.state }),
-    [bids, filters.state]
+    () =>
+      applyFilter({
+        inputData: bids,
+        filters: { name: searchKeyword, status: filters.state.status },
+      }),
+    [bids, filters.state.status, searchKeyword]
   );
 
   useEffect(() => {
     table.onResetPage();
-  }, [filters.state.name, filters.state.status, table.onResetPage]);
+  }, [filters.state.status, searchKeyword, table.onResetPage]);
 
   const pageCount = Math.max(1, Math.ceil(dataFiltered.length / table.rowsPerPage));
   const safePage = Math.min(table.page, pageCount - 1);
@@ -426,8 +443,6 @@ export function AgencyBidsView({ mode = 'agency' }) {
         />
 
         <Card sx={{ position: 'relative' }}>
-          {listLoading && !bids.length ? <ModuleLoading overlay /> : null}
-
           <AgencyBidTableToolbar
             filters={filters}
             statusTabs={AGENCY_BID_TABS}
@@ -460,25 +475,24 @@ export function AgencyBidsView({ mode = 'agency' }) {
                 <TableHeadCustom headLabel={TABLE_HEAD} />
 
                 <TableBody>
-                  {dataFiltered.length === 0 ? (
+                  {listLoading ? (
+                    <TableSkeleton headLabel={TABLE_HEAD} rowCount={table.rowsPerPage} />
+                  ) : dataFiltered.length === 0 ? (
                     <TableRow>
                       <TableCell colSpan={TABLE_HEAD.length} sx={{ py: 8 }}>
-                        {/* Keep the row height for the loading overlay, but no "empty" copy under it. */}
-                        {listLoading ? null : (
-                          <Stack alignItems="center" spacing={1}>
-                            <Iconify
-                              icon="solar:inbox-bold-duotone"
-                              width={48}
-                              sx={{ color: 'text.disabled' }}
-                            />
-                            <Typography variant="subtitle1">No bids found</Typography>
-                            <Typography variant="body2" color="text.secondary">
-                              {filters.state.name
-                                ? 'Try a different search term.'
-                                : 'No bids in this category yet.'}
-                            </Typography>
-                          </Stack>
-                        )}
+                        <Stack alignItems="center" spacing={1}>
+                          <Iconify
+                            icon="solar:inbox-bold-duotone"
+                            width={48}
+                            sx={{ color: 'text.disabled' }}
+                          />
+                          <Typography variant="subtitle1">No bids found</Typography>
+                          <Typography variant="body2" color="text.secondary">
+                            {filters.state.name
+                              ? 'Try a different search term.'
+                              : 'No bids in this category yet.'}
+                          </Typography>
+                        </Stack>
                       </TableCell>
                     </TableRow>
                   ) : (

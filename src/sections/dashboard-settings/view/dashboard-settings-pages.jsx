@@ -30,12 +30,16 @@ function useSettingsPageContext() {
 
 export function DashboardTermsView() {
   const { accountKey, dashboardRoot } = useSettingsPageContext();
-  const query = useGetTermsConditionsQuery({ accountKey }, { skip: !accountKey });
+  const hasLocalTerms = hasLocalDraftTerms(accountKey);
+  // Local supplier / HCC drafts already provide the full document — skip the Terms API.
+  const query = useGetTermsConditionsQuery(
+    { accountKey },
+    { skip: !accountKey || hasLocalTerms }
+  );
   const termsData = useMemo(
     () => resolveTermsForAccount(accountKey, query.data),
     [accountKey, query.data]
   );
-  const hasLocalTerms = hasLocalDraftTerms(accountKey);
 
   return (
     <DashboardCmsContentView

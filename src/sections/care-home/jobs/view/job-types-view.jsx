@@ -31,8 +31,13 @@ import { Iconify } from 'src/components/iconify';
 import { Scrollbar } from 'src/components/scrollbar';
 import { ConfirmDialog } from 'src/components/custom-dialog';
 import { CustomBreadcrumbs } from 'src/components/custom-breadcrumbs';
-import { TableHeadCustom, TableNoData, TablePaginationCustom, useTable } from 'src/components/table';
-import { ModuleLoading } from 'src/components/loading-screen';
+import {
+  TableHeadCustom,
+  TableNoData,
+  TablePaginationCustom,
+  TableSkeleton,
+  useTable,
+} from 'src/components/table';
 
 import { handleApiError, pickApiToastMessage } from 'src/store/handleApiError';
 import {
@@ -45,6 +50,7 @@ import {
 import {
   ADMIN_JOB_ROLE_STATUSES,
   buildAdminJobRolePayload,
+  resolveAdminJobRoleId,
 } from 'src/sections/admin/job-types/admin-job-roles-api-utils';
 
 import { DashboardStatCard } from 'src/sections/dashboard/dashboard-stat-card';
@@ -55,6 +61,7 @@ import { resolveDashboardRole } from 'src/auth/utils/role-module-redirect';
 import { useRoleJobTypes } from 'src/sections/job-roles/use-role-job-types';
 import { useRoleJobTypeMutations } from 'src/sections/job-roles/use-role-job-type-mutations';
 
+import { resolveJobTypeRecordId } from '../care-home-job-api-utils';
 import { JobTypeFormDialog } from '../job-type-form-dialog';
 
 const TABLE_HEAD = [
@@ -181,9 +188,13 @@ function AdminJobTypesViewContent() {
 
       setSaving(true);
       try {
-        if (editingJobType?.id) {
-          const response = await updateJobRole({ id: editingJobType.id, ...payload }).unwrap();
+        const editId = resolveAdminJobRoleId(editingJobType);
+        if (editId) {
+          const response = await updateJobRole({ id: editId, ...payload }).unwrap();
           toast.success(pickApiToastMessage(response, 'Job type updated'));
+        } else if (editingJobType) {
+          toast.error('This job type has an invalid id and cannot be updated.');
+          return;
         } else {
           const response = await createJobRole(payload).unwrap();
           toast.success(pickApiToastMessage(response, 'Job type added'));
@@ -208,11 +219,12 @@ function AdminJobTypesViewContent() {
   );
 
   const handleConfirmDelete = useCallback(async () => {
-    if (!jobTypeToDelete?.id) return;
+    const deleteId = resolveAdminJobRoleId(jobTypeToDelete);
+    if (!deleteId) return;
 
     setSaving(true);
     try {
-      const response = await deleteJobRole(jobTypeToDelete.id).unwrap();
+      const response = await deleteJobRole(deleteId).unwrap();
       toast.success(pickApiToastMessage(response, 'Job type deleted'));
       setJobTypeToDelete(null);
       deleteDialog.onFalse();
@@ -326,80 +338,83 @@ function AdminJobTypesViewContent() {
           ) : null}
 
           <Box sx={{ position: 'relative', minHeight: 280 }}>
-          {isLoading ? (
-            <ModuleLoading overlay />
-          ) : (
             <Scrollbar sx={{ width: 1 }}>
               <Table size="small" sx={{ minWidth: 960 }}>
                 <TableHeadCustom headLabel={ADMIN_TABLE_HEAD} rowCount={jobTypes.length} />
 
                 <TableBody>
-                  {jobTypes.map((jobType) => {
-                    const statusMeta =
-                      ADMIN_JOB_ROLE_STATUSES.find((item) => item.value === jobType.status) ||
-                      ADMIN_JOB_ROLE_STATUSES[0];
+                  {isLoading ? (
+                    <TableSkeleton
+                      headLabel={ADMIN_TABLE_HEAD}
+                      rowCount={table.rowsPerPage}
+                      dense
+                    />
+                  ) : (
+                    <>
+                      {jobTypes.map((jobType) => {
+                        const statusMeta =
+                          ADMIN_JOB_ROLE_STATUSES.find((item) => item.value === jobType.status) ||
+                          ADMIN_JOB_ROLE_STATUSES[0];
 
-                    return (
-                      <TableRow key={jobType.id} hover>
-                        <TableCell>
-                          <Typography variant="subtitle2">{jobType.label}</Typography>
-                        </TableCell>
+                        return (
+                          <TableRow key={jobType.id} hover>
+                            <TableCell>
+                              <Typography variant="subtitle2">{jobType.label}</Typography>
+                            </TableCell>
 
-                        <TableCell>{jobType.category || '—'}</TableCell>
+                            <TableCell>{jobType.category || '—'}</TableCell>
 
-                        <TableCell>{jobType.name || '—'}</TableCell>
+                            <TableCell>{jobType.name || '—'}</TableCell>
 
-                        <TableCell sx={{ maxWidth: 320, whiteSpace: 'normal' }}>
-                          {jobType.description || '—'}
-                        </TableCell>
+                            <TableCell sx={{ maxWidth: 320, whiteSpace: 'normal' }}>
+                              {jobType.description || '—'}
+                            </TableCell>
 
-                        <TableCell>
-                          <Label color={statusMeta.color} variant="soft">
-                            {statusMeta.label}
-                          </Label>
-                        </TableCell>
+                            <TableCell>
+                              <Label color={statusMeta.color} variant="soft">
+                                {statusMeta.label}
+                              </Label>
+                            </TableCell>
 
-                        <TableCell align="center">{formatMoneyOrDash(jobType.earned)}</TableCell>
+                            <TableCell align="center">{formatMoneyOrDash(jobType.earned)}</TableCell>
 
-                        <TableCell align="right">
-                          <Stack direction="row" justifyContent="flex-end" spacing={0.25}>
-                            <Tooltip title="Edit">
-                              <IconButton size="small" onClick={() => handleOpenEdit(jobType)}>
-                                <Iconify icon="solar:pen-bold" width={18} />
-                              </IconButton>
-                            </Tooltip>
+                            <TableCell align="right">
+                              <Stack direction="row" justifyContent="flex-end" spacing={0.25}>
+                                <Tooltip title="Edit">
+                                  <IconButton size="small" onClick={() => handleOpenEdit(jobType)}>
+                                    <Iconify icon="solar:pen-bold" width={18} />
+                                  </IconButton>
+                                </Tooltip>
 
-                            <Tooltip title="Delete">
-                              <IconButton
-                                size="small"
-                                color="error"
-                                onClick={() => handleDeleteClick(jobType)}
-                              >
-                                <Iconify icon="solar:trash-bin-trash-bold" width={18} />
-                              </IconButton>
-                            </Tooltip>
-                          </Stack>
-                        </TableCell>
-                      </TableRow>
-                    );
-                  })}
+                                <Tooltip title="Delete">
+                                  <IconButton
+                                    size="small"
+                                    color="error"
+                                    onClick={() => handleDeleteClick(jobType)}
+                                  >
+                                    <Iconify icon="solar:trash-bin-trash-bold" width={18} />
+                                  </IconButton>
+                                </Tooltip>
+                              </Stack>
+                            </TableCell>
+                          </TableRow>
+                        );
+                      })}
 
-                  <TableNoData notFound={!jobTypes.length} />
+                      <TableNoData notFound={!jobTypes.length} />
+                    </>
+                  )}
                 </TableBody>
               </Table>
             </Scrollbar>
-          )}
-
           </Box>
-          {!isLoading ? (
-            <TablePaginationCustom
-              count={totalCount}
-              page={table.page}
-              rowsPerPage={table.rowsPerPage}
-              onPageChange={table.onChangePage}
-              onRowsPerPageChange={table.onChangeRowsPerPage}
-            />
-          ) : null}
+          <TablePaginationCustom
+            count={totalCount}
+            page={table.page}
+            rowsPerPage={table.rowsPerPage}
+            onPageChange={table.onChangePage}
+            onRowsPerPageChange={table.onChangeRowsPerPage}
+          />
         </Card>
       </DashboardContent>
 
@@ -508,9 +523,13 @@ function LocalJobTypesViewContent() {
       }
 
       try {
-        if (editingJobType?.id) {
-          const response = await update({ id: editingJobType.id, ...payload }).unwrap();
+        const editId = resolveJobTypeRecordId(editingJobType);
+        if (editId) {
+          const response = await update({ id: editId, ...payload }).unwrap();
           toast.success(pickApiToastMessage(response, 'Job type updated'));
+        } else if (editingJobType) {
+          toast.error('This job type has an invalid id and cannot be updated.');
+          return;
         } else {
           const response = await create(payload).unwrap();
           toast.success(pickApiToastMessage(response, 'Job type added'));
@@ -533,10 +552,14 @@ function LocalJobTypesViewContent() {
   );
 
   const handleConfirmDelete = useCallback(async () => {
-    if (!jobTypeToDelete?.id) return;
+    const deleteId = resolveJobTypeRecordId(jobTypeToDelete);
+    if (!deleteId) {
+      toast.error('This job type has an invalid id and cannot be deleted.');
+      return;
+    }
 
     try {
-      const response = await remove(jobTypeToDelete.id).unwrap();
+      const response = await remove(deleteId).unwrap();
       toast.success(pickApiToastMessage(response, 'Job type deleted'));
       setJobTypeToDelete(null);
       deleteDialog.onFalse();
@@ -614,73 +637,72 @@ function LocalJobTypesViewContent() {
           ) : null}
 
           <Box sx={{ position: 'relative', minHeight: 280 }}>
-          {isLoading ? (
-            <ModuleLoading overlay />
-          ) : (
             <Scrollbar>
               <Table sx={{ minWidth: 720 }}>
                 <TableHeadCustom headLabel={TABLE_HEAD} rowCount={pagedJobTypes.length} />
 
                 <TableBody>
-                  {pagedJobTypes.map((jobType) => (
-                    <TableRow key={jobType.id} hover>
-                      <TableCell>
-                        <Typography variant="subtitle2">{jobType.label}</Typography>
-                      </TableCell>
+                  {isLoading ? (
+                    <TableSkeleton headLabel={TABLE_HEAD} rowCount={table.rowsPerPage} />
+                  ) : (
+                    <>
+                      {pagedJobTypes.map((jobType) => (
+                        <TableRow key={jobType.id} hover>
+                          <TableCell>
+                            <Typography variant="subtitle2">{jobType.label}</Typography>
+                          </TableCell>
 
-                      <TableCell sx={{ whiteSpace: 'nowrap' }}>
-                        {jobType.category || jobType.department || '—'}
-                      </TableCell>
+                          <TableCell sx={{ whiteSpace: 'nowrap' }}>
+                            {jobType.category || jobType.department || '—'}
+                          </TableCell>
 
-                      <TableCell sx={{ whiteSpace: 'nowrap' }}>
-                        {jobType.name || jobType.title || '—'}
-                      </TableCell>
+                          <TableCell sx={{ whiteSpace: 'nowrap' }}>
+                            {jobType.name || jobType.title || '—'}
+                          </TableCell>
 
-                      <TableCell align="right">
-                        {allowEdit ? (
-                          <Stack
-                            direction="row"
-                            justifyContent="flex-end"
-                            spacing={0.25}
-                            style={hiddenIfViewOnly}
-                          >
-                            <Tooltip title="Edit">
-                              <IconButton size="small" onClick={() => handleOpenEdit(jobType)}>
-                                <Iconify icon="solar:pen-bold" width={18} />
-                              </IconButton>
-                            </Tooltip>
-
-                            <Tooltip title="Delete">
-                              <IconButton
-                                size="small"
-                                color="error"
-                                onClick={() => handleDeleteClick(jobType)}
+                          <TableCell align="right">
+                            {allowEdit ? (
+                              <Stack
+                                direction="row"
+                                justifyContent="flex-end"
+                                spacing={0.25}
+                                style={hiddenIfViewOnly}
                               >
-                                <Iconify icon="solar:trash-bin-trash-bold" width={18} />
-                              </IconButton>
-                            </Tooltip>
-                          </Stack>
-                        ) : null}
-                      </TableCell>
-                    </TableRow>
-                  ))}
+                                <Tooltip title="Edit">
+                                  <IconButton size="small" onClick={() => handleOpenEdit(jobType)}>
+                                    <Iconify icon="solar:pen-bold" width={18} />
+                                  </IconButton>
+                                </Tooltip>
 
-                  <TableNoData notFound={!pagedJobTypes.length} />
+                                <Tooltip title="Delete">
+                                  <IconButton
+                                    size="small"
+                                    color="error"
+                                    onClick={() => handleDeleteClick(jobType)}
+                                  >
+                                    <Iconify icon="solar:trash-bin-trash-bold" width={18} />
+                                  </IconButton>
+                                </Tooltip>
+                              </Stack>
+                            ) : null}
+                          </TableCell>
+                        </TableRow>
+                      ))}
+
+                      <TableNoData notFound={!pagedJobTypes.length} />
+                    </>
+                  )}
                 </TableBody>
               </Table>
             </Scrollbar>
-          )}
-
           </Box>
-          {!isLoading ? (
-            <TablePaginationCustom
-              count={jobTypes.length}
-              page={table.page}
-              rowsPerPage={table.rowsPerPage}
-              onPageChange={table.onChangePage}
-              onRowsPerPageChange={table.onChangeRowsPerPage}
-            />
-          ) : null}
+          <TablePaginationCustom
+            count={jobTypes.length}
+            page={table.page}
+            rowsPerPage={table.rowsPerPage}
+            onPageChange={table.onChangePage}
+            onRowsPerPageChange={table.onChangeRowsPerPage}
+          />
         </Card>
       </DashboardContent>
 

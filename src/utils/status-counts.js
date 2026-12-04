@@ -26,6 +26,10 @@ function pickMetaCounts(meta = {}) {
     meta.branchCount ||
     meta.StaffCount ||
     meta.staffCount ||
+    meta.BidCount ||
+    meta.BidsCount ||
+    meta.bidCount ||
+    meta.bidsCount ||
     meta.AgreedRatesCount ||
     meta.AgreedRateCount ||
     meta.statusCount ||

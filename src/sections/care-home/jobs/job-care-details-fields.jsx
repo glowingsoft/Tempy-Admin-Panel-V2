@@ -12,7 +12,10 @@ import { Iconify } from 'src/components/iconify';
 import { PhoneInput } from 'src/components/phone-input';
 import { toast } from 'src/components/snackbar';
 
-import { useUploadAwsFileMutation } from 'src/store/Reducer/upload-api';
+import {
+  createPendingUpload,
+  revokePendingUploadPreview,
+} from 'src/utils/deferred-upload';
 
 import { toPhoneInputValue } from './job-alert-utils';
 
@@ -47,8 +50,6 @@ function PhoneWithCountryCode({ label, value, onChange, required = false, sx }) 
 }
 
 export function JobCareDetailsFields({ draft = {}, onChange }) {
-  const [uploadAwsFile, uploadState] = useUploadAwsFileMutation();
-
   const handleField = useCallback(
     (field) => (event) => {
       onChange?.(field, event.target.value);
@@ -57,36 +58,28 @@ export function JobCareDetailsFields({ draft = {}, onChange }) {
   );
 
   const handleUpload = useCallback(
-    async (event) => {
+    (event) => {
       const file = event.target.files?.[0];
       event.target.value = '';
       if (!file) return;
 
       const documents = Array.isArray(draft.careDocuments) ? draft.careDocuments : [];
+      const pending = createPendingUpload(file, {
+        id: `${Date.now()}-${file.name}`,
+      });
+      if (!pending) return;
 
-      try {
-        const response = await uploadAwsFile(file).unwrap();
-        const url = response?.fileUrl || response?.url || '';
-        onChange?.('careDocuments', [
-          ...documents,
-          {
-            id: `${Date.now()}-${file.name}`,
-            name: file.name,
-            url: url || '',
-            uploadedAt: new Date().toISOString(),
-          },
-        ]);
-        toast.success(url ? 'Document uploaded' : 'Document added');
-      } catch (err) {
-        toast.error(err?.data?.message || 'Upload failed');
-      }
+      onChange?.('careDocuments', [...documents, pending]);
+      toast.success('Document selected — uploads when you save');
     },
-    [draft.careDocuments, onChange, uploadAwsFile]
+    [draft.careDocuments, onChange]
   );
 
   const handleRemoveDoc = useCallback(
     (docId) => {
       const documents = Array.isArray(draft.careDocuments) ? draft.careDocuments : [];
+      const removed = documents.find((doc) => doc.id === docId);
+      revokePendingUploadPreview(removed);
       onChange?.(
         'careDocuments',
         documents.filter((doc) => doc.id !== docId)
@@ -211,9 +204,8 @@ export function JobCareDetailsFields({ draft = {}, onChange }) {
               size="small"
               variant="outlined"
               startIcon={<Iconify icon="solar:upload-bold" width={16} />}
-              disabled={uploadState.isLoading}
             >
-              Upload
+              Add
               <input hidden type="file" onChange={handleUpload} />
             </Button>
           </Stack>
@@ -224,7 +216,6 @@ export function JobCareDetailsFields({ draft = {}, onChange }) {
               size="small"
               variant="outlined"
               startIcon={<Iconify icon="solar:upload-bold" width={16} />}
-              disabled={uploadState.isLoading}
               sx={{ alignSelf: 'flex-start' }}
             >
               Upload another

@@ -67,16 +67,40 @@ export function isActiveSiteBranch(branch) {
 
 export function getJobBranchId(job) {
   if (!job) return '';
-  if (typeof job.branch === 'object') {
-    return String(job.branch?._id || job.branch?.id || job.branchId || '');
+
+  const direct = String(job.branchId || '').trim();
+  if (direct) return direct;
+
+  const branch = job.branch;
+  if (branch && typeof branch === 'object') {
+    const fromBranch = String(branch._id || branch.id || '').trim();
+    if (fromBranch) return fromBranch;
   }
-  return String(job.branchId || job.branch || '');
+  if (typeof branch === 'string' && branch.trim()) return branch.trim();
+
+  const location = job.location;
+  if (location && typeof location === 'object') {
+    const fromLocation = String(location._id || location.id || location.branchId || '').trim();
+    if (fromLocation) return fromLocation;
+  }
+
+  const address = job.address;
+  if (address && typeof address === 'object') {
+    const fromAddress = String(address._id || address.id || '').trim();
+    if (fromAddress) return fromAddress;
+  }
+  if (typeof address === 'string' && address.trim() && !address.includes(' ')) {
+    return address.trim();
+  }
+
+  return '';
 }
 
 export function jobMatchesActiveBranch(job, activeBranchId) {
   if (!activeBranchId || activeBranchId === ALL_SITES_ID) return true;
   const jobBranchId = getJobBranchId(job);
-  if (!jobBranchId) return false;
+  // Missing branch on the row must not blank the list — list APIs already scope by `branch`.
+  if (!jobBranchId) return true;
   return String(jobBranchId) === String(activeBranchId);
 }
 

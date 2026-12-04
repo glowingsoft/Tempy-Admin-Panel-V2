@@ -24,32 +24,18 @@ import { Iconify } from 'src/components/iconify';
 import { AppButton } from 'src/components/app-button';
 import { JobImageUpload } from 'src/components/jobs/job-image';
 
-import {
-  useCreateCareHomeBranchMutation,
-  useGetCareHomeBranchesQuery,
-} from 'src/store/Reducer/care-home-branches-api';
-import {
-  useCreateHospitalBranchMutation,
-  useGetHospitalBranchesQuery,
-} from 'src/store/Reducer/hospital-branches-api';
-import {
-  useCreateLocalAuthorityBranchMutation,
-  useGetLocalAuthorityBranchesQuery,
-} from 'src/store/Reducer/local-authority-branches-api';
-import {
-  useCreateHomeCareCompanyBranchMutation,
-  useGetHomeCareCompanyBranchesQuery,
-} from 'src/store/Reducer/home-care-company-branches-api';
-import {
-  useCreateUserBranchMutation,
-  useUserAddressesQuery,
-} from 'src/store/Reducer/user-branches-api';
+import { useCreateCareHomeBranchMutation } from 'src/store/Reducer/care-home-branches-api';
+import { useCreateHospitalBranchMutation } from 'src/store/Reducer/hospital-branches-api';
+import { useCreateLocalAuthorityBranchMutation } from 'src/store/Reducer/local-authority-branches-api';
+import { useCreateHomeCareCompanyBranchMutation } from 'src/store/Reducer/home-care-company-branches-api';
+import { useCreateUserBranchMutation } from 'src/store/Reducer/user-branches-api';
 
 import { mapAgencyBranchFromApi, getAgencyBranchLocationLabel } from 'src/sections/branches/agency-branch-utils';
 import { BranchFormDialog, buildAgencyBranchPayload } from 'src/sections/branches/branch-form-dialog';
 import { buildUserAddressPayload, mapUserAddressFromApi } from 'src/sections/branches/user-address-utils';
+import { useActiveBranch } from 'src/sections/branches/active-branch-context';
 import { useRoleJobTypes } from 'src/sections/job-roles/use-role-job-types';
-import { BRANCH_LIST_ARGS, staleIfOlder } from 'src/store/rtk-query-defaults';
+import { useOptionalJobTypes } from './context/job-types-provider';
 
 import {
   GENDER_OPTIONS,
@@ -473,7 +459,6 @@ export function JobDraftForm({
   const isUser = mode === 'user';
   const isLocalAuthority = mode === 'localAuthority';
   const isHomeCareCompany = mode === 'homeCareCompany';
-  const skipCareHome = isHospital || isUser || isLocalAuthority || isHomeCareCompany;
   const didAutoSelectTypeRef = useRef(false);
   const [locationMenuOpen, setLocationMenuOpen] = useState(false);
   const [addLocationOpen, setAddLocationOpen] = useState(false);
@@ -491,47 +476,29 @@ export function JobDraftForm({
     creatingHomeCareCompanyBranch ||
     creatingUserBranch;
 
+  const sharedJobTypes = useOptionalJobTypes();
   const {
-    data: typesList,
-    isLoading: typesLoading,
-    isError: typesError,
-  } = useRoleJobTypes(mode);
+    data: fetchedTypesList,
+    isLoading: fetchedTypesLoading,
+    isError: fetchedTypesError,
+  } = useRoleJobTypes(mode, { skip: Boolean(sharedJobTypes) });
 
-  const branchListArgs = BRANCH_LIST_ARGS;
-  const branchQueryOptions = staleIfOlder;
+  const typesList = useMemo(() => {
+    if (!sharedJobTypes) return fetchedTypesList;
+    return (sharedJobTypes.jobTypes || []).map((item) => ({
+      ...item,
+      title: item.title || item.label || item.name || '',
+    }));
+  }, [fetchedTypesList, sharedJobTypes]);
 
-  const careBranchesQuery = useGetCareHomeBranchesQuery(branchListArgs, {
-    skip: skipCareHome,
-    ...branchQueryOptions,
-  });
-  const hospitalBranchesQuery = useGetHospitalBranchesQuery(branchListArgs, {
-    skip: !isHospital,
-    ...branchQueryOptions,
-  });
-  const localAuthorityBranchesQuery = useGetLocalAuthorityBranchesQuery(branchListArgs, {
-    skip: !isLocalAuthority,
-    ...branchQueryOptions,
-  });
-  const homeCareCompanyBranchesQuery = useGetHomeCareCompanyBranchesQuery(branchListArgs, {
-    skip: !isHomeCareCompany,
-    ...branchQueryOptions,
-  });
-  const userBranchesQuery = useUserAddressesQuery(branchListArgs, {
-    skip: !isUser,
-    ...branchQueryOptions,
-  });
-  const branchesQuery = isUser
-    ? userBranchesQuery
-    : isLocalAuthority
-      ? localAuthorityBranchesQuery
-      : isHospital
-        ? hospitalBranchesQuery
-        : isHomeCareCompany
-          ? homeCareCompanyBranchesQuery
-          : careBranchesQuery;
-  const branchesData = branchesQuery?.data;
-  const branchesLoading = Boolean(branchesQuery?.isLoading);
-  const branchesError = Boolean(branchesQuery?.isError);
+  const typesLoading = sharedJobTypes ? Boolean(sharedJobTypes.isLoading) : fetchedTypesLoading;
+  const typesError = sharedJobTypes ? Boolean(sharedJobTypes.isError) : fetchedTypesError;
+
+  const {
+    branches: activeBranches,
+    loading: branchesLoading,
+  } = useActiveBranch();
+  const branchesError = false;
 
   const teamLabels = useMemo(
     () =>
@@ -556,12 +523,10 @@ export function JobDraftForm({
     );
   }, [allJobTypes, teamLabels]);
 
-  const apiBranches = useMemo(
-    () => (branchesData?.data || []).filter(isActiveBranch),
-    [branchesData]
+  const branches = useMemo(
+    () => (activeBranches || []).filter(isActiveBranch),
+    [activeBranches]
   );
-
-  const branches = apiBranches;
 
   const locationLabel = 'Location';
 
@@ -647,20 +612,13 @@ export function JobDraftForm({
         result = await createCareHomeBranch(payload).unwrap();
       }
 
-      const refreshed = await branchesQuery.refetch();
-      const list = refreshed?.data?.data || [];
+      // Mutation invalidates Branch LIST tags — ActiveBranchProvider refreshes.
       const created = createdLocationFromResponse(result, { userMode: isUser });
-      const createdName = String(data?.name || '').trim();
-      const branch =
-        list.find((item) => created?.id && String(item.id) === String(created.id)) ||
-        list.find((item) => createdName && String(item.name || item.branchName || '').trim() === createdName) ||
-        created;
-
-      if (branch?.id) {
+      if (created?.id) {
         handleFieldChange({
-          branchId: branch.id,
-          address: formatBranchAddress(branch),
-          location: branch.location || null,
+          branchId: created.id,
+          address: formatBranchAddress(created),
+          location: created.location || null,
         });
       }
 

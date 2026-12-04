@@ -73,11 +73,12 @@ import { mapReviewMutationResponse, resolveReviewSubmitTarget } from 'src/sectio
 import { useJobsWithReviews } from 'src/sections/reviews/use-jobs-with-reviews';
 import { usePrepareJobReview } from 'src/sections/reviews/use-prepare-job-review';
 import { useActiveBranch } from 'src/sections/branches/active-branch-context';
+import { ALL_SITES_ID } from 'src/sections/branches/active-branch';
 import { useRoleJobTypes } from 'src/sections/job-roles/use-role-job-types';
 import { useRoleJobTypeMutations } from 'src/sections/job-roles/use-role-job-type-mutations';
-import { ALL_SITES_ID, jobMatchesActiveBranch } from 'src/sections/branches/active-branch';
-
 import { handleApiError, pickApiToastMessage } from 'src/store/handleApiError';
+import { useUploadAwsFileMutation } from 'src/store/Reducer/upload-api';
+import { flushJobDraftMedia } from 'src/utils/deferred-upload';
 
 import {
   buildCareHomeJobPayload,
@@ -103,7 +104,6 @@ import {
   jobMayHaveAttendance,
   jobHasWorkerRating,
   getWorkerRatingOption,
-  jobMatchesDashboardFilter,
   normalizeJobStatus,
   normalizeReceivingBids,
   resolveJobApiStatus,
@@ -752,6 +752,7 @@ function CreatedJobsViewContent({ openPostOnMount = false, mode = 'careHome' }) 
     refetch,
   } = activeJobsQuery;
 
+  const [uploadAwsFile] = useUploadAwsFileMutation();
   const [createCareHomeJob] = useCreateCareHomeJobMutation();
   const [updateCareHomeJob] = useUpdateCareHomeJobMutation();
   const [deleteCareHomeJob, { isLoading: isDeletingCareHome }] = useDeleteCareHomeJobMutation();
@@ -834,21 +835,14 @@ function CreatedJobsViewContent({ openPostOnMount = false, mode = 'careHome' }) 
 
   const allStatusCountsRef = useRef({});
 
+  // Status / bids / branch / date filters are applied by the list API via jobsQueryArgs.
+  // Only drop soft-deleted rows on the client when browsing the unscoped "all" tab.
   const filteredJobs = useMemo(() => {
-    const byStatus =
-      statusFilter === 'all' && dashboardFilter !== 'completed'
-        ? jobs.filter((job) => resolveJobApiStatus(job.apiStatus || job.status) !== 'deleted')
-        : jobs.filter((job) => {
-          const mapped = resolveJobApiStatus(job.apiStatus || job.status);
-          if (!mapped) return true;
-          if (dashboardFilter === 'completed') return mapped === 'completed';
-          return mapped === statusFilter;
-        });
-
-    return byStatus
-      .filter((job) => FILL_TAB_BIDS[dashboardFilter] || jobMatchesDashboardFilter(job, dashboardFilter))
-      .filter((job) => jobMatchesActiveBranch(job, activeBranchId));
-  }, [activeBranchId, dashboardFilter, jobs, statusFilter]);
+    if (statusFilter === 'all' && dashboardFilter !== 'completed') {
+      return jobs.filter((job) => resolveJobApiStatus(job.apiStatus || job.status) !== 'deleted');
+    }
+    return jobs;
+  }, [dashboardFilter, jobs, statusFilter]);
 
   const statusCounts = useMemo(() => {
     const fromMeta = Object.entries(jobsCount || {}).reduce((acc, [key, value]) => {
@@ -1091,9 +1085,12 @@ function CreatedJobsViewContent({ openPostOnMount = false, mode = 'careHome' }) 
 
   const handleSubmitJob = useCallback(
     async (draft) => {
+      // Upload queued image/docs only on save — keep draft if upload fails.
+      const mediaDraft = await flushJobDraftMedia(draft, uploadAwsFile);
+
       const resolvedDraft = editingJob?.id
-        ? draft
-        : await resolveDraftJobTypeForSubmit(draft, createJobType);
+        ? mediaDraft
+        : await resolveDraftJobTypeForSubmit(mediaDraft, createJobType);
 
       const branch =
         branches.find((item) => item.id === resolvedDraft.branchId) ||
@@ -1178,7 +1175,16 @@ function CreatedJobsViewContent({ openPostOnMount = false, mode = 'careHome' }) 
 
       toast.success(pickJobSuccessToast(response, 'Job created successfully'));
     },
-    [branches, createJob, createJobType, editingJob, isHomeCareCompany, isUser, updateJob]
+    [
+      branches,
+      createJob,
+      createJobType,
+      editingJob,
+      isHomeCareCompany,
+      isUser,
+      updateJob,
+      uploadAwsFile,
+    ]
   );
 
   const handleDeleteRequest = useCallback(
@@ -1539,7 +1545,14 @@ function CreatedJobsViewContent({ openPostOnMount = false, mode = 'careHome' }) 
           </Stack>
         )}
 
-        <Box sx={{ position: 'relative', minHeight: 320 }}>
+        <Box
+          sx={{
+            position: 'relative',
+            minHeight: 360,
+            display: 'flex',
+            flexDirection: 'column',
+          }}
+        >
         {listLoading && !displayedJobs.length ? <ModuleLoading overlay /> : null}
 
         {listLoading && !displayedJobs.length ? null : displayedJobs.length === 0 ? (
@@ -1559,13 +1572,20 @@ function CreatedJobsViewContent({ openPostOnMount = false, mode = 'careHome' }) 
                         ? 'No jobs match this filter.'
                         : 'You don\'t have any jobs yet.'
             }
+            sx={{
+              width: 1,
+              minHeight: 360,
+              height: 'auto',
+              py: 10,
+              px: 3,
+            }}
             action={
               isError ? (
                 <Button
                   variant="contained"
                   startIcon={<Iconify icon="eva:refresh-fill" />}
                   onClick={() => refetch()}
-                  sx={{ mt: 2 }}
+                  sx={{ mt: 3 }}
                 >
                   Retry
                 </Button>
@@ -1574,7 +1594,7 @@ function CreatedJobsViewContent({ openPostOnMount = false, mode = 'careHome' }) 
                   variant="contained"
                   startIcon={<Iconify icon="eva:plus-fill" />}
                   onClick={handleOpenCreate}
-                  sx={{ mt: 2 }}
+                  sx={{ mt: 3 }}
                 >
                   Add a Job
                 </Button>

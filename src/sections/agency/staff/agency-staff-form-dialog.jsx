@@ -24,6 +24,7 @@ import { toast } from 'src/components/snackbar';
 import { Form, Field } from 'src/components/hook-form';
 
 import { StaffDocumentUploadRow } from 'src/sections/staff/staff-document-upload-row';
+import { SupplierStaffStatusField } from 'src/sections/staff/supplier-staff-status-field';
 import {
   getAgencyBranchLocationLabel,
   getAgencyStaffLocationOptionLabel,
@@ -31,9 +32,11 @@ import {
 import { ensureFormAddressCoordinates } from 'src/sections/branches/address-form-utils';
 
 import { DOB_FUTURE_MESSAGE, isDobNotInFuture, todayDateInputValue } from 'src/utils/dob';
-import { BRANCH_LIST_ARGS } from 'src/store/rtk-query-defaults';
+import { BRANCH_LIST_ARGS, branchListQueryOptions } from 'src/store/rtk-query-defaults';
 import { useGetAgencyBranchesQuery } from 'src/store/Reducer/agency-branches-api';
 import { useGetAgencyStaffNursesQuery } from 'src/store/Reducer/agency-staff-api';
+import { useUploadAwsFileMutation } from 'src/store/Reducer/upload-api';
+import { flushPendingMediaFields } from 'src/utils/deferred-upload';
 
 import {
   buildAgencyStaffPayload,
@@ -107,7 +110,6 @@ const FIELD_LABELS = {
   branch: 'Location',
   specialty: 'Specialty',
   ratePerHour: 'Rate per hour',
-  platformPercent: 'Platform percent',
   status: 'Status',
   dob: 'Date of birth',
 };
@@ -176,16 +178,12 @@ const AgencyStaffFormSchema = zod
     branch: zod.string().min(1, { message: 'Location is required' }),
     specialty: zod.array(zod.string()).min(1, { message: 'Select at least one specialty' }),
     ratePerHour: zod.coerce.number().min(0, { message: 'Rate per hour must be 0 or more' }),
-    platformPercent: zod.coerce
-      .number()
-      .min(0, { message: 'Platform percent must be 0 or more' })
-      .max(100, { message: 'Platform percent cannot exceed 100' }),
     status: zod
       .string()
       .optional()
       .refine(
         (value) =>
-          !value || ['active', 'inactive', 'pending', 'deleted', 'left'].includes(value),
+          !value || ['active', 'inactive', 'pending', 'deleted'].includes(value),
         {
           message: 'Select a valid status',
         }
@@ -260,7 +258,7 @@ const AgencyStaffFormSchema = zod
   });
 
 const EMPTY_FORM_VALUES = {
-  staffMode: 'existing',
+  staffMode: 'new',
   name: '',
   email: '',
   phoneNumber: '',
@@ -280,8 +278,7 @@ const EMPTY_FORM_VALUES = {
   branch: '',
   specialty: ['generalNurse'],
   ratePerHour: 12,
-  platformPercent: 10,
-  status: 'pending',
+  status: 'active',
   avatarUrl: null,
   governmentId: [],
   nursingDegree: [],
@@ -310,7 +307,6 @@ function mapRegisteredStaffToForm(member) {
     branch: member.branch || '',
     specialty: normalizeSpecialities(member.specialities || member.specialties || member.specialty || 'generalNurse'),
     ratePerHour: member.ratePerHour ?? 12,
-    platformPercent: member.platformPercent ?? 10,
     avatarUrl: member.avatarUrl || null,
     governmentId: [],
     nursingDegree: [],
@@ -333,6 +329,7 @@ export function AgencyStaffFormDialog({
   const [selectedRegisteredStaff, setSelectedRegisteredStaff] = useState(null);
   const [chooseError, setChooseError] = useState('');
   const [activeStep, setActiveStep] = useState(0);
+  const [uploadAwsFile] = useUploadAwsFileMutation();
 
   const {
     data: nursesData,
@@ -351,8 +348,7 @@ export function AgencyStaffFormDialog({
     error: branchesError,
   } = useBranchesQuery(BRANCH_LIST_ARGS, {
     skip: !open,
-    refetchOnMountOrArgChange: 60,
-    refetchOnFocus: false,
+    ...branchListQueryOptions,
   });
 
   const branchOptions = useMemo(() => {
@@ -417,7 +413,6 @@ export function AgencyStaffFormDialog({
             editStaff.specialities || editStaff.specialties || editStaff.specialty || 'generalNurse'
           ),
           ratePerHour: editStaff.ratePerHour ?? 12,
-          platformPercent: editStaff.platformPercent ?? 10,
           status: String(editStaff.status || 'pending').trim().toLowerCase(),
           avatarUrl: editStaff.avatarUrl || null,
           governmentId: [],
@@ -552,7 +547,7 @@ export function AgencyStaffFormDialog({
     }
 
     const fields = isExistingMode
-      ? ['branch', 'specialty', 'ratePerHour', 'platformPercent']
+      ? ['branch', 'specialty', 'ratePerHour']
       : [
         'name',
         'email',
@@ -565,7 +560,6 @@ export function AgencyStaffFormDialog({
         'branch',
         'specialty',
         'ratePerHour',
-        'platformPercent',
       ];
 
     try {
@@ -664,45 +658,56 @@ export function AgencyStaffFormDialog({
         formData.fullAddress || formData.location || editStaff?.location || ''
       );
 
-      const payload = isEdit
-        ? buildAgencyStaffUpdatePayload({
-          ...formData,
-          location: safeAddress,
-          fullAddress: safeAddress,
-          city: formData.city || editStaff?.city || '',
-          state: formData.state || editStaff?.state || '',
-          country: formData.country || editStaff?.country || '',
-          postalCode: formData.postalCode || editStaff?.postalCode || '',
-          longitude: formData.longitude ?? editStaff?.longitude ?? 0,
-          latitude: formData.latitude ?? editStaff?.latitude ?? 0,
-          taxNumber: formData.taxNumber || editStaff?.taxNumber || '',
-          governmentId: [
-            ...(editStaff?.documents?.governmentId ||
-              currentStaff?.documents?.governmentId ||
-              []).map((file) => file.name || file),
-            ...(formData.governmentId || []),
-          ],
-          nursingDegree: [
-            ...(editStaff?.documents?.nursingDegree ||
-              currentStaff?.documents?.nursingDegree ||
-              []).map((file) => file.name || file),
-            ...(formData.nursingDegree || []),
-          ],
-          certifications: [
-            ...(editStaff?.documents?.certifications ||
-              currentStaff?.documents?.certifications ||
-              []).map((file) => file.name || file),
-            ...(formData.certifications || []),
-          ],
-        })
-        : buildAgencyStaffPayload(formData, {
-          existingStaffId: isExistingMode ? selectedRegisteredStaff?.id : undefined,
-        });
-
       try {
-        await onSubmit?.(payload, { formData, staffMode: formData.staffMode, isEdit });
+        // Upload queued avatar/docs only on Save — form state stays if upload fails.
+        const mediaData = await flushPendingMediaFields(formData, uploadAwsFile, [
+          'avatarUrl',
+          'governmentId',
+          'nursingDegree',
+          'certifications',
+        ]);
+
+        const payload = isEdit
+          ? buildAgencyStaffUpdatePayload({
+              ...mediaData,
+              location: safeAddress,
+              fullAddress: safeAddress,
+              city: mediaData.city || editStaff?.city || '',
+              state: mediaData.state || editStaff?.state || '',
+              country: mediaData.country || editStaff?.country || '',
+              postalCode: mediaData.postalCode || editStaff?.postalCode || '',
+              longitude: mediaData.longitude ?? editStaff?.longitude ?? 0,
+              latitude: mediaData.latitude ?? editStaff?.latitude ?? 0,
+              taxNumber: mediaData.taxNumber || editStaff?.taxNumber || '',
+              governmentId: [
+                ...(editStaff?.documents?.governmentId ||
+                  currentStaff?.documents?.governmentId ||
+                  []).map((file) => file.name || file),
+                ...(mediaData.governmentId || []),
+              ],
+              nursingDegree: [
+                ...(editStaff?.documents?.nursingDegree ||
+                  currentStaff?.documents?.nursingDegree ||
+                  []).map((file) => file.name || file),
+                ...(mediaData.nursingDegree || []),
+              ],
+              certifications: [
+                ...(editStaff?.documents?.certifications ||
+                  currentStaff?.documents?.certifications ||
+                  []).map((file) => file.name || file),
+                ...(mediaData.certifications || []),
+              ],
+            })
+          : buildAgencyStaffPayload(mediaData, {
+              existingStaffId: isExistingMode ? selectedRegisteredStaff?.id : undefined,
+            });
+
+        await onSubmit?.(payload, { formData: mediaData, staffMode: mediaData.staffMode, isEdit });
         onClose?.();
-      } catch {
+      } catch (err) {
+        toast.error(
+          err?.data?.message || err?.error || err?.message || 'Could not save staff details.'
+        );
       }
     },
     (formErrors) => {
@@ -1002,12 +1007,13 @@ export function AgencyStaffFormDialog({
                     type="number"
                     inputProps={{ min: 0, step: 0.01 }}
                   />
-                  <Field.Text
-                    name="platformPercent"
-                    label="Platform percent"
-                    type="number"
-                    inputProps={{ min: 0, max: 100, step: 1 }}
-                  />
+                  {isEdit ? (
+                    <SupplierStaffStatusField
+                      name="status"
+                      isEdit
+                      currentStatus={editStaff?.status || getValues('status')}
+                    />
+                  ) : null}
                 </Box>
               </>
             )}

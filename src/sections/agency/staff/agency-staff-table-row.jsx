@@ -54,10 +54,6 @@ export function AgencyStaffTableRow({ row, onViewRow, onEditRow, onDeleteRow }) 
         {fCurrency(row.ratePerHour)}
       </TableCell>
 
-      <TableCell align="center" sx={{ whiteSpace: 'nowrap' }}>
-        {row.platformPercent != null ? `${row.platformPercent}%` : '—'}
-      </TableCell>
-
       <TableCell sx={{ whiteSpace: 'nowrap' }}>{row.addedOn || '—'}</TableCell>
 
       <TableCell sx={{ whiteSpace: 'nowrap' }}>

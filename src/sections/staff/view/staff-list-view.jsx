@@ -22,7 +22,6 @@ import { mergeStatusCounts } from 'src/utils/status-counts';
 import { Iconify } from 'src/components/iconify';
 import { Scrollbar } from 'src/components/scrollbar';
 import { CustomBreadcrumbs } from 'src/components/custom-breadcrumbs';
-import { ModuleLoading } from 'src/components/loading-screen';
 import {
   useTable,
   emptyRows,
@@ -30,6 +29,7 @@ import {
   TableEmptyRows,
   TableHeadCustom,
   TablePaginationCustom,
+  TableSkeleton,
 } from 'src/components/table';
 
 import { useGetDashboardStaffQuery } from 'src/store/Reducer/staff-api';
@@ -157,8 +157,6 @@ export function StaffListView() {
         />
 
         <Card sx={{ position: 'relative' }}>
-          {isLoading && !staffList.length ? <ModuleLoading overlay /> : null}
-
           <StaffTableToolbar
             filters={filters}
             staffList={staffList}
@@ -198,16 +196,27 @@ export function StaffListView() {
                 <TableHeadCustom headLabel={TABLE_HEAD} rowCount={dataFiltered.length} />
 
                 <TableBody>
-                  {dataFiltered.map((row) => (
-                    <StaffTableRow key={row.id} row={row} onViewRow={handleViewRow} />
-                  ))}
+                  {(isLoading || isFetching) && !dataFiltered.length ? (
+                    <TableSkeleton
+                      headLabel={TABLE_HEAD}
+                      rowCount={table.rowsPerPage}
+                      dense={table.dense}
+                    />
+                  ) : (
+                    <>
+                      {dataFiltered.map((row) => (
+                        <StaffTableRow key={row.id} row={row} onViewRow={handleViewRow} />
+                      ))}
 
-                  <TableEmptyRows
-                    height={table.dense ? 56 : 56 + 20}
-                    emptyRows={emptyRows(table.page, table.rowsPerPage, dataFiltered.length)}
-                  />
+                      <TableEmptyRows
+                        height={table.dense ? 56 : 56 + 20}
+                        colSpan={TABLE_HEAD.length}
+                        emptyRows={emptyRows(table.page, table.rowsPerPage, dataFiltered.length)}
+                      />
 
-                  <TableNoData notFound={notFound} />
+                      <TableNoData notFound={notFound} />
+                    </>
+                  )}
                 </TableBody>
               </Table>
             </Scrollbar>

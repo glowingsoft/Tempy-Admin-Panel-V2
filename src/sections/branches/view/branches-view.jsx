@@ -30,8 +30,15 @@ import { Iconify } from 'src/components/iconify';
 import { Scrollbar } from 'src/components/scrollbar';
 import { ConfirmDialog } from 'src/components/custom-dialog';
 import { CustomBreadcrumbs } from 'src/components/custom-breadcrumbs';
-import { ModuleLoading } from 'src/components/loading-screen';
-import { TableHeadCustom, TableNoData, TablePaginationCustom, useTable } from 'src/components/table';
+import {
+  TableHeadCustom,
+  TableNoData,
+  TablePaginationCustom,
+  TableSkeleton,
+  useTable,
+} from 'src/components/table';
+
+import { mergeStatusCounts } from 'src/utils/status-counts';
 
 import { BRANCH_LIST_ARGS, staleIfOlder } from 'src/store/rtk-query-defaults';
 
@@ -282,7 +289,14 @@ export function BranchesView() {
   const [branchToDelete, setBranchToDelete] = useState(null);
   const [statusCountCache, setStatusCountCache] = useState({});
 
-  const listQueryArgs = BRANCH_LIST_ARGS;
+  const listQueryArgs = useMemo(
+    () => ({
+      ...BRANCH_LIST_ARGS,
+      status: filters.state.status,
+      keyword: String(filters.state.name || '').trim(),
+    }),
+    [filters.state.name, filters.state.status]
+  );
 
   const {
     data: agencyBranchesData,
@@ -405,24 +419,7 @@ export function BranchesView() {
 
   const countSourceList = useMemo(() => apiBranches, [apiBranches]);
 
-  const branchTabCounts = useMemo(() => {
-    const counts = { all: 0, active: 0, pending: 0, inactive: 0, deleted: 0 };
-    countSourceList.forEach((branch) => {
-      const raw = String(branch.status || 'active').toLowerCase();
-      counts.all += 1;
-      if (isDeletedBranchStatus(raw)) {
-        counts.deleted += 1;
-      } else if (raw === 'inactive') {
-        counts.inactive += 1;
-      } else if (raw === 'pending') {
-        counts.pending += 1;
-      } else {
-        counts.active += 1;
-      }
-    });
-    return counts;
-  }, [countSourceList]);
-
+  // API already applies status/keyword; keep a light client pass as a safety net.
   const filteredBranches = useMemo(
     () => applyBranchFilter({ inputData: apiBranches, filters: filters.state }),
     [apiBranches, filters.state]
@@ -433,7 +430,10 @@ export function BranchesView() {
     return filteredBranches.slice(start, start + table.rowsPerPage);
   }, [filteredBranches, table.page, table.rowsPerPage]);
 
-  const apiTotalCount = filteredBranches.length;
+  const apiTotalCount =
+    apiBranchesData?.total_length ??
+    apiBranchesData?.meta?.totalRecords ??
+    filteredBranches.length;
 
   const tableHead = apiMode
     ? userMode
@@ -460,11 +460,15 @@ export function BranchesView() {
 
   useEffect(() => {
     if (listLoading) return;
-    setStatusCountCache((prev) => ({
-      ...prev,
-      ...branchTabCounts,
-    }));
-  }, [branchTabCounts, listLoading]);
+    setStatusCountCache((prev) =>
+      mergeStatusCounts(prev, {
+        list: countSourceList,
+        status: filters.state.status,
+        totalRecords: apiBranchesData?.total_length ?? apiBranchesData?.meta?.totalRecords,
+        meta: apiBranchesData?.meta,
+      })
+    );
+  }, [apiBranchesData, countSourceList, filters.state.status, listLoading]);
 
   const statusCounts = statusCountCache;
   const apiBusy =
@@ -692,8 +696,6 @@ export function BranchesView() {
         />
 
         <Card sx={{ position: 'relative',  width: 1 }}>
-          {listLoading && !visibleBranches.length ? <ModuleLoading overlay /> : null}
-
           <BranchTableToolbar
             filters={filters}
             onResetPage={table.onResetPage}
@@ -733,6 +735,9 @@ export function BranchesView() {
               <TableHeadCustom headLabel={tableHead} />
 
               <TableBody>
+                {listLoading ? (
+                  <TableSkeleton headLabel={tableHead} rowCount={table.rowsPerPage} dense />
+                ) : null}
                 {!listLoading &&
                   visibleBranches.map((branch) => (
                     <TableRow

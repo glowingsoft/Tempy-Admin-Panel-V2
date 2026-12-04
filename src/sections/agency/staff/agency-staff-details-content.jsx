@@ -137,7 +137,6 @@ function ProfileCard({ staff, branchLabel, onToggleFavorite }) {
             <DetailField label="Location" value={branchLabel} />
             <DetailField label="Specialties" value={getSpecialitiesLabel(staff)} />
             <DetailField label="Rate per hour" value={fCurrency(staff.ratePerHour ?? 0)} />
-            <DetailField label="Platform percent" value={`${staff.platformPercent ?? 10}%`} />
             <DetailField label="Joined On" value={staff.joinedOn || staff.addedOn || '—'} />
           </Stack>
         </Grid>

@@ -1,8 +1,8 @@
-// ----------------------------------------------------------------------
 
 export const STAFF_TABLE_SX = {
   minWidth: 1100,
   width: '100%',
+  tableLayout: 'fixed',
   '& .MuiTableCell-root': {
     px: 2,
     py: 1.25,
@@ -32,7 +32,6 @@ export const AGENCY_STAFF_TABLE_HEAD = [
   { id: 'name', label: 'Staff', minWidth: 200 },
   { id: 'specialty', label: 'Specialty', minWidth: 140 },
   { id: 'ratePerHour', label: 'Rate / hr', minWidth: 100, align: 'center' },
-  { id: 'platformPercent', label: 'Platform %', minWidth: 100, align: 'center' },
   { id: 'addedOn', label: 'Added On', minWidth: 112 },
   { id: 'status', label: 'Status', minWidth: 96 },
   { id: 'action', label: 'Action', minWidth: 116, align: 'center' },
