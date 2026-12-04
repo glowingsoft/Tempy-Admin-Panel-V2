@@ -23,12 +23,12 @@ import { ConfirmDialog } from 'src/components/custom-dialog';
 import { Iconify } from 'src/components/iconify';
 import { Scrollbar } from 'src/components/scrollbar';
 import { toast } from 'src/components/snackbar';
-import { ModuleLoading } from 'src/components/loading-screen';
 import {
   useTable,
   TableHeadCustom,
   TableNoData,
   TablePaginationCustom,
+  TableSkeleton,
 } from 'src/components/table';
 
 import { handleApiError } from 'src/store/handleApiError';
@@ -308,37 +308,42 @@ export function AdminEntityListView({
           </Stack>
 
           <Box sx={{ position: 'relative', minHeight: 280 }}>
-            {showLoading ? (
-              <ModuleLoading overlay />
-            ) : (
-              <Scrollbar sx={{ width: 1 }}>
-                <Table size="medium" sx={{ minWidth: 960 }}>
-                  <TableHeadCustom headLabel={resolvedTableHead} rowCount={dataFiltered.length} />
+            <Scrollbar sx={{ width: 1 }}>
+              <Table size="medium" sx={{ minWidth: 960 }}>
+                <TableHeadCustom headLabel={resolvedTableHead} rowCount={dataFiltered.length} />
 
-                  <TableBody>
-                    {dataFiltered.map((row) => (
-                      <AdminEntityTableRow
-                        key={row.id}
-                        row={row}
-                        tableHead={resolvedTableHead}
-                        enableView={enableView}
-                        onView={onView}
-                        viewTooltip={viewTooltip}
-                        viewLabel={viewLabel}
-                        onProfile={onProfile}
-                        profileKind={profileKind}
-                        profileTooltip={profileTooltip}
-                        onRaiseAllegation={onRaiseAllegation}
-                        raiseAllegationTooltip={raiseAllegationTooltip}
-                        onStatusChangeRequest={handleStatusChangeRequest}
-                      />
-                    ))}
+                <TableBody>
+                  {showLoading ? (
+                    <TableSkeleton
+                      headLabel={resolvedTableHead}
+                      rowCount={table.rowsPerPage}
+                    />
+                  ) : (
+                    <>
+                      {dataFiltered.map((row) => (
+                        <AdminEntityTableRow
+                          key={row.id}
+                          row={row}
+                          tableHead={resolvedTableHead}
+                          enableView={enableView}
+                          onView={onView}
+                          viewTooltip={viewTooltip}
+                          viewLabel={viewLabel}
+                          onProfile={onProfile}
+                          profileKind={profileKind}
+                          profileTooltip={profileTooltip}
+                          onRaiseAllegation={onRaiseAllegation}
+                          raiseAllegationTooltip={raiseAllegationTooltip}
+                          onStatusChangeRequest={handleStatusChangeRequest}
+                        />
+                      ))}
 
-                    <TableNoData notFound={notFound} />
-                  </TableBody>
-                </Table>
-              </Scrollbar>
-            )}
+                      <TableNoData notFound={notFound} />
+                    </>
+                  )}
+                </TableBody>
+              </Table>
+            </Scrollbar>
           </Box>
 
           <TablePaginationCustom

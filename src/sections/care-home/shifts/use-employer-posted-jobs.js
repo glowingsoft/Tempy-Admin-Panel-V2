@@ -10,7 +10,7 @@ import { useGetHomeCareCompanyJobsQuery } from 'src/store/Reducer/home-care-comp
 import { normalizePostedJobForSidebar } from './posted-jobs-schedule-utils';
 
 const EMPTY = [];
-const DEFAULT_PAGE_SIZE = 50;
+const DEFAULT_PAGE_SIZE = 100;
 
 export function useEmployerPostedJobs(
   apiRole = 'careHome',

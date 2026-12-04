@@ -87,17 +87,11 @@ import { handleApiError, pickApiToastMessage } from 'src/store/handleApiError';
 import { DashboardContent } from 'src/layouts/dashboard';
 import { hideScrollY } from 'src/theme/styles/mixins';
 import { StandaloneAddressInput } from 'src/sections/tempy-home/standalone-address-input';
-import { BRANCH_LIST_ARGS } from 'src/store/rtk-query-defaults';
-import { useGetCareHomeBranchesQuery } from 'src/store/Reducer/care-home-branches-api';
-import { useGetHospitalBranchesQuery } from 'src/store/Reducer/hospital-branches-api';
-import { useGetLocalAuthorityBranchesQuery } from 'src/store/Reducer/local-authority-branches-api';
-import { useUserAddressesQuery } from 'src/store/Reducer/user-branches-api';
 import { useGetUserByIdQuery } from 'src/store/Reducer/users-api';
 import { getProfileUserId } from 'src/sections/account/account-profile-utils';
 import {
   useCreateCareHomeJobMutation,
   useGetCareHomeBookingCalendarQuery,
-  useGetCareHomeJobsQuery,
   useLazyGetCareHomeJobByIdQuery,
   useUpdateCareHomeJobMutation,
   useCancelCareHomeBookingMutation,
@@ -106,7 +100,6 @@ import {
   useCancelHospitalBookingMutation,
   useCreateHospitalJobMutation,
   useGetHospitalBookingCalendarQuery,
-  useGetHospitalJobsQuery,
   useLazyGetHospitalJobByIdQuery,
   useUpdateHospitalJobMutation,
 } from 'src/store/Reducer/hospital-jobs-api';
@@ -114,7 +107,6 @@ import {
   useCancelUserBookingMutation,
   useCreateUserJobMutation,
   useGetUserBookingCalendarQuery,
-  useGetUserJobsQuery,
   useLazyGetUserJobByIdQuery,
   useUpdateUserJobMutation,
 } from 'src/store/Reducer/user-jobs-api';
@@ -122,7 +114,6 @@ import {
   useCancelLocalAuthorityBookingMutation,
   useCreateLocalAuthorityJobMutation,
   useGetLocalAuthorityBookingCalendarQuery,
-  useGetLocalAuthorityJobsQuery,
   useLazyGetLocalAuthorityJobByIdQuery,
   useUpdateLocalAuthorityJobMutation,
 } from 'src/store/Reducer/local-authority-jobs-api';
@@ -1402,7 +1393,7 @@ function resolveShiftCard(shift, member, team = null) {
   if (shift.dayOff) return { type: 'tag', bg: '#fff3e0', border: '#ffcc80', color: '#ef6c00', label: 'Day Off' };
   if (shift.onCall) return { type: 'tag', bg: '#e3f2fd', border: '#90caf9', color: '#1565c0', label: 'On Call' };
   if (shift.sleepover) return { type: 'tag', bg: '#ede7f6', border: '#b39ddb', color: '#5e35b1', label: 'Sleepover' };
-  if (shift.allDay) return { type: 'tag', bg: '#EEF0FC', border: '#D5DAF7', color: '#5865DC', label: '+ All Day' };
+  if (shift.allDay) return { type: 'tag', bg: '#EFF8FD', border: '#A8DCF8', color: '#1D72BD', label: '+ All Day' };
   if (shift.fromJob) {
     const rowLabel = team?.label || STAFF_TEAM_MAP[shift.staffId]?.label || '';
     const filled = isRotaShiftFilled(shift, member);
@@ -2175,7 +2166,7 @@ function GridRowTail({ bgcolor = rotaPaper, dayColWidth = DAY_COL_W, showGridLin
 function getHoursBarColor(hours) {
   if (hours > STAFF_CONTRACT_H) return '#ff9800';
   if (hours >= STAFF_CONTRACT_H * 0.9) return '#fbc02d';
-  return '#5865DC';
+  return '#1D72BD';
 }
 
 
@@ -2994,7 +2985,13 @@ function ShiftsViewContent({
   const isUserApi = apiRole === 'user';
   const isLocalAuthorityApi = apiRole === 'localAuthority';
   const { user } = useSelector((state) => state.user);
-  const { enabled: siteSwitcherEnabled, activeBranchId, setActiveBranchId } = useActiveBranch();
+  const {
+    enabled: siteSwitcherEnabled,
+    activeBranchId,
+    setActiveBranchId,
+    branches: activeBranches,
+    loading: activeBranchesLoading,
+  } = useActiveBranch();
   const [calendarTeams, setCalendarTeams] = useState(null);
   const [calendarMeta, setCalendarMeta] = useState(null);
   const [calendarDayWeather, setCalendarDayWeather] = useState({});
@@ -3065,9 +3062,12 @@ function ShiftsViewContent({
     loadingMore: postedJobsLoadingMore,
     hasMore: postedJobsHasMore,
     loadMore: loadMorePostedJobs,
+    refetch: refetchPostedJobs,
   } = useEmployerPostedJobs(apiRole, {
     skip: !useCalendarApi,
+    pageSize: 100,
   });
+  const employerJobs = postedJobsRaw;
   const [weekStart, setWeekStart] = useState(() =>
     startOfWeek(new Date(), { weekStartsOn: 1 })
   );
@@ -3078,57 +3078,17 @@ function ShiftsViewContent({
   const [cellActionMenu, setCellActionMenu] = useState(null);
   const [postJobIntent, setPostJobIntent] = useState('bookShift');
 
-  const careHomeBranchesQuery = useGetCareHomeBranchesQuery(
-    BRANCH_LIST_ARGS,
-    { skip: !useCalendarApi || !isCareHomeApi, refetchOnMountOrArgChange: 60, refetchOnFocus: false }
-  );
-  const hospitalBranchesQuery = useGetHospitalBranchesQuery(
-    BRANCH_LIST_ARGS,
-    { skip: !useCalendarApi || !isHospitalApi, refetchOnMountOrArgChange: 60, refetchOnFocus: false }
-  );
-  const localAuthorityBranchesQuery = useGetLocalAuthorityBranchesQuery(
-    BRANCH_LIST_ARGS,
-    {
-      skip: !useCalendarApi || !isLocalAuthorityApi,
-      refetchOnMountOrArgChange: 60,
-      refetchOnFocus: false,
-    }
-  );
   const userId = isUserApi ? getProfileUserId(user) : '';
   const userProfileQuery = useGetUserByIdQuery(userId, { skip: !isUserApi || !userId });
-  const userBranchesQuery = useUserAddressesQuery(
-    BRANCH_LIST_ARGS,
-    { skip: !useCalendarApi || !isUserApi }
-  );
 
-  const branchesResult = isHospitalApi
-    ? hospitalBranchesQuery.data
-    : isLocalAuthorityApi
-      ? localAuthorityBranchesQuery.data
-      : isUserApi
-        ? userBranchesQuery.data
-        : careHomeBranchesQuery.data;
-  const isBranchesLoading = isHospitalApi
-    ? hospitalBranchesQuery.isLoading
-    : isLocalAuthorityApi
-      ? localAuthorityBranchesQuery.isLoading
-      : isUserApi
-        ? userBranchesQuery.isLoading
-        : careHomeBranchesQuery.isLoading;
-  const isBranchesError = isHospitalApi
-    ? hospitalBranchesQuery.isError
-    : isLocalAuthorityApi
-      ? localAuthorityBranchesQuery.isError
-      : isUserApi
-        ? userBranchesQuery.isError
-        : careHomeBranchesQuery.isError;
-  const branches = useMemo(() => {
-    const list = isUserApi ? userBranchesQuery.data?.data : branchesResult?.data;
-    return (list || []).filter((branch) => {
-      const status = String(branch.status || 'active').toLowerCase();
-      return status !== 'deleted' && status !== 'delete' && status !== 'inactive';
-    });
-  }, [isUserApi, userBranchesQuery.data?.data, branchesResult?.data]);
+  // Sites list comes from ActiveBranchProvider — avoid remount Branch API on Shifts nav.
+  const branchesResult = useCalendarApi ? { data: activeBranches } : null;
+  const isBranchesLoading = Boolean(useCalendarApi && activeBranchesLoading);
+  const isBranchesError = false;
+  const branches = useMemo(
+    () => (useCalendarApi ? activeBranches : []),
+    [activeBranches, useCalendarApi]
+  );
 
   const locationOrigin = useMemo(
     () =>
@@ -3279,30 +3239,6 @@ function ShiftsViewContent({
         ? localAuthorityCancelState.isLoading
         : careHomeCancelState.isLoading;
 
-  const careHomeJobsQuery = useGetCareHomeJobsQuery(
-    BRANCH_LIST_ARGS,
-    { skip: !useCalendarApi || !isCareHomeApi }
-  );
-  const hospitalJobsQuery = useGetHospitalJobsQuery(
-    BRANCH_LIST_ARGS,
-    { skip: !useCalendarApi || !isHospitalApi }
-  );
-  const userJobsQuery = useGetUserJobsQuery(
-    BRANCH_LIST_ARGS,
-    { skip: !useCalendarApi || !isUserApi }
-  );
-  const localAuthorityJobsQuery = useGetLocalAuthorityJobsQuery(
-    BRANCH_LIST_ARGS,
-    { skip: !useCalendarApi || !isLocalAuthorityApi }
-  );
-  const employerJobsQuery = isLocalAuthorityApi
-    ? localAuthorityJobsQuery
-    : isUserApi
-      ? userJobsQuery
-      : isHospitalApi
-        ? hospitalJobsQuery
-        : careHomeJobsQuery;
-  const employerJobs = useMemo(() => employerJobsQuery.data?.data || [], [employerJobsQuery.data?.data]);
   const [fetchCareHomeJobById] = useLazyGetCareHomeJobByIdQuery();
   const [fetchHospitalJobById] = useLazyGetHospitalJobByIdQuery();
   const [fetchUserJobById] = useLazyGetUserJobByIdQuery();
@@ -3740,6 +3676,21 @@ function ShiftsViewContent({
         : isLocalAuthorityApi
           ? localAuthorityCalendarQuery
           : careHomeCalendarQuery;
+
+  const calendarArgsKey = calendarQueryArgs
+    ? [
+        calendarQueryArgs.startDate,
+        calendarQueryArgs.endDate,
+        calendarQueryArgs.branch || '',
+        calendarQueryArgs.latitude,
+        calendarQueryArgs.longitude,
+      ].join('|')
+    : '';
+
+  useEffect(() => {
+    if (!useCalendarApi) return;
+    setCalendarSynced(false);
+  }, [useCalendarApi, calendarArgsKey]);
 
   useEffect(() => {
     if (!useCalendarApi || !calendarData) return;
@@ -4524,9 +4475,9 @@ function ShiftsViewContent({
       toast.success(
         pickJobSuccessToast(response, `Rate updated to ${fCurrency(nextRate)}/h`)
       );
-      employerJobsQuery.refetch?.();
+      refetchPostedJobs?.();
     },
-    [branches, employerJobsQuery, isUserApi, updateJob]
+    [branches, isUserApi, refetchPostedJobs, updateJob]
   );
 
   const handlePrevPeriod = () => {
@@ -4575,10 +4526,14 @@ function ShiftsViewContent({
             position: 'relative',
           }}
         >
-          {((useCalendarApi && isCalendarLoading && !calendarSynced) ||
+          {useCalendarApi &&
+          (!calendarOriginReady ||
+            !calendarQueryArgs ||
+            !calendarSynced ||
+            isCalendarLoading ||
             (postedJobsLoading && !postedJobs?.length)) ? (
-            <ModuleLoading overlay sx={{ zIndex: 3 }} />
-          ) : null}
+            <ModuleLoading sx={{ flex: 1, minHeight: 420 }} />
+          ) : (
           <Box sx={{ display: 'flex', flex: 1, minHeight: 0, overflow: 'hidden', flexDirection: isMobile ? 'column' : 'row' }}>
             <LeftSidebar
               location={location}
@@ -4882,6 +4837,7 @@ function ShiftsViewContent({
               </ShiftRotaGridScroll>
             </Box>
           </Box>
+          )}
 
           <Menu
             anchorEl={cellActionMenu?.anchorEl}

@@ -17,6 +17,8 @@ import {
   useGetUserByIdQuery,
   useUpdateUserByIdMutation,
 } from 'src/store/Reducer/users-api';
+import { useUploadAwsFileMutation } from 'src/store/Reducer/upload-api';
+import { flushPendingMediaFields } from 'src/utils/deferred-upload';
 
 import { getProfileUserId } from 'src/sections/account/account-profile-utils';
 import { CareTutorStaffPanel } from 'src/sections/care-tutor/care-tutor-staff-panel';
@@ -83,6 +85,7 @@ export function StaffMemberCertificatesForm() {
     refetch,
   } = useGetUserByIdQuery(userId, { skip: !userId });
 
+  const [uploadAwsFile] = useUploadAwsFileMutation();
   const [updateUser, { isLoading: saving }] = useUpdateUserByIdMutation();
   const [profile, setProfile] = useState(DEFAULT_STAFF_PROFESSIONAL_PROFILE);
 
@@ -109,9 +112,20 @@ export function StaffMemberCertificatesForm() {
       return;
     }
     try {
+      const certs = profile.certificates || {};
+      const flushedCerts = await flushPendingMediaFields(certs, uploadAwsFile, [
+        'governmentId',
+        'nursingDegree',
+        'professionalCerts',
+        'dbsCertificate',
+        'rightToWork',
+        'other',
+      ]);
+      const nextProfile = { ...profile, certificates: flushedCerts };
+      setProfile(nextProfile);
       await updateUser({
         id: userId,
-        ...buildStaffProfessionalUpdatePayload(profile),
+        ...buildStaffProfessionalUpdatePayload(nextProfile),
       }).unwrap();
       toast.success('Certificates saved');
       refetch();

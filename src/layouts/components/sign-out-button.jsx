@@ -22,7 +22,6 @@ import { resetAccountScopedState } from 'src/store/reset-role-api-caches';
 import { clearStoragePreservingUiPrefs } from 'src/hooks/use-persisted-view-mode';
 import { buildLogoutPayload } from 'src/sections/account/account-profile-utils';
 
-// ----------------------------------------------------------------------
 
 const signOut =
   (CONFIG.auth.method === 'supabase' && supabaseSignOut) ||
@@ -30,7 +29,6 @@ const signOut =
   (CONFIG.auth.method === 'amplify' && amplifySignOut) ||
   jwtSignOut;
 
-// ----------------------------------------------------------------------
 
 export function SignOutButton({ onClose, ...other }) {
   const router = useRouter();
@@ -45,7 +43,6 @@ export function SignOutButton({ onClose, ...other }) {
       try {
         await logoutApi(buildLogoutPayload()).unwrap();
       } catch {
-        // Still clear local session if API fails
       }
 
       await signOut();
@@ -92,7 +89,7 @@ export function SignOutButton({ onClose, ...other }) {
       fullWidth
       variant="soft"
       size="large"
-      color="error"
+      color="primary"
       onClick={CONFIG.auth.method === 'auth0' ? handleLogoutAuth0 : handleLogout}
       {...other}
     >

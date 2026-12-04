@@ -352,8 +352,36 @@ function resolveTypeTitle(type, fallback = '') {
   return fallback;
 }
 
+/** Resolve a usable job-type id — never String(object) → "[object Object]" (causes PUT 404). */
+export function resolveJobTypeRecordId(item = {}) {
+  const candidates = [
+    item.id,
+    item._id,
+    item.raw?.id,
+    item.raw?._id,
+    typeof item._id === 'object' ? item._id?.$oid || item._id?.oid : null,
+    typeof item.raw?._id === 'object' ? item.raw._id?.$oid || item.raw._id?.oid : null,
+  ];
+
+  for (const value of candidates) {
+    if (value == null || value === '') continue;
+    if (typeof value === 'object') continue;
+    const id = String(value).trim();
+    if (!id || id === '[object Object]') continue;
+    if (isMongoObjectId(id)) return id;
+  }
+
+  for (const value of candidates) {
+    if (value == null || value === '' || typeof value === 'object') continue;
+    const id = String(value).trim();
+    if (id && id !== '[object Object]') return id;
+  }
+
+  return '';
+}
+
 export function mapCareHomeJobTypeFromApi(item = {}) {
-  const id = String(item._id || item.id || '');
+  const id = resolveJobTypeRecordId(item);
   const title = String(item.title || item.name || '').trim();
   const department = String(item.department || item.category || '').trim();
   const description = String(item.description || item.details || '').trim();
@@ -371,6 +399,7 @@ export function mapCareHomeJobTypeFromApi(item = {}) {
     createdAt: item.createdAt || '',
     updatedAt: item.updatedAt || '',
     user: item.user || null,
+    raw: item,
   };
 }
 
@@ -387,7 +416,17 @@ export function mapCareHomeJobFromApi(item = {}) {
 
   const receivingBids = schedules.some((entry) => entry.receivingBids !== false);
   const branchId = String(
-    item.branch?._id || item.branch?.id || item.branch || item.branchId || item.address?._id || item.address?.id || (typeof item.address === 'string' ? item.address : '') || ''
+    item.branch?._id ||
+      item.branch?.id ||
+      item.branch ||
+      item.branchId ||
+      item.location?._id ||
+      item.location?.id ||
+      item.location?.branchId ||
+      item.address?._id ||
+      item.address?.id ||
+      (typeof item.address === 'string' && !String(item.address).includes(' ') ? item.address : '') ||
+      ''
   );
   const contact = item.contactDetails && typeof item.contactDetails === 'object' ? item.contactDetails : {};
   const emergency = item.emergencyContact && typeof item.emergencyContact === 'object' ? item.emergencyContact : {};

@@ -48,6 +48,8 @@ import {
   useSocialAuthMutation,
   useVerifyEmailOtpMutation,
 } from 'src/store/Reducer/auth';
+import { useUploadAwsFileMutation } from 'src/store/Reducer/upload-api';
+import { flushPendingMediaFields } from 'src/utils/deferred-upload';
 import { setUser } from 'src/store/slices/userSlice';
 import { resetAccountScopedState } from 'src/store/reset-role-api-caches';
 import { setSession } from 'src/auth/context/jwt/utils';
@@ -345,6 +347,7 @@ export function JwtSignUpView() {
   const [activeStep, setActiveStep] = useState(0);
   const [devOtp, setDevOtp] = useState('');
   const [isRegistering, setIsRegistering] = useState(false);
+  const [uploadAwsFile] = useUploadAwsFileMutation();
   const [registerCareHome] = useRegisterCareHomeMutation();
   const [registerHospital] = useRegisterHospitalMutation();
   const [registerLocalAuthority] = useRegisterLocalAuthorityMutation();
@@ -504,7 +507,17 @@ export function JwtSignUpView() {
   );
 
   const registerAccount = useCallback(async () => {
-    const data = getValues();
+    const rawData = getValues();
+    // Upload queued logo/docs only when registering — keep form values if upload fails.
+    const data = await flushPendingMediaFields(rawData, uploadAwsFile, [
+      'companyLogo',
+      'documents',
+      'cqcCertificate',
+      'insuranceCertificate',
+    ]);
+    setValue('companyLogo', data.companyLogo, { shouldDirty: true });
+    if (data.documents) setValue('documents', data.documents, { shouldDirty: true });
+
     const roleOption = getAuthRoleOption(data.role);
 
     if (!roleOption || roleOption.value === 'admin') {
@@ -566,6 +579,8 @@ export function JwtSignUpView() {
     registerLocalAuthority,
     registerNurse,
     registerUser,
+    setValue,
+    uploadAwsFile,
   ]);
 
   const handleNextStep = useCallback(async () => {

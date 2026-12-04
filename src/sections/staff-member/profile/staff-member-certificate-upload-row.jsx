@@ -1,4 +1,4 @@
-import { useCallback, useState } from 'react';
+import { useCallback } from 'react';
 import { useDropzone } from 'react-dropzone';
 
 import Box from '@mui/material/Box';
@@ -6,15 +6,16 @@ import Chip from '@mui/material/Chip';
 import Stack from '@mui/material/Stack';
 import Button from '@mui/material/Button';
 import Typography from '@mui/material/Typography';
-import CircularProgress from '@mui/material/CircularProgress';
 
 import { varAlpha } from 'src/theme/styles';
 
-import { toast } from 'src/components/snackbar';
 import { Iconify } from 'src/components/iconify';
-
-import { useUploadAwsFileMutation, resolveUploadedAssetUrl } from 'src/store/Reducer/upload-api';
 import { useViewOnly } from 'src/hooks/use-view-only';
+import {
+  createPendingUpload,
+  isPendingUploadFile,
+  revokePendingUploadPreview,
+} from 'src/utils/deferred-upload';
 
 // ----------------------------------------------------------------------
 
@@ -29,7 +30,7 @@ export const CERTIFICATE_ACCEPT = {
 function getFileName(file) {
   if (!file) return 'file';
   if (typeof file === 'string') return file.split('/').pop() || file;
-  return file.name || 'file';
+  return file.name || file.originalName || file.fileName || 'file';
 }
 
 function getFileExt(file) {
@@ -61,31 +62,14 @@ export function StaffMemberCertificateUploadRow({
 }) {
   // Admin viewing the account: files can be opened, not uploaded or removed.
   const viewOnly = useViewOnly();
-  const [uploadAwsFile] = useUploadAwsFileMutation();
-  const [uploading, setUploading] = useState(false);
 
   const onDrop = useCallback(
-    async (acceptedFiles) => {
+    (acceptedFiles) => {
       if (!acceptedFiles.length) return;
-
-      setUploading(true);
-      try {
-        const urls = [];
-        for (const file of acceptedFiles) {
-          const result = await uploadAwsFile(file).unwrap();
-          const url = result?.fileUrl || result?.file || '';
-          if (url) urls.push(url);
-        }
-        if (urls.length) onChange?.([...files, ...urls]);
-      } catch (err) {
-        toast.error(
-          err?.data?.message || err?.error || err?.message || 'Could not upload certificate.'
-        );
-      } finally {
-        setUploading(false);
-      }
+      const pending = acceptedFiles.map((file) => createPendingUpload(file)).filter(Boolean);
+      if (pending.length) onChange?.([...files, ...pending]);
     },
-    [files, onChange, uploadAwsFile]
+    [files, onChange]
   );
 
   const { getRootProps, getInputProps, open, isDragActive } = useDropzone({
@@ -93,7 +77,7 @@ export function StaffMemberCertificateUploadRow({
     accept: CERTIFICATE_ACCEPT,
     noClick: true,
     noKeyboard: true,
-    disabled: uploading || viewOnly,
+    disabled: viewOnly,
     onDrop,
   });
 
@@ -126,7 +110,7 @@ export function StaffMemberCertificateUploadRow({
             flexShrink: 0,
           }}
         >
-          {uploading ? <CircularProgress size={18} /> : <Iconify icon={icon} width={22} />}
+          <Iconify icon={icon} width={22} />
         </Box>
 
         <Box sx={{ flex: 1, minWidth: 0 }}>
@@ -134,44 +118,43 @@ export function StaffMemberCertificateUploadRow({
             {label}
           </Typography>
           <Typography variant="caption" color="text.secondary">
-            {uploading ? 'Uploading…' : helperText}
+            {helperText}
           </Typography>
         </Box>
 
-        <Button
-
-          sx={{ display: viewOnly ? 'none' : 'inline-flex' }}
-          size="small"
-          variant="outlined"
-          onClick={open}
-          disabled={uploading}
-          startIcon={<Iconify icon="eva:cloud-upload-fill" width={16} />}
-        >
-          Upload
-        </Button>
+        {!viewOnly ? (
+          <Button
+            size="small"
+            variant="outlined"
+            onClick={open}
+            startIcon={<Iconify icon="eva:cloud-upload-fill" width={16} />}
+          >
+            Add
+          </Button>
+        ) : null}
       </Stack>
 
       {files.length ? (
         <Stack direction="row" flexWrap="wrap" gap={0.75} sx={{ mt: 1.25 }}>
-          {files.map((file, index) => {
-            const href = resolveUploadedAssetUrl(file) || (typeof file === 'string' ? file : '');
-            return (
-              <Chip
-                key={`${getFileName(file)}-${index}`}
-                size="small"
-                color="primary"
-                variant="outlined"
-                icon={<FileTypeIcon file={file} />}
-                label={getFileName(file)}
-                component={href ? 'a' : 'div'}
-                href={href || undefined}
-                target={href ? '_blank' : undefined}
-                rel={href ? 'noopener noreferrer' : undefined}
-                onDelete={viewOnly ? undefined : () => onChange?.(files.filter((_, i) => i !== index))}
-                sx={{ maxWidth: 240 }}
-              />
-            );
-          })}
+          {files.map((file, index) => (
+            <Chip
+              key={`${getFileName(file)}-${index}`}
+              size="small"
+              color={isPendingUploadFile(file) ? 'primary' : 'default'}
+              variant="outlined"
+              icon={<FileTypeIcon file={file} />}
+              label={getFileName(file)}
+              onDelete={
+                viewOnly
+                  ? undefined
+                  : () => {
+                      revokePendingUploadPreview(file);
+                      onChange?.(files.filter((_, i) => i !== index));
+                    }
+              }
+              sx={{ maxWidth: 220 }}
+            />
+          ))}
         </Stack>
       ) : null}
     </Box>

@@ -16,8 +16,10 @@ function rebind(nextSocket) {
   replacedListeners.forEach((listener) => listener(nextSocket));
 }
 
-function connectionKey({ url, subjectId, token, objectId }) {
-  return [url, subjectId, token, objectId || ''].join('|');
+function connectionKey({ url, subjectId, token }) {
+  // objectId is chat-thread context only — do not rebuild the shared socket when
+  // switching conversations (that reconnect fired duplicate Messages fetches).
+  return [url, subjectId, token].join('|');
 }
 
 export function ensureAppSocket({ url, subjectId, token, objectId } = {}) {
@@ -29,13 +31,14 @@ export function ensureAppSocket({ url, subjectId, token, objectId } = {}) {
   if (!normalizedUrl || !normalizedSubjectId || !normalizedToken) return null;
 
   session = { url: normalizedUrl, subjectId: normalizedSubjectId, token: normalizedToken };
-  chatObjectId = normalizedObjectId;
+  if (objectId !== undefined) {
+    chatObjectId = normalizedObjectId;
+  }
 
   const key = connectionKey({
     url: normalizedUrl,
     subjectId: normalizedSubjectId,
     token: normalizedToken,
-    objectId: normalizedObjectId,
   });
 
   if (socket && connectKey === key) return socket;
@@ -51,7 +54,6 @@ export function ensureAppSocket({ url, subjectId, token, objectId } = {}) {
     subjectId: normalizedSubjectId,
     token: normalizedToken,
   };
-  if (normalizedObjectId) query.objectId = normalizedObjectId;
 
   socket = io(normalizedUrl, {
     transports: ['websocket', 'polling'],
@@ -72,8 +74,7 @@ export function ensureAppSocket({ url, subjectId, token, objectId } = {}) {
 
 export function setAppSocketObjectId(objectId) {
   chatObjectId = String(objectId || '').trim();
-  if (!session) return getAppSocket();
-  return ensureAppSocket({ ...session, objectId: chatObjectId });
+  return getAppSocket();
 }
 
 export function getAppSocket() {

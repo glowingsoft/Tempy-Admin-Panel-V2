@@ -10,14 +10,21 @@ import { Iconify } from '../../iconify';
 // ----------------------------------------------------------------------
 
 export function SingleFilePreview({ file }) {
-  const fileName = typeof file === 'string' ? file : file?.name || 'file';
+  const fileName =
+    typeof file === 'string'
+      ? file
+      : file?.name || file?.originalName || file?.fileName || 'file';
 
   const previewUrl =
     typeof file === 'string'
       ? resolveUploadedAssetUrl(file) || file
       : file instanceof File
         ? URL.createObjectURL(file)
-        : resolveUploadedAssetUrl(file);
+        : typeof file?.preview === 'string' && file.preview
+          ? file.preview
+          : file?.pendingFile instanceof File
+            ? URL.createObjectURL(file.pendingFile)
+            : resolveUploadedAssetUrl(file);
 
   return (
     <Box

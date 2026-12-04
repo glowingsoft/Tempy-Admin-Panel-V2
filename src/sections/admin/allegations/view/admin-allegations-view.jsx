@@ -26,8 +26,12 @@ import { toast } from 'src/components/snackbar';
 import { Iconify } from 'src/components/iconify';
 import { Scrollbar } from 'src/components/scrollbar';
 import { CustomBreadcrumbs } from 'src/components/custom-breadcrumbs';
-import { TableHeadCustom, TableNoData, TablePaginationCustom } from 'src/components/table';
-import { ModuleLoading } from 'src/components/loading-screen';
+import {
+  TableHeadCustom,
+  TableNoData,
+  TablePaginationCustom,
+  TableSkeleton,
+} from 'src/components/table';
 
 import { DashboardStatCard } from 'src/sections/dashboard/dashboard-stat-card';
 
@@ -307,84 +311,94 @@ export function AdminAllegationsView() {
         </Stack>
 
         <Box sx={{ position: 'relative', minHeight: 280 }}>
-        {isLoading ? (
-          <ModuleLoading overlay />
-        ) : isError ? (
-          <Alert severity="error" sx={{ m: 2.5 }}>
-            {apiMessage(error, 'Could not load allegations')}
-          </Alert>
-        ) : (
-          <Scrollbar>
-            <Table size="small" sx={{ minWidth: isRaisedScreen ? 900 : 720 }}>
-              <TableHeadCustom headLabel={isRaisedScreen ? ALLEGATION_TABLE_HEAD : FEED_TABLE_HEAD} />
+          {isError ? (
+            <Alert severity="error" sx={{ m: 2.5 }}>
+              {apiMessage(error, 'Could not load allegations')}
+            </Alert>
+          ) : (
+            <Scrollbar>
+              <Table size="small" sx={{ minWidth: isRaisedScreen ? 900 : 720 }}>
+                <TableHeadCustom
+                  headLabel={isRaisedScreen ? ALLEGATION_TABLE_HEAD : FEED_TABLE_HEAD}
+                />
 
-              <TableBody>
-                {isRaisedScreen
-                  ? null
-                  : visibleAllegations.map((row) => (
-                      <TableRow key={row.id} hover>
-                        <TableCell>
-                          <Typography variant="subtitle2">{row.workerName}</Typography>
-                          <Typography variant="caption" color="text.secondary">
-                            {row.workerEmail || '—'}
-                          </Typography>
-                        </TableCell>
-                        <TableCell>{row.accountLabel || '—'}</TableCell>
-                        <TableCell>
-                          {row.description ||
-                            (row.reportCount ? `Report count ${row.reportCount}` : '—')}
-                        </TableCell>
-                        <TableCell>{row.createdAt ? fToNow(row.createdAt) : '—'}</TableCell>
-                      </TableRow>
-                    ))}
-                {isRaisedScreen
-                  ? visibleAllegations.map((row) => {
-                  const selected = selectedAllegationId === row.id;
-                  const statusOption = getAllegationStatusOption(row.status);
-                  const sourceLabel = row.derivedType || row.source || '—';
+                <TableBody>
+                  {isLoading ? (
+                    <TableSkeleton
+                      headLabel={isRaisedScreen ? ALLEGATION_TABLE_HEAD : FEED_TABLE_HEAD}
+                      rowCount={rowsPerPage}
+                      dense
+                    />
+                  ) : (
+                    <>
+                      {isRaisedScreen
+                        ? null
+                        : visibleAllegations.map((row) => (
+                            <TableRow key={row.id} hover>
+                              <TableCell>
+                                <Typography variant="subtitle2">{row.workerName}</Typography>
+                                <Typography variant="caption" color="text.secondary">
+                                  {row.workerEmail || '—'}
+                                </Typography>
+                              </TableCell>
+                              <TableCell>{row.accountLabel || '—'}</TableCell>
+                              <TableCell>
+                                {row.description ||
+                                  (row.reportCount ? `Report count ${row.reportCount}` : '—')}
+                              </TableCell>
+                              <TableCell>{row.createdAt ? fToNow(row.createdAt) : '—'}</TableCell>
+                            </TableRow>
+                          ))}
+                      {isRaisedScreen
+                        ? visibleAllegations.map((row) => {
+                            const selected = selectedAllegationId === row.id;
+                            const statusOption = getAllegationStatusOption(row.status);
+                            const sourceLabel = row.derivedType || row.source || '—';
 
-                  return (
-                    <TableRow
-                      key={row.id || row.key || `${row.workerId}-${row.createdAt}`}
-                      hover
-                      selected={selected}
-                      onClick={() => setSelectedAllegationId(row.id)}
-                      sx={{ cursor: 'pointer' }}
-                    >
-                      <TableCell>
-                        <Typography variant="subtitle2">{row.workerName || '—'}</Typography>
-                        <Typography variant="caption" color="text.secondary">
-                          {row.workerEmail || '—'}
-                        </Typography>
-                      </TableCell>
-                      <TableCell>{row.employerName || '—'}</TableCell>
-                      <TableCell>{getAllegationTypeLabel(row.allegationType)}</TableCell>
-                      <TableCell>
-                        <Typography variant="body2" sx={{ textTransform: 'none' }}>
-                          {String(sourceLabel).replace(/_/g, ' ')}
-                        </Typography>
-                      </TableCell>
-                      <TableCell>
-                        <Label color={statusOption.color} variant="soft">
-                          {statusOption.label}
-                        </Label>
-                      </TableCell>
-                      <TableCell>
-                        <Typography variant="body2" color="text.secondary">
-                          {row.description || '—'}
-                        </Typography>
-                      </TableCell>
-                      <TableCell>{row.createdAt ? fToNow(row.createdAt) : '—'}</TableCell>
-                    </TableRow>
-                  );
-                })
-                  : null}
+                            return (
+                              <TableRow
+                                key={row.id || row.key || `${row.workerId}-${row.createdAt}`}
+                                hover
+                                selected={selected}
+                                onClick={() => setSelectedAllegationId(row.id)}
+                                sx={{ cursor: 'pointer' }}
+                              >
+                                <TableCell>
+                                  <Typography variant="subtitle2">{row.workerName || '—'}</Typography>
+                                  <Typography variant="caption" color="text.secondary">
+                                    {row.workerEmail || '—'}
+                                  </Typography>
+                                </TableCell>
+                                <TableCell>{row.employerName || '—'}</TableCell>
+                                <TableCell>{getAllegationTypeLabel(row.allegationType)}</TableCell>
+                                <TableCell>
+                                  <Typography variant="body2" sx={{ textTransform: 'none' }}>
+                                    {String(sourceLabel).replace(/_/g, ' ')}
+                                  </Typography>
+                                </TableCell>
+                                <TableCell>
+                                  <Label color={statusOption.color} variant="soft">
+                                    {statusOption.label}
+                                  </Label>
+                                </TableCell>
+                                <TableCell>
+                                  <Typography variant="body2" color="text.secondary">
+                                    {row.description || '—'}
+                                  </Typography>
+                                </TableCell>
+                                <TableCell>{row.createdAt ? fToNow(row.createdAt) : '—'}</TableCell>
+                              </TableRow>
+                            );
+                          })
+                        : null}
 
-                <TableNoData notFound={!visibleAllegations.length} />
-              </TableBody>
-            </Table>
-          </Scrollbar>
-        )}
+                      <TableNoData notFound={!visibleAllegations.length} />
+                    </>
+                  )}
+                </TableBody>
+              </Table>
+            </Scrollbar>
+          )}
         </Box>
 
         <TablePaginationCustom

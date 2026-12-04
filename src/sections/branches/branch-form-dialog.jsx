@@ -17,12 +17,15 @@ import DialogContent from '@mui/material/DialogContent';
 
 import { AppButton } from 'src/components/app-button';
 import { Field, Form } from 'src/components/hook-form';
+import { toast } from 'src/components/snackbar';
 
 import { StaffDocumentUploadRow } from 'src/sections/staff/staff-document-upload-row';
 import {
   StandaloneAddressInput,
   geocodeAddress,
 } from 'src/sections/tempy-home/standalone-address-input';
+import { useUploadAwsFileMutation } from 'src/store/Reducer/upload-api';
+import { flushPendingMediaFields } from 'src/utils/deferred-upload';
 
 import {
   applyAddressPlaceToForm,
@@ -339,6 +342,7 @@ export function BranchFormDialog({
   const { reset, handleSubmit, setValue, watch, trigger, setError, clearErrors, formState } =
     methods;
   const { errors } = formState;
+  const [uploadAwsFile] = useUploadAwsFileMutation();
   const busy = submitting || isSubmitting;
   const watchedName = watch('name');
   const watchedImages = watch('images') || [];
@@ -361,19 +365,31 @@ export function BranchFormDialog({
     await handleSubmit(async (data) => {
       try {
         setIsSubmitting(true);
+        const mediaData = await flushPendingMediaFields(data, uploadAwsFile, [
+          'images',
+          'profileIcon',
+          'cqcCertificate',
+          'insuranceCertificate',
+          'insuranceCertificates',
+          'careDocuments',
+          'certifications',
+        ]);
         const nextData = {
-          ...data,
-          locationName: String(data.name || '').trim(),
-          country: String(data.country || '').trim() || DEFAULT_UK_COUNTRY,
+          ...mediaData,
+          locationName: String(mediaData.name || '').trim(),
+          country: String(mediaData.country || '').trim() || DEFAULT_UK_COUNTRY,
         };
         await onSubmit?.(nextData);
         onClose?.();
-      } catch {
+      } catch (err) {
+        toast.error(
+          err?.data?.message || err?.error || err?.message || 'Could not save location.'
+        );
       } finally {
         setIsSubmitting(false);
       }
     })();
-  }, [handleSubmit, onClose, onSubmit]);
+  }, [handleSubmit, onClose, onSubmit, uploadAwsFile]);
 
   const applyPlace = useCallback(
     (place) => {

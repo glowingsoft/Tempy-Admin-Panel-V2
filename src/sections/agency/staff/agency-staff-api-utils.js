@@ -339,7 +339,10 @@ export function mapAgencyNurseFromApi(item = {}) {
       'generalNurse'
     ),
     ratePerHour: Number(source.ratePerHour ?? nested.ratePerHour ?? 12) || 12,
-    platformPercent: Number(source.platformPercent ?? nested.platformPercent ?? 10) || 10,
+    platformPercent:
+      source.platformPercent == null && nested.platformPercent == null
+        ? null
+        : Number(source.platformPercent ?? nested.platformPercent),
     avatarUrl: resolveProfileIconUrl(source.profileIcon, source.avatarUrl, nested.profileIcon),
     status: source.accountState?.status || nested.accountState?.status || source.status || 'pending',
     userType: userType || 'nurse',
@@ -423,7 +426,7 @@ export function mapAgencyStaffFromApi(item = {}) {
     specialities,
     specialty: specialities[0] || 'generalNurse',
     ratePerHour: Number(item.ratePerHour ?? 0) || 0,
-    platformPercent: Number(item.platformPercent ?? 10) || 10,
+    platformPercent: item.platformPercent == null ? null : Number(item.platformPercent),
     status: normalizedStatus,
     addedOn,
     createdAt,
@@ -470,11 +473,15 @@ export function mapAgencyStaffFromApi(item = {}) {
 export function buildAgencyStaffPayload(data, { existingStaffId } = {}) {
   const branch = String(data.branch || data.branchId || '').trim();
 
+
+  const status = existingStaffId
+    ? 'pending'
+    : resolveAgencyStaffStatusForApi(data.status || 'active');
+
   const common = {
     speciality: normalizeSpecialities(data.specialties, data.speciality, data.specialty, 'generalNurse'),
     ratePerHour: Number(data.ratePerHour) || 0,
-    platformPercent: Number(data.platformPercent) || 10,
-    status: 'pending',
+    status,
     ...(branch ? { branch } : {}),
   };
 
@@ -511,7 +518,7 @@ export function resolveAgencyStaffStatusForApi(status) {
   const raw = String(status || 'pending')
     .trim()
     .toLowerCase();
-  if (raw === 'active' || raw === 'inactive' || raw === 'pending' || raw === 'deleted' || raw === 'left') {
+  if (raw === 'active' || raw === 'inactive' || raw === 'pending' || raw === 'deleted') {
     return raw;
   }
   if (raw === 'accepted' || raw === 'accept' || raw === 'approved') return 'active';
@@ -522,8 +529,11 @@ export function buildAgencyStaffUpdatePayload(data) {
   const payload = {
     speciality: normalizeSpecialities(data.specialties, data.speciality, data.specialty, 'generalNurse'),
     ratePerHour: Number(data.ratePerHour) || 0,
-    platformPercent: Number(data.platformPercent) || 0,
   };
+
+  if (data.status != null && String(data.status).trim() !== '') {
+    payload.status = resolveAgencyStaffStatusForApi(data.status);
+  }
 
   const branch = String(data.branch || data.branchId || '').trim();
   if (branch) payload.branch = branch;
@@ -642,7 +652,7 @@ export function mapAgencyStaffDetailFromApi(raw = {}, staffId = '') {
     isFavorite: Boolean(basic.isFavorite),
     specialty: details.speciality || details.specialty || 'generalNurse',
     ratePerHour: Number(details.ratePerHour ?? 0) || 0,
-    platformPercent: Number(details.platformPercent ?? 10) || 10,
+    platformPercent: details.platformPercent == null ? null : Number(details.platformPercent),
     status: String(details.status || accountState.status || 'pending').toLowerCase(),
     joinedOn,
     addedOn: joinedOn,

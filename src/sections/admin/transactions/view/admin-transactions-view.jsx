@@ -31,8 +31,12 @@ import { Iconify } from 'src/components/iconify';
 import { Scrollbar } from 'src/components/scrollbar';
 import { ConfirmDialog } from 'src/components/custom-dialog';
 import { CustomBreadcrumbs } from 'src/components/custom-breadcrumbs';
-import { TableHeadCustom, TableNoData, TablePaginationCustom } from 'src/components/table';
-import { ModuleLoading } from 'src/components/loading-screen';
+import {
+  TableHeadCustom,
+  TableNoData,
+  TablePaginationCustom,
+  TableSkeleton,
+} from 'src/components/table';
 
 import { handleApiError } from 'src/store/handleApiError';
 import {
@@ -339,132 +343,135 @@ export function AdminTransactionsView() {
         </Stack>
 
         <Box sx={{ position: 'relative', minHeight: 280 }}>
-        {isLoading ? (
-          <ModuleLoading overlay />
-        ) : (
           <Scrollbar>
             <Table sx={{ minWidth: 1180 }}>
               <TableHeadCustom headLabel={TABLE_HEAD} />
               <TableBody>
-                {pageRows.map((row) => {
-                  const paid = isPaidRow(row);
-                  const references = paid
-                    ? (row.payoutReferences || []).filter(Boolean)
-                    : [];
-                  return (
-                    <TableRow key={row.supplierId} hover>
-                      <TableCell>
-                        <Typography variant="subtitle2">{row.name}</Typography>
-                        {paid && row.lastPaidAt ? (
-                          <Typography variant="caption" color="text.secondary" display="block">
-                            Paid {row.lastPaidAt}
-                          </Typography>
-                        ) : null}
-                      </TableCell>
-                      <TableCell>
-                        {row.bankDetailsMissing ? (
-                          <Alert severity="warning" sx={{ py: 0.25 }}>
-                            Bank details missing
-                          </Alert>
-                        ) : (
-                          <Stack spacing={0.25}>
-                            <Typography variant="body2">{row.accountHolderName || '—'}</Typography>
-                            <Stack direction="row" alignItems="center" spacing={0.5}>
-                              <Typography variant="caption" color="text.secondary">
-                                {formatSortCode(row.sortCode)} · {row.accountNumber}
+                {isLoading ? (
+                  <TableSkeleton headLabel={TABLE_HEAD} rowCount={rowsPerPage} />
+                ) : (
+                  <>
+                    {pageRows.map((row) => {
+                      const paid = isPaidRow(row);
+                      const references = paid
+                        ? (row.payoutReferences || []).filter(Boolean)
+                        : [];
+                      return (
+                        <TableRow key={row.supplierId} hover>
+                          <TableCell>
+                            <Typography variant="subtitle2">{row.name}</Typography>
+                            {paid && row.lastPaidAt ? (
+                              <Typography variant="caption" color="text.secondary" display="block">
+                                Paid {row.lastPaidAt}
                               </Typography>
-                              <Tooltip title="Copy sort code">
-                                <IconButton size="small" onClick={() => copyText(row.sortCode, 'Sort code')}>
-                                  <Iconify icon="solar:copy-bold" width={14} />
-                                </IconButton>
-                              </Tooltip>
-                              <Tooltip title="Copy account number">
-                                <IconButton
-                                  size="small"
-                                  onClick={() => copyText(row.accountNumber, 'Account number')}
-                                >
-                                  <Iconify icon="solar:copy-bold" width={14} />
-                                </IconButton>
-                              </Tooltip>
-                            </Stack>
-                          </Stack>
-                        )}
-                      </TableCell>
-                      <TableCell align="center">{row.bookingCount}</TableCell>
-                      <TableCell align="right">{fCurrency(row.totalOwed)}</TableCell>
-                      <TableCell>
-                        {references.length ? (
-                          <Stack spacing={0.25}>
-                            {references.map((ref) => (
-                              <Typography
-                                key={ref}
-                                variant="body2"
-                                sx={{ overflowWrap: 'anywhere', wordBreak: 'break-word' }}
-                              >
-                                {ref}
+                            ) : null}
+                          </TableCell>
+                          <TableCell>
+                            {row.bankDetailsMissing ? (
+                              <Alert severity="warning" sx={{ py: 0.25 }}>
+                                Bank details missing
+                              </Alert>
+                            ) : (
+                              <Stack spacing={0.25}>
+                                <Typography variant="body2">{row.accountHolderName || '—'}</Typography>
+                                <Stack direction="row" alignItems="center" spacing={0.5}>
+                                  <Typography variant="caption" color="text.secondary">
+                                    {formatSortCode(row.sortCode)} · {row.accountNumber}
+                                  </Typography>
+                                  <Tooltip title="Copy sort code">
+                                    <IconButton
+                                      size="small"
+                                      onClick={() => copyText(row.sortCode, 'Sort code')}
+                                    >
+                                      <Iconify icon="solar:copy-bold" width={14} />
+                                    </IconButton>
+                                  </Tooltip>
+                                  <Tooltip title="Copy account number">
+                                    <IconButton
+                                      size="small"
+                                      onClick={() => copyText(row.accountNumber, 'Account number')}
+                                    >
+                                      <Iconify icon="solar:copy-bold" width={14} />
+                                    </IconButton>
+                                  </Tooltip>
+                                </Stack>
+                              </Stack>
+                            )}
+                          </TableCell>
+                          <TableCell align="center">{row.bookingCount}</TableCell>
+                          <TableCell align="right">{fCurrency(row.totalOwed)}</TableCell>
+                          <TableCell>
+                            {references.length ? (
+                              <Stack spacing={0.25}>
+                                {references.map((ref) => (
+                                  <Typography
+                                    key={ref}
+                                    variant="body2"
+                                    sx={{ overflowWrap: 'anywhere', wordBreak: 'break-word' }}
+                                  >
+                                    {ref}
+                                  </Typography>
+                                ))}
+                              </Stack>
+                            ) : (
+                              <Typography variant="body2" color="text.disabled">
+                                —
                               </Typography>
-                            ))}
-                          </Stack>
-                        ) : (
-                          <Typography variant="body2" color="text.disabled">
-                            —
-                          </Typography>
-                        )}
-                      </TableCell>
-                      <TableCell>
-                        <Label variant="soft" color={paid ? 'success' : 'warning'}>
-                          {paid ? 'Paid' : 'Owed'}
-                        </Label>
-                      </TableCell>
-                      <TableCell align="right">
-                        <Stack
-                          direction={{ xs: 'column', sm: 'row' }}
-                          spacing={0.75}
-                          justifyContent="flex-end"
-                          alignItems={{ xs: 'stretch', sm: 'center' }}
-                        >
-                          {!paid ? (
-                            <Button
-                              size="small"
-                              variant="contained"
-                              disabled={row.bankDetailsMissing || recording}
-                              onClick={() => openAddPayout(row)}
+                            )}
+                          </TableCell>
+                          <TableCell>
+                            <Label variant="soft" color={paid ? 'success' : 'warning'}>
+                              {paid ? 'Paid' : 'Owed'}
+                            </Label>
+                          </TableCell>
+                          <TableCell align="right">
+                            <Stack
+                              direction={{ xs: 'column', sm: 'row' }}
+                              spacing={0.75}
+                              justifyContent="flex-end"
+                              alignItems={{ xs: 'stretch', sm: 'center' }}
                             >
-                              Add payout
-                            </Button>
-                          ) : null}
-                          <Button
-                            size="small"
-                            variant="text"
-                            color="inherit"
-                            disabled={refunding || !row.bookingIds?.length}
-                            onClick={() => openRefund(row)}
-                          >
-                            Refund
-                          </Button>
-                        </Stack>
-                      </TableCell>
-                    </TableRow>
-                  );
-                })}
-                <TableNoData notFound={!dataFiltered.length} />
+                              {!paid ? (
+                                <Button
+                                  size="small"
+                                  variant="contained"
+                                  disabled={row.bankDetailsMissing || recording}
+                                  onClick={() => openAddPayout(row)}
+                                >
+                                  Add payout
+                                </Button>
+                              ) : null}
+                              <Button
+                                size="small"
+                                variant="text"
+                                color="inherit"
+                                disabled={refunding || !row.bookingIds?.length}
+                                onClick={() => openRefund(row)}
+                              >
+                                Refund
+                              </Button>
+                            </Stack>
+                          </TableCell>
+                        </TableRow>
+                      );
+                    })}
+                    <TableNoData notFound={!dataFiltered.length} />
+                  </>
+                )}
               </TableBody>
             </Table>
           </Scrollbar>
-        )}
         </Box>
-        {!isLoading ? (
-          <TablePaginationCustom
-            page={page}
-            count={count}
-            rowsPerPage={rowsPerPage}
-            onPageChange={(_, newPage) => setPage(newPage)}
-            onRowsPerPageChange={(event) => {
-              setRowsPerPage(Number(event.target.value));
-              setPage(0);
-            }}
-          />
-        ) : null}
+        <TablePaginationCustom
+          page={page}
+          count={count}
+          rowsPerPage={rowsPerPage}
+          onPageChange={(_, newPage) => setPage(newPage)}
+          onRowsPerPageChange={(event) => {
+            setRowsPerPage(Number(event.target.value));
+            setPage(0);
+          }}
+        />
       </Card>
 
       <ConfirmDialog

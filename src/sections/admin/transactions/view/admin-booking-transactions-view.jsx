@@ -35,8 +35,12 @@ import { Iconify } from 'src/components/iconify';
 import { toast } from 'src/components/snackbar';
 import { Scrollbar } from 'src/components/scrollbar';
 import { CustomBreadcrumbs } from 'src/components/custom-breadcrumbs';
-import { ModuleLoading } from 'src/components/loading-screen';
-import { TableHeadCustom, TableNoData, TablePaginationCustom } from 'src/components/table';
+import {
+  TableHeadCustom,
+  TableNoData,
+  TablePaginationCustom,
+  TableSkeleton,
+} from 'src/components/table';
 
 import { handleApiError } from 'src/store/handleApiError';
 import { saveBlobAsFile } from 'src/sections/staff/staff-import-utils';
@@ -421,8 +425,6 @@ export function AdminBookingTransactionsView() {
             </TextField>
           </Stack>
 
-          {isLoading && !transactions.length ? <ModuleLoading overlay /> : null}
-
           {isError && !data ? (
             <Alert severity="error" sx={{ mx: 3, mb: 3 }}>
               {handleApiError(error) || 'Could not load transactions'}
@@ -433,69 +435,82 @@ export function AdminBookingTransactionsView() {
                 <Table size="small" sx={{ minWidth: 1180 }}>
                   <TableHeadCustom headLabel={TABLE_HEAD} />
                   <TableBody>
-                    {transactions.map((row) => {
-                      const isDownloading = downloadingId === row.id;
-                      return (
-                        <TableRow
-                          key={row.id || row.reference}
-                          hover
-                          sx={{ cursor: 'pointer' }}
-                          onClick={() => setSelectedId(row.id)}
-                        >
-                          <TableCell>
-                            <Typography variant="subtitle2">{row.reference || '—'}</Typography>
-                            {row.date ? (
-                              <Typography variant="caption" color="text.secondary" display="block">
-                                {row.date}
-                                {row.time ? ` · ${row.time}` : ''}
-                              </Typography>
-                            ) : null}
-                          </TableCell>
-                          <TableCell>{row.jobName || '—'}</TableCell>
-                          <TableCell>
-                            <PersonCell person={row.customer} />
-                          </TableCell>
-                          <TableCell>
-                            <PersonCell person={row.worker} />
-                          </TableCell>
-                          <TableCell align="right">{fCurrency(row.amount)}</TableCell>
-                          <TableCell align="right">{fCurrency(row.platformFee)}</TableCell>
-                          <TableCell align="right">{fCurrency(row.supplierAmount)}</TableCell>
-                          <TableCell>
-                            <Label variant="soft" color={statusColor(row.status)}>
-                              {humanizeStatus(row.status)}
-                            </Label>
-                          </TableCell>
-                          <TableCell>
-                            <Label variant="soft" color={statusColor(row.payoutStatus)}>
-                              {humanizeStatus(row.payoutStatus)}
-                            </Label>
-                          </TableCell>
-                          <TableCell>{row.paidAt || '—'}</TableCell>
-                          <TableCell align="right" onClick={(event) => event.stopPropagation()}>
-                            <Tooltip title="Download PDF">
-                              <span>
-                                <IconButton
-                                  size="small"
-                                  color="primary"
-                                  disabled={!row.id || Boolean(downloadingId)}
-                                  onClick={() => handleDownloadInvoice(row)}
-                                  aria-label="Download invoice PDF"
-                                >
-                                  {isDownloading ? (
-                                    <CircularProgress size={18} color="inherit" />
-                                  ) : (
-                                    <Iconify icon="solar:download-bold" width={18} />
-                                  )}
-                                </IconButton>
-                              </span>
-                            </Tooltip>
-                          </TableCell>
-                        </TableRow>
-                      );
-                    })}
+                    {isLoading && !transactions.length ? (
+                      <TableSkeleton headLabel={TABLE_HEAD} rowCount={rowsPerPage} dense />
+                    ) : (
+                      <>
+                        {transactions.map((row) => {
+                          const isDownloading = downloadingId === row.id;
+                          return (
+                            <TableRow
+                              key={row.id || row.reference}
+                              hover
+                              sx={{ cursor: 'pointer' }}
+                              onClick={() => setSelectedId(row.id)}
+                            >
+                              <TableCell>
+                                <Typography variant="subtitle2">{row.reference || '—'}</Typography>
+                                {row.date ? (
+                                  <Typography
+                                    variant="caption"
+                                    color="text.secondary"
+                                    display="block"
+                                  >
+                                    {row.date}
+                                    {row.time ? ` · ${row.time}` : ''}
+                                  </Typography>
+                                ) : null}
+                              </TableCell>
+                              <TableCell>{row.jobName || '—'}</TableCell>
+                              <TableCell>
+                                <PersonCell person={row.customer} />
+                              </TableCell>
+                              <TableCell>
+                                <PersonCell person={row.worker} />
+                              </TableCell>
+                              <TableCell align="right">{fCurrency(row.amount)}</TableCell>
+                              <TableCell align="right">{fCurrency(row.platformFee)}</TableCell>
+                              <TableCell align="right">{fCurrency(row.supplierAmount)}</TableCell>
+                              <TableCell>
+                                <Label variant="soft" color={statusColor(row.status)}>
+                                  {humanizeStatus(row.status)}
+                                </Label>
+                              </TableCell>
+                              <TableCell>
+                                <Label variant="soft" color={statusColor(row.payoutStatus)}>
+                                  {humanizeStatus(row.payoutStatus)}
+                                </Label>
+                              </TableCell>
+                              <TableCell>{row.paidAt || '—'}</TableCell>
+                              <TableCell
+                                align="right"
+                                onClick={(event) => event.stopPropagation()}
+                              >
+                                <Tooltip title="Download PDF">
+                                  <span>
+                                    <IconButton
+                                      size="small"
+                                      color="primary"
+                                      disabled={!row.id || Boolean(downloadingId)}
+                                      onClick={() => handleDownloadInvoice(row)}
+                                      aria-label="Download invoice PDF"
+                                    >
+                                      {isDownloading ? (
+                                        <CircularProgress size={18} color="inherit" />
+                                      ) : (
+                                        <Iconify icon="solar:download-bold" width={18} />
+                                      )}
+                                    </IconButton>
+                                  </span>
+                                </Tooltip>
+                              </TableCell>
+                            </TableRow>
+                          );
+                        })}
 
-                    <TableNoData notFound={!isLoading && !transactions.length} />
+                        <TableNoData notFound={!isLoading && !transactions.length} />
+                      </>
+                    )}
                   </TableBody>
                 </Table>
               </Scrollbar>

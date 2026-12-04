@@ -57,12 +57,6 @@ export function HomeCareCompanyStaffDetailsDialog({ open, onClose, staff }) {
             <DetailItem label="Rate per hour" value={staff.ratePerHour != null ? fCurrency(staff.ratePerHour) : ''} />
           </Grid>
           <Grid xs={12} sm={6}>
-            <DetailItem
-              label="Platform percent"
-              value={staff.platformPercent != null ? `${staff.platformPercent}%` : ''}
-            />
-          </Grid>
-          <Grid xs={12} sm={6}>
             <DetailItem label="Tax Number" value={staff.taxNumber} />
           </Grid>
           <Grid xs={12} sm={6}>

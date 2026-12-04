@@ -62,12 +62,18 @@ export const adminJobRolesApi = createApi({
 
     /** PUT /admin/job-roles/:id — body: { department, title, description } */
     updateAdminJobRole: builder.mutation({
-      query: ({ id, ...body }) => ({
-        url: API_ROUTES.ADMIN_JOB_ROLES_BY_ID(id),
-        method: 'PUT',
-        headers: { 'Content-Type': 'application/json' },
-        body,
-      }),
+      query: ({ id, ...body }) => {
+        const recordId = String(id || '').trim();
+        if (!recordId || recordId === '[object Object]') {
+          throw new Error('Invalid job type id');
+        }
+        return {
+          url: API_ROUTES.ADMIN_JOB_ROLES_BY_ID(recordId),
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body,
+        };
+      },
       invalidatesTags: (_result, _error, { id }) => [
         { type: 'AdminJobRole', id },
         { type: 'AdminJobRole', id: 'LIST' },
@@ -76,10 +82,16 @@ export const adminJobRolesApi = createApi({
 
     /** DELETE /admin/job-roles/:id */
     deleteAdminJobRole: builder.mutation({
-      query: (id) => ({
-        url: API_ROUTES.ADMIN_JOB_ROLES_BY_ID(id),
-        method: 'DELETE',
-      }),
+      query: (id) => {
+        const recordId = String(id || '').trim();
+        if (!recordId || recordId === '[object Object]') {
+          throw new Error('Invalid job type id');
+        }
+        return {
+          url: API_ROUTES.ADMIN_JOB_ROLES_BY_ID(recordId),
+          method: 'DELETE',
+        };
+      },
       invalidatesTags: (_result, _error, id) => [
         { type: 'AdminJobRole', id },
         { type: 'AdminJobRole', id: 'LIST' },
