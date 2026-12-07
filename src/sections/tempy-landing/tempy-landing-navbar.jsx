@@ -6,7 +6,6 @@ import Link from '@mui/material/Link';
 import Stack from '@mui/material/Stack';
 import Drawer from '@mui/material/Drawer';
 import IconButton from '@mui/material/IconButton';
-import Typography from '@mui/material/Typography';
 
 import { paths } from 'src/routes/paths';
 import { RouterLink } from 'src/routes/components';
@@ -17,7 +16,7 @@ import { HEALTH_CARE_LOGO } from 'src/components/logo/logo';
 import { TempyLandingButton } from './tempy-landing-button';
 import { TempyLandingContainer } from './tempy-landing-section';
 import { LANDING_NAV_LINKS, scrollToLandingSection } from './tempy-landing-nav-utils';
-import { LANDING_FONTS, LANDING_COLORS, LANDING_SHADOWS, LANDING_NAV_HEIGHT } from './tempy-landing-theme';
+import { LANDING_COLORS, LANDING_SHADOWS, LANDING_NAV_HEIGHT } from './tempy-landing-theme';
 
 // text-sm font-semibold text-slate-600 hover:text-tempy-blue
 const linkSx = {
@@ -30,29 +29,27 @@ const linkSx = {
   '&:hover': { color: LANDING_COLORS.primary },
 };
 
-function LandingLogo({ size = 40, onClick }) {
+function LandingLogo({ width = 100, height = 70, onClick }) {
   return (
     <Box
       component={RouterLink}
       href="/"
       aria-label="Tempy home"
       onClick={onClick}
-      sx={{ display: 'inline-flex', alignItems: 'center', gap: 1.25, flexShrink: 0, textDecoration: 'none' }}
+      sx={{
+        display: 'inline-flex',
+        alignItems: 'center',
+        flexShrink: 0,
+        lineHeight: 0,
+        textDecoration: 'none',
+      }}
     >
-      <Box component="img" src={HEALTH_CARE_LOGO} alt="" sx={{ width: size, height: size, objectFit: 'contain' }} />
-      <Typography
-        component="span"
-        sx={{
-          fontFamily: LANDING_FONTS.heading,
-          fontSize: 24,
-          lineHeight: '32px',
-          fontWeight: 800,
-          letterSpacing: '-0.025em',
-          color: LANDING_COLORS.navy,
-        }}
-      >
-        Tempy
-      </Typography>
+      <Box
+        component="img"
+        src={HEALTH_CARE_LOGO}
+        alt="Tempy"
+        sx={{ width, height, objectFit: 'contain', display: 'block' }}
+      />
     </Box>
   );
 }
@@ -95,6 +92,9 @@ export function TempyLandingNavbar() {
         right: 0,
         zIndex: 1100,
         height: LANDING_NAV_HEIGHT,
+        boxSizing: 'border-box',
+        pt: { xs: 1.25, sm: 1.5 },
+        pb: { xs: 0.75, sm: 1 },
         display: 'flex',
         alignItems: 'center',
         // border-b border-slate-100 bg-white/95 backdrop-blur
@@ -166,7 +166,7 @@ export function TempyLandingNavbar() {
         PaperProps={{ sx: { width: { xs: '82vw', sm: 320 }, maxWidth: 320, p: 3 } }}
       >
         <Stack direction="row" alignItems="center" justifyContent="space-between" sx={{ mb: 3 }}>
-          <LandingLogo size={36} onClick={handleLogoClick} />
+          <LandingLogo width={90} height={63} onClick={handleLogoClick} />
           <IconButton aria-label="Close menu" onClick={() => setOpen(false)}>
             <Iconify icon="lucide:x" width={22} />
           </IconButton>
