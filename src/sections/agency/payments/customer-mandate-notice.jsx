@@ -26,6 +26,10 @@ export const POST_JOB_PAYMENT_MESSAGE =
 export const CONFIRM_BOOKING_PAYMENT_MESSAGE =
   'Set up a direct debit on Payments before accepting a bid. Payment is collected when you accept.';
 
+/** Short notice inside the accept-bid dialog when mandate is missing (CTA is the primary button). */
+export const ACCEPT_BID_DD_REQUIRED_NOTICE =
+  'A Direct Debit is required before you can accept. Payment is collected when you accept.';
+
 export const ACCEPT_BID_PAYMENT_NOTICE =
   'Accepting this bid collects the bid amount by direct debit now. If payment fails, the bid will not be accepted.';
 
@@ -74,12 +78,14 @@ export function CustomerMandateNotice({ sx, mode, variant = 'confirm' }) {
       severity="warning"
       sx={sx}
       action={
-        <Button component={RouterLink} href={paymentsPath} color="inherit" size="small">
-          Set up direct debit
-        </Button>
+        paymentsPath ? (
+          <Button component={RouterLink} href={paymentsPath} color="inherit" size="small">
+            Go to Payments
+          </Button>
+        ) : null
       }
     >
-      Accepting a bid collects payment by direct debit. Set it up on Payments before you accept a bid.
+      Direct Debit is required to accept a bid. Payment is collected when you accept.
     </Alert>
   );
 }
