@@ -21,10 +21,10 @@ const iconUrl = (icon) => `${CONFIG.site.basePath}/assets/icons/files/${icon}.sv
 
 export function fileFormat(fileUrl) {
   let format;
+  const url = String(fileUrl || '');
+  const fileByUrl = fileTypeByUrl(url);
 
-  const fileByUrl = fileTypeByUrl(fileUrl);
-
-  switch (fileUrl.includes(fileByUrl)) {
+  switch (url.includes(fileByUrl)) {
     case FORMAT_TEXT.includes(fileByUrl):
       format = 'txt';
       break;
@@ -141,14 +141,33 @@ export function fileData(file) {
     };
   }
 
-  // From file
+  if (!file || typeof file !== 'object') {
+    return {
+      preview: '',
+      name: 'file',
+      type: '',
+      size: undefined,
+      path: '',
+      lastModified: undefined,
+      lastModifiedDate: undefined,
+    };
+  }
+
+  // Deferred-upload marker or wrapped File
+  const nested =
+    (typeof File !== 'undefined' && file.pendingFile instanceof File && file.pendingFile) ||
+    (typeof File !== 'undefined' && file.file instanceof File && file.file) ||
+    null;
+
+  const source = nested || file;
+
   return {
-    name: file.name,
-    size: file.size,
-    path: file.path,
-    type: file.type,
-    preview: file.preview,
-    lastModified: file.lastModified,
-    lastModifiedDate: file.lastModifiedDate,
+    name: source.name || file.name || file.originalName || file.fileName || 'file',
+    size: source.size ?? file.size,
+    path: source.path || source.name || file.path || file.name || file.preview || '',
+    type: source.type || file.type || '',
+    preview: file.preview || (nested ? undefined : source.preview),
+    lastModified: source.lastModified ?? file.lastModified,
+    lastModifiedDate: source.lastModifiedDate ?? file.lastModifiedDate,
   };
 }

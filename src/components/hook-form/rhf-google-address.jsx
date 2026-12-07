@@ -254,24 +254,26 @@ export function RHFGoogleAddress({
         return;
       }
 
-      const values = getValues();
-      const hasCoordinateFields =
-        Object.prototype.hasOwnProperty.call(values, 'latitude') ||
-        Object.prototype.hasOwnProperty.call(values, 'longitude');
-
-      if (hasCoordinateFields) {
-        applyAddressPlaceToForm(setValue, place, {
-          addressField: name,
-          updateSearchLabel: true,
-        });
-      } else {
-        setValue(name, place.label, { shouldValidate: true, shouldDirty: true });
-      }
+      // Always fill address + city / country / postalCode (and lat/lng when present).
+      // Signup and similar forms have city/country/postalCode without coordinate fields.
+      applyAddressPlaceToForm(setValue, place, {
+        addressField: name,
+        updateSearchLabel: true,
+      });
       clearErrors?.(name);
+      clearErrors?.([
+        'city',
+        'country',
+        'postalCode',
+        'zipCode',
+        'state',
+        'addressLine1',
+        'addressLine2',
+      ]);
     } finally {
       setDetectingGps(false);
     }
-  }, [clearErrors, getValues, name, setValue]);
+  }, [clearErrors, name, setValue]);
 
   return (
     <Box sx={{ width: 1 }}>

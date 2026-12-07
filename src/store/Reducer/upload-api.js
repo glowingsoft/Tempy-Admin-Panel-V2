@@ -141,12 +141,35 @@ export function pickStoredMediaValue(value) {
 export function resolveUploadedAssetUrl(value) {
   if (!value) return '';
   if (typeof value === 'string') return resolveProfileAssetUrl(value);
-  if (value instanceof File) return URL.createObjectURL(value);
+  if (value instanceof File) {
+    try {
+      return URL.createObjectURL(value);
+    } catch {
+      return '';
+    }
+  }
+  // Local deferred-upload preview (blob:) — prefer before treating `name` as a storage key.
+  if (typeof value?.preview === 'string' && value.preview) {
+    return value.preview;
+  }
+  if (value?.pendingFile instanceof File) {
+    try {
+      return URL.createObjectURL(value.pendingFile);
+    } catch {
+      return '';
+    }
+  }
   if (value?.fileUrl) return resolveProfileAssetUrl(value.fileUrl);
   if (value?.url) return resolveProfileAssetUrl(value.url);
+  if (value?.file instanceof File) {
+    try {
+      return URL.createObjectURL(value.file);
+    } catch {
+      return '';
+    }
+  }
   if (value?.file && String(value.file).includes('://')) return String(value.file);
-  if (value?.file) return resolveProfileAssetUrl(value.file);
-  if (value?.name) return resolveProfileAssetUrl(value.name);
+  if (typeof value?.file === 'string' && value.file) return resolveProfileAssetUrl(value.file);
   return '';
 }
 

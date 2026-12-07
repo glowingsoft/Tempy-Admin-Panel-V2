@@ -34,8 +34,29 @@ export function createPendingUpload(file, extras = {}) {
     name,
     originalName: name,
     fileName: name,
+    // Keep File metadata so MultiFilePreview / fileData work without unwrapping.
+    size: Number(file.size) || 0,
+    type: String(file.type || ''),
+    path: String(file.name || name),
+    lastModified: file.lastModified,
     ...extras,
   };
+}
+
+/** Safe preview URL for File, pending upload marker, remote url, or plain string. */
+export function getUploadPreviewUrl(value) {
+  if (!value) return '';
+  if (typeof value === 'string') return value.trim();
+  if (typeof value?.preview === 'string' && value.preview) return value.preview;
+  const file = getPendingUploadFile(value);
+  if (file && typeof URL !== 'undefined' && typeof URL.createObjectURL === 'function') {
+    try {
+      return URL.createObjectURL(file);
+    } catch {
+      return '';
+    }
+  }
+  return String(value?.fileUrl || value?.url || '').trim();
 }
 
 export function revokePendingUploadPreview(value) {

@@ -90,13 +90,15 @@ export function RHFUpload({ name, multiple, helperText, ...other }) {
           if (multiple) {
             const prev = Array.isArray(field.value) ? field.value : [];
             const pending = acceptedFiles.map((file) => createPendingUpload(file)).filter(Boolean);
+            // Store pending markers (preview + File) — upload on Save, not on select.
             setValue(name, [...prev, ...pending], { shouldValidate: true, shouldDirty: true });
             return;
           }
 
           revokePendingUploadPreview(getValues(name));
           const file = acceptedFiles[0];
-          setValue(name, createPendingUpload(file) || file, {
+          const pending = createPendingUpload(file);
+          setValue(name, pending || file, {
             shouldValidate: true,
             shouldDirty: true,
           });

@@ -34,7 +34,7 @@ import { JobDraftForm } from '../care-home-job-form';
 import { JobCareDetailsFields } from '../job-care-details-fields';
 import {
   buildCareHomeJobPayload,
-  getJobApiErrorMessage,
+  getJobCreateApiErrorMessage,
   isJobCreateSoftError,
   pickJobSuccessToast,
   resolveDraftJobTypeForSubmit,
@@ -206,7 +206,11 @@ function AddJobViewContent({ redirectPath, mode = 'careHome' }) {
         return;
       }
       toast.error(
-        getJobApiErrorMessage(err) || err?.data?.message || err?.error || err?.message || 'Could not create job'
+        getJobCreateApiErrorMessage(err) ||
+          err?.data?.message ||
+          err?.error ||
+          err?.message ||
+          'Could not create job'
       );
     } finally {
       setSubmitting(false);

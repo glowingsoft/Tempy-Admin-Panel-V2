@@ -167,6 +167,7 @@ export function pickJobSuccessToast(payload, fallback = '') {
 }
 
 const JOB_API_ERROR_MESSAGES = {
+  // Prefer accept-time wording — create-job should not hit this once BE drops mandate on POST job.
   requiremandate: 'Set up a direct debit on Payments before accepting a bid.',
   direct_debit_mandate_required:
     'There is no usable direct debit, so the bid was not accepted. Set up direct debit on Payments first.',
@@ -176,6 +177,10 @@ const JOB_API_ERROR_MESSAGES = {
     'The direct debit payment failed, so the bid was not accepted. Fix your payment method on Payments and try again.',
   mandate_inactive:
     'Your direct debit is not usable, so the bid was not accepted. Set up direct debit on Payments first.',
+
+  // Shown when POST create-job still returns requireMandate (BE gate that should move to bid accept).
+  requiremandate_on_create:
+    'The server is still requiring Direct Debit to create a job. Jobs should post without it — Direct Debit is only needed when accepting a bid. Ask backend to remove the mandate check from create job.',
   invalid_rate: 'Please enter a rate above 0.',
   only_job_creator_can_edit_rate_or_shift_time: 'Only the person who posted this job can change its rate or shift times.',
   cannot_edit_rate_or_shift_time_job_not_pending: 'The rate and shift times can no longer be changed because a shift on this job is already booked or completed.',
@@ -187,19 +192,44 @@ const JOB_API_ERROR_MESSAGES = {
   invalid_bids_filter: 'That filled / unfilled filter is not supported.',
 };
 
-export function getJobApiErrorMessage(err) {
-  const candidates = [err?.data?.code, err?.data?.error, err?.data?.message, err?.message];
+function collectJobApiErrorCandidates(err) {
+  return [err?.data?.code, err?.data?.error, err?.data?.message, err?.message].filter(
+    (value) => typeof value === 'string'
+  );
+}
+
+function isMandateRequiredError(err) {
+  const candidates = collectJobApiErrorCandidates(err);
   for (const value of candidates) {
-    if (typeof value !== 'string') continue;
+    const key = value.trim().toLowerCase();
+    if (
+      key === 'requiremandate' ||
+      key === 'mandate_required' ||
+      key === 'direct_debit_mandate_required' ||
+      key === 'mandate_inactive'
+    ) {
+      return true;
+    }
+  }
+
+  const haystack = candidates.join(' ').toLowerCase();
+  return (
+    haystack.includes('requiremandate') ||
+    haystack.includes('mandate_required') ||
+    haystack.includes('direct_debit_mandate_required') ||
+    (haystack.includes('direct debit') && haystack.includes('required'))
+  );
+}
+
+export function getJobApiErrorMessage(err) {
+  const candidates = collectJobApiErrorCandidates(err);
+  for (const value of candidates) {
     const key = value.trim().toLowerCase();
     const mapped = JOB_API_ERROR_MESSAGES[key];
     if (mapped) return mapped;
   }
 
-  const haystack = candidates
-    .filter((value) => typeof value === 'string')
-    .join(' ')
-    .toLowerCase();
+  const haystack = candidates.join(' ').toLowerCase();
   if (
     haystack.includes('payment_failed') ||
     haystack.includes('payment failed') ||
@@ -208,15 +238,19 @@ export function getJobApiErrorMessage(err) {
   ) {
     return JOB_API_ERROR_MESSAGES.payment_failed;
   }
-  if (
-    haystack.includes('requiremandate') ||
-    haystack.includes('mandate_required') ||
-    haystack.includes('direct_debit_mandate_required')
-  ) {
+  if (isMandateRequiredError(err)) {
     return JOB_API_ERROR_MESSAGES.direct_debit_mandate_required;
   }
 
   return null;
+}
+
+/** Create/update job toasts — mandate on POST job is a leftover BE gate, not accept-bid copy. */
+export function getJobCreateApiErrorMessage(err) {
+  if (isMandateRequiredError(err)) {
+    return JOB_API_ERROR_MESSAGES.requiremandate_on_create;
+  }
+  return getJobApiErrorMessage(err);
 }
 
 export function toJobRate(value) {

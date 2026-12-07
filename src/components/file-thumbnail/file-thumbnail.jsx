@@ -2,6 +2,8 @@ import Box from '@mui/material/Box';
 import Stack from '@mui/material/Stack';
 import Tooltip from '@mui/material/Tooltip';
 
+import { getUploadPreviewUrl } from 'src/utils/deferred-upload';
+
 import { fileThumbnailClasses } from './classes';
 import { fileData, fileThumb, fileFormat } from './utils';
 import { RemoveButton, DownloadButton } from './action-buttons';
@@ -18,11 +20,19 @@ export function FileThumbnail({
   onDownload,
   ...other
 }) {
-  const previewUrl = typeof file === 'string' ? file : URL.createObjectURL(file);
+  // Pending upload markers are plain objects — never pass them to createObjectURL.
+  const previewUrl =
+    typeof file === 'string' ? file : getUploadPreviewUrl(file) || '';
 
-  const { name, path } = fileData(file);
+  const { name, path, type } = fileData(file);
 
-  const format = fileFormat(path || previewUrl);
+  const formatFromName = fileFormat(path || name || previewUrl || '');
+  const format =
+    formatFromName === 'image' ||
+    String(type || '').startsWith('image/') ||
+    (typeof previewUrl === 'string' && previewUrl.startsWith('blob:'))
+      ? 'image'
+      : formatFromName;
 
   const renderImg = (
     <Box
