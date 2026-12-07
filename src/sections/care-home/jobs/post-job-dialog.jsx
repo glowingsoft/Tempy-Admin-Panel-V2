@@ -17,7 +17,7 @@ import { toast } from 'src/components/snackbar';
 
 import { JobDraftForm } from './care-home-job-form';
 import { JobCareDetailsFields } from './job-care-details-fields';
-import { getJobApiErrorMessage } from './care-home-job-api-utils';
+import { getJobCreateApiErrorMessage } from './care-home-job-api-utils';
 import {
   EMPTY_JOB_DRAFT,
   JOB_STATUS_OPTIONS,
@@ -167,7 +167,7 @@ export function PostJobDialog({
       onClose();
     } catch (err) {
       const message =
-        getJobApiErrorMessage(err) ||
+        getJobCreateApiErrorMessage(err) ||
         err?.data?.message ||
         err?.error ||
         err?.message ||

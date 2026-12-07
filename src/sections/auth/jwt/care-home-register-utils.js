@@ -135,8 +135,14 @@ function formatDob(value) {
 }
 
 function buildLocation(data) {
+  const lat = Number(data.latitude);
+  const lng = Number(data.longitude);
+  const hasCoords =
+    Number.isFinite(lat) && Number.isFinite(lng) && !(lat === 0 && lng === 0);
+
   const location = {
-    coordinates: [0, 0],
+    // GeoJSON order: [longitude, latitude]
+    coordinates: hasCoords ? [lng, lat] : [0, 0],
     fullAddress: data.address?.trim() || '',
   };
 

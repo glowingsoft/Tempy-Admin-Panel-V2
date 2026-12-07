@@ -39,7 +39,13 @@ export function applyAddressPlaceToForm(
   setValue('city', city, { shouldDirty: true, shouldValidate: true });
   setValue('state', state, { shouldDirty: true, shouldValidate: true });
   setValue('country', country || 'United Kingdom', { shouldDirty: true, shouldValidate: true });
-  setValue('postalCode', String(place.postalCode || '').trim(), {
+  const postal = String(place.postalCode || '').trim();
+  setValue('postalCode', postal, {
+    shouldDirty: true,
+    shouldValidate: true,
+  });
+  // Account / profile forms use zipCode instead of postalCode
+  setValue('zipCode', postal, {
     shouldDirty: true,
     shouldValidate: true,
   });

@@ -8,6 +8,7 @@ import { Upload } from 'src/components/upload';
 import { resolveUploadedAssetUrl } from 'src/store/Reducer/upload-api';
 import {
   createPendingUpload,
+  getUploadPreviewUrl,
   isPendingUploadFile,
   revokePendingUploadPreview,
 } from 'src/utils/deferred-upload';
@@ -17,11 +18,8 @@ const ACCEPTED_IMAGE_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
 
 export function resolveJobImageSrc(image) {
   if (!image) return '';
-  if (typeof File !== 'undefined' && image instanceof File) {
-    return URL.createObjectURL(image);
-  }
-  if (isPendingUploadFile(image)) {
-    return String(image.preview || '').trim() || resolveUploadedAssetUrl(image);
+  if (isPendingUploadFile(image) || (typeof File !== 'undefined' && image instanceof File)) {
+    return getUploadPreviewUrl(image) || resolveUploadedAssetUrl(image);
   }
   if (typeof image === 'string') {
     const value = image.trim();
@@ -72,12 +70,8 @@ export function JobImageUpload({ value, onChange, disabled = false, required = f
     onChange('');
   }, [onChange, value]);
 
-  const previewValue =
-    typeof File !== 'undefined' && value instanceof File
-      ? value
-      : isPendingUploadFile(value)
-        ? value.pendingFile || value
-        : value;
+  // Keep pending marker (with blob preview) so Upload never calls createObjectURL on a plain object.
+  const previewValue = value || '';
 
   return (
     <Stack spacing={1}>

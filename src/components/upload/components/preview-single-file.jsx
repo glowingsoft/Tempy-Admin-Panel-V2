@@ -4,6 +4,7 @@ import IconButton from '@mui/material/IconButton';
 import { varAlpha } from 'src/theme/styles';
 
 import { resolveUploadedAssetUrl } from 'src/store/Reducer/upload-api';
+import { getUploadPreviewUrl } from 'src/utils/deferred-upload';
 
 import { Iconify } from '../../iconify';
 
@@ -18,13 +19,7 @@ export function SingleFilePreview({ file }) {
   const previewUrl =
     typeof file === 'string'
       ? resolveUploadedAssetUrl(file) || file
-      : file instanceof File
-        ? URL.createObjectURL(file)
-        : typeof file?.preview === 'string' && file.preview
-          ? file.preview
-          : file?.pendingFile instanceof File
-            ? URL.createObjectURL(file.pendingFile)
-            : resolveUploadedAssetUrl(file);
+      : getUploadPreviewUrl(file) || resolveUploadedAssetUrl(file) || '';
 
   return (
     <Box

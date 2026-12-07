@@ -61,12 +61,16 @@ export function MultiFilePreview({
     >
       {renderFirstNode}
 
-      {files.map((file) => {
+      {files.map((file, index) => {
         const { name, size } = fileData(file);
+        const itemKey =
+          file?.id ||
+          file?.preview ||
+          (typeof file === 'string' ? file : `${name}-${size || 0}-${index}`);
 
         if (thumbnail) {
           return (
-            <Box component="li" key={name} sx={{ display: 'inline-flex' }}>
+            <Box component="li" key={itemKey} sx={{ display: 'inline-flex' }}>
               <FileThumbnail
                 tooltip
                 imageView
@@ -88,7 +92,7 @@ export function MultiFilePreview({
         return (
           <Box
             component="li"
-            key={name}
+            key={itemKey}
             sx={{
               py: 1,
               pr: 1,
