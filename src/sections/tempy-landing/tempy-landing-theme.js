@@ -53,7 +53,7 @@ export const LANDING_RADIUS = {
   pill: '999px',
 };
 
-export const LANDING_NAV_HEIGHT = 68;
+export const LANDING_NAV_HEIGHT = 92;
 
 export const LANDING_CONTAINER_SX = {
   width: 1,

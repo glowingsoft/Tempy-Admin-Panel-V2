@@ -7,12 +7,12 @@ import Typography from '@mui/material/Typography';
 
 import { RouterLink } from 'src/routes/components';
 
-import { HEALTH_CARE_LOGO } from 'src/components/logo/logo';
+import { TEMPY_WHITE_LOGO } from 'src/components/logo/logo';
 
 import { FOOTER_CONTENT } from './tempy-landing-content';
 import { TempyLandingContainer } from './tempy-landing-section';
 import { LANDING_NAV_LINKS, scrollToLandingSection } from './tempy-landing-nav-utils';
-import { LANDING_FONTS, LANDING_COLORS } from './tempy-landing-theme';
+import { LANDING_COLORS } from './tempy-landing-theme';
 
 // text-sm font-bold text-white
 const headingSx = {
@@ -72,27 +72,15 @@ export function TempyLandingFooter() {
               component={RouterLink}
               href="/"
               aria-label="Tempy home"
-              sx={{ display: 'inline-flex', alignItems: 'center', gap: 1, textDecoration: 'none' }}
+              sx={{ display: 'inline-flex', alignItems: 'center', lineHeight: 0, textDecoration: 'none' }}
             >
               <Box
                 component="img"
-                src={HEALTH_CARE_LOGO}
-                alt=""
+                src={TEMPY_WHITE_LOGO}
+                alt="Tempy"
                 draggable={false}
-                sx={{ width: 36, height: 36, borderRadius: '8px', bgcolor: LANDING_COLORS.white, objectFit: 'contain' }}
+                sx={{ width: 100, height: 70, objectFit: 'contain', display: 'block' }}
               />
-              <Typography
-                component="span"
-                sx={{
-                  fontFamily: LANDING_FONTS.heading,
-                  fontSize: 20,
-                  lineHeight: '28px',
-                  fontWeight: 800,
-                  color: LANDING_COLORS.white,
-                }}
-              >
-                Tempy
-              </Typography>
             </Box>
             <Typography sx={{ mt: 2, maxWidth: 320, fontSize: 14, lineHeight: '24px', color: LANDING_COLORS.slate400 }}>
               {FOOTER_CONTENT.blurb}

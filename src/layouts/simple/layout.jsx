@@ -41,6 +41,11 @@ export function SimpleLayout({ sx, children, content }) {
             ),
           }}
           slotProps={{ container: { maxWidth: false } }}
+          sx={{
+            // Keep logo off the top edge on 404 / simple error pages
+            pt: { xs: 1.5, sm: 2 },
+            pb: { xs: 0.5, sm: 1 },
+          }}
         />
       }
       /** **************************************

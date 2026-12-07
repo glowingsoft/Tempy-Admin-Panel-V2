@@ -3679,12 +3679,12 @@ function ShiftsViewContent({
 
   const calendarArgsKey = calendarQueryArgs
     ? [
-        calendarQueryArgs.startDate,
-        calendarQueryArgs.endDate,
-        calendarQueryArgs.branch || '',
-        calendarQueryArgs.latitude,
-        calendarQueryArgs.longitude,
-      ].join('|')
+      calendarQueryArgs.startDate,
+      calendarQueryArgs.endDate,
+      calendarQueryArgs.branch || '',
+      calendarQueryArgs.latitude,
+      calendarQueryArgs.longitude,
+    ].join('|')
     : '';
 
   useEffect(() => {
@@ -4527,316 +4527,316 @@ function ShiftsViewContent({
           }}
         >
           {useCalendarApi &&
-          (!calendarOriginReady ||
-            !calendarQueryArgs ||
-            !calendarSynced ||
-            isCalendarLoading ||
-            (postedJobsLoading && !postedJobs?.length)) ? (
+            (!calendarOriginReady ||
+              !calendarQueryArgs ||
+              !calendarSynced ||
+              isCalendarLoading ||
+              (postedJobsLoading && !postedJobs?.length)) ? (
             <ModuleLoading sx={{ flex: 1, minHeight: 420 }} />
           ) : (
-          <Box sx={{ display: 'flex', flex: 1, minHeight: 0, overflow: 'hidden', flexDirection: isMobile ? 'column' : 'row' }}>
-            <LeftSidebar
-              location={location}
-              locations={locations}
-              hideLocationPicker={isUserApi}
-              onLocationChange={(val) => {
-                setLocation(val);
-                if (siteSwitcherEnabled) setActiveBranchId(val);
-                const selected = locations.find((l) => l.id === val);
-                const distance = formatLocationDistanceLabel(selected);
-                toast.info(
-                  selected?.isAll
-                    ? `Showing all locations (${selected.locationCount || locations.length - 1})`
-                    : `Location: ${selected?.label || val}${distance ? ` · ${distance}` : ''}`
-                );
-              }}
-              stats={stats}
-              showStaffDetail={showStaffDetail}
-              selectedStaff={selectedStaffWithHours}
-              onBack={() => {
-                setShowStaffDetail(false);
-                setFocusedShiftDate('');
-              }}
-              onAddJob={viewOnly ? undefined : handleSidebarAddJob}
-              isMobile={isMobile}
-              postedJobs={postedJobs}
-              postedJobsLoading={postedJobsLoading}
-              postedJobsLoadingMore={postedJobsLoadingMore}
-              postedJobsHasMore={postedJobsHasMore}
-              onLoadMorePostedJobs={loadMorePostedJobs}
-            />
-
-            <Box sx={{ flex: 1, display: 'flex', flexDirection: 'column', minHeight: 0, overflow: 'hidden', minWidth: 0 }}>
-              <Box
-                sx={{
-                  px: 2,
-                  py: isMobile ? 1.25 : 0.75,
-                  borderBottom: rotaBorder,
-                  bgcolor: rotaPaper,
-                  display: 'flex',
-                  alignItems: 'center',
-                  gap: 1.25,
-                  flexShrink: 0,
-                  minHeight: 48,
-                  overflow: 'hidden',
-                  flexWrap: 'wrap',
+            <Box sx={{ display: 'flex', flex: 1, minHeight: 0, overflow: 'hidden', flexDirection: isMobile ? 'column' : 'row' }}>
+              <LeftSidebar
+                location={location}
+                locations={locations}
+                hideLocationPicker={isUserApi}
+                onLocationChange={(val) => {
+                  setLocation(val);
+                  if (siteSwitcherEnabled) setActiveBranchId(val);
+                  const selected = locations.find((l) => l.id === val);
+                  const distance = formatLocationDistanceLabel(selected);
+                  toast.info(
+                    selected?.isAll
+                      ? `Showing all locations (${selected.locationCount || locations.length - 1})`
+                      : `Location: ${selected?.label || val}${distance ? ` · ${distance}` : ''}`
+                  );
                 }}
-              >
-                <Stack direction="row" alignItems="center" spacing={0.5}>
-                  <IconButton size="small" onClick={handlePrevPeriod}>
-                    <Iconify icon="eva:arrow-ios-back-fill" width={16} />
-                  </IconButton>
-                  <Typography sx={{ fontSize: 13, fontWeight: 600, minWidth: 110, textAlign: 'center' }}>
-                    {dateRangeLabel}
-                  </Typography>
-                  <IconButton size="small" onClick={handleNextPeriod}>
-                    <Iconify icon="eva:arrow-ios-forward-fill" width={16} />
-                  </IconButton>
-                </Stack>
+                stats={stats}
+                showStaffDetail={showStaffDetail}
+                selectedStaff={selectedStaffWithHours}
+                onBack={() => {
+                  setShowStaffDetail(false);
+                  setFocusedShiftDate('');
+                }}
+                onAddJob={viewOnly ? undefined : handleSidebarAddJob}
+                isMobile={isMobile}
+                postedJobs={postedJobs}
+                postedJobsLoading={postedJobsLoading}
+                postedJobsLoadingMore={postedJobsLoadingMore}
+                postedJobsHasMore={postedJobsHasMore}
+                onLoadMorePostedJobs={loadMorePostedJobs}
+              />
 
-                <FormControl size="small" sx={{ minWidth: 100 }}>
-                  <Select
-                    value={viewRange}
-                    onChange={(e) => {
-                      const next = e.target.value;
-                      setViewRange(next);
-                      if (next === 'Month') {
-                        setWeekStart((prev) => startOfMonth(prev));
-                      }
-                    }}
-                    sx={{ fontSize: 12 }}
-                  >
-                    <MenuItem value="Week">Week</MenuItem>
-                    <MenuItem value="Fortnight">Fortnight</MenuItem>
-                    <MenuItem value="Month">Month</MenuItem>
-                  </Select>
-                </FormControl>
-
-                <Divider orientation="vertical" flexItem sx={{ mx: 0.5 }} />
-
-                <Tooltip
-                  title={
-                    rosterScope === ROSTER_SCOPE.CURRENT
-                      ? 'Current: only active staff working in this period. Past leavers and vacant slots are hidden.'
-                      : 'All: full roster including vacant slots and people who have left.'
-                  }
-                >
-                  <Stack direction="row" spacing={0.5} alignItems="center">
-                    <Button
-                      size="small"
-                      onClick={() => setRosterScope(ROSTER_SCOPE.CURRENT)}
-                      sx={{
-                        fontSize: 11.5,
-                        color: 'text.primary',
-                        bgcolor: (theme) => (rosterScope === ROSTER_SCOPE.CURRENT ? rotaSoftSuccess(theme) : rotaHover(theme)),
-                        border: '1px solid',
-                        borderColor: (theme) => (rosterScope === ROSTER_SCOPE.CURRENT ? '#81c784' : rotaBorderColor(theme)),
-                        textTransform: 'none',
-                        px: 1.5,
-                        minWidth: 'auto',
-                        fontWeight: rosterScope === ROSTER_SCOPE.CURRENT ? 700 : 500,
-                      }}
-                    >
-                      Current
-                    </Button>
-                    <Button
-                      size="small"
-                      onClick={() => setRosterScope(ROSTER_SCOPE.ALL)}
-                      sx={{
-                        fontSize: 11.5,
-                        color: 'text.primary',
-                        bgcolor: (theme) => (rosterScope === ROSTER_SCOPE.ALL ? rotaSelected(theme) : rotaHover(theme)),
-                        border: '1px solid',
-                        borderColor: (theme) => (rosterScope === ROSTER_SCOPE.ALL ? '#90caf9' : rotaBorderColor(theme)),
-                        textTransform: 'none',
-                        px: 1.5,
-                        minWidth: 'auto',
-                        fontWeight: rosterScope === ROSTER_SCOPE.ALL ? 700 : 500,
-                      }}
-                    >
-                      All
-                    </Button>
-                    <Typography sx={{ fontSize: 11, color: 'text.secondary', pl: 0.5, whiteSpace: 'nowrap' }}>
-                      {visibleStaffCount} shown
-                      {hiddenRosterCount > 0 ? ` · ${hiddenRosterCount} hidden` : ''}
-                      {rosterStaffTotal != null && rosterStaffTotal > visibleStaffCount
-                        ? ` · ${rosterStaffTotal} on staff list`
-                        : ''}
-                    </Typography>
-                    {rosterStaffHasMore ? (
-                      <Button
-                        size="small"
-                        onClick={handleLoadMoreRosterStaff}
-                        disabled={rosterStaffLoadingMore}
-                        startIcon={
-                          rosterStaffLoadingMore ? (
-                            <CircularProgress size={12} color="inherit" />
-                          ) : (
-                            <Iconify icon="eva:arrow-downward-fill" width={14} />
-                          )
-                        }
-                        sx={{
-                          fontSize: 11.5,
-                          textTransform: 'none',
-                          minWidth: 'auto',
-                          px: 1.25,
-                          color: 'primary.main',
-                        }}
-                      >
-                        {rosterStaffLoadingMore ? 'Loading…' : 'Load more staff'}
-                      </Button>
-                    ) : null}
-                  </Stack>
-                </Tooltip>
-
-                <Divider orientation="vertical" flexItem sx={{ mx: 0.5 }} />
-
-                <Stack direction="row" spacing={1.25} alignItems="center" sx={{ ml: 0.5 }}>
-                  <Stack direction="row" spacing={0.5} alignItems="center">
-                    <Box
-                      sx={{
-                        width: 10,
-                        height: 10,
-                        borderRadius: 0.5,
-                        bgcolor: CARD.unfilledBg,
-                        border: `1px solid ${CARD.unfilledBorder}`,
-                      }}
-                    />
-                    <Typography sx={{ fontSize: 11, color: 'text.secondary' }}>Unfilled</Typography>
-                  </Stack>
-                  <Stack direction="row" spacing={0.5} alignItems="center">
-                    <Box
-                      sx={{
-                        width: 10,
-                        height: 10,
-                        borderRadius: 0.5,
-                        bgcolor: CARD.filledBgAlt,
-                        border: `1px solid ${CARD.filledBorderAlt}`,
-                      }}
-                    />
-                    <Typography sx={{ fontSize: 11, color: 'text.secondary' }}>Filled</Typography>
-                  </Stack>
-                </Stack>
-
-                <Box sx={{ flex: 1 }} />
-
-                <IconButton
-                  size="small"
-                  style={viewOnly ? { display: 'none' } : undefined}
-                  onClick={() => {
-                    setIsLocked((prev) => !prev);
-                    toast.info(isLocked ? 'Rota unlocked' : 'Rota locked');
-                  }}
-                  sx={{ color: isLocked ? '#e53935' : 'inherit' }}
-                >
-                  <Iconify icon="solar:lock-bold" width={16} />
-                </IconButton>
-                <IconButton size="small" onClick={toggleFullscreen}>
-                  <Iconify icon="solar:full-screen-bold" width={16} />
-                </IconButton>
-              </Box>
-
-              <ShiftRotaGridScroll
-                gridRef={gridRef}
-                gridContentWidth={gridContentWidth}
-                isPanning={isPanning}
-                onGridMouseDown={handleGridMouseDown}
-                stickyLeftWidth={staffColWidth}
-              >
+              <Box sx={{ flex: 1, display: 'flex', flexDirection: 'column', minHeight: 0, overflow: 'hidden', minWidth: 0 }}>
                 <Box
                   sx={{
-                    display: 'flex',
-                    alignItems: 'stretch',
-                    position: 'sticky',
-                    top: 0,
-                    zIndex: 5,
+                    px: 2,
+                    py: isMobile ? 1.25 : 0.75,
+                    borderBottom: rotaBorder,
                     bgcolor: rotaPaper,
-                    borderBottom: (theme) => `1px solid ${rotaBorderColor(theme)}`,
+                    display: 'flex',
+                    alignItems: 'center',
+                    gap: 1.25,
+                    flexShrink: 0,
+                    minHeight: 48,
+                    overflow: 'hidden',
+                    flexWrap: 'wrap',
                   }}
+                >
+                  <Stack direction="row" alignItems="center" spacing={0.5}>
+                    <IconButton size="small" onClick={handlePrevPeriod}>
+                      <Iconify icon="eva:arrow-ios-back-fill" width={16} />
+                    </IconButton>
+                    <Typography sx={{ fontSize: 13, fontWeight: 600, minWidth: 110, textAlign: 'center' }}>
+                      {dateRangeLabel}
+                    </Typography>
+                    <IconButton size="small" onClick={handleNextPeriod}>
+                      <Iconify icon="eva:arrow-ios-forward-fill" width={16} />
+                    </IconButton>
+                  </Stack>
+
+                  <FormControl size="small" sx={{ minWidth: 100 }}>
+                    <Select
+                      value={viewRange}
+                      onChange={(e) => {
+                        const next = e.target.value;
+                        setViewRange(next);
+                        if (next === 'Month') {
+                          setWeekStart((prev) => startOfMonth(prev));
+                        }
+                      }}
+                      sx={{ fontSize: 12 }}
+                    >
+                      <MenuItem value="Week">Week</MenuItem>
+                      <MenuItem value="Fortnight">Fortnight</MenuItem>
+                      <MenuItem value="Month">Month</MenuItem>
+                    </Select>
+                  </FormControl>
+
+                  <Divider orientation="vertical" flexItem sx={{ mx: 0.5 }} />
+
+                  <Tooltip
+                    title={
+                      rosterScope === ROSTER_SCOPE.CURRENT
+                        ? 'Current: only active staff working in this period. Past leavers and vacant slots are hidden.'
+                        : 'All: full roster including vacant slots and people who have left.'
+                    }
+                  >
+                    <Stack direction="row" spacing={0.5} alignItems="center">
+                      <Button
+                        size="small"
+                        onClick={() => setRosterScope(ROSTER_SCOPE.CURRENT)}
+                        sx={{
+                          fontSize: 11.5,
+                          color: 'text.primary',
+                          bgcolor: (theme) => (rosterScope === ROSTER_SCOPE.CURRENT ? rotaSoftSuccess(theme) : rotaHover(theme)),
+                          border: '1px solid',
+                          borderColor: (theme) => (rosterScope === ROSTER_SCOPE.CURRENT ? '#81c784' : rotaBorderColor(theme)),
+                          textTransform: 'none',
+                          px: 1.5,
+                          minWidth: 'auto',
+                          fontWeight: rosterScope === ROSTER_SCOPE.CURRENT ? 700 : 500,
+                        }}
+                      >
+                        Current
+                      </Button>
+                      <Button
+                        size="small"
+                        onClick={() => setRosterScope(ROSTER_SCOPE.ALL)}
+                        sx={{
+                          fontSize: 11.5,
+                          color: 'text.primary',
+                          bgcolor: (theme) => (rosterScope === ROSTER_SCOPE.ALL ? rotaSelected(theme) : rotaHover(theme)),
+                          border: '1px solid',
+                          borderColor: (theme) => (rosterScope === ROSTER_SCOPE.ALL ? '#90caf9' : rotaBorderColor(theme)),
+                          textTransform: 'none',
+                          px: 1.5,
+                          minWidth: 'auto',
+                          fontWeight: rosterScope === ROSTER_SCOPE.ALL ? 700 : 500,
+                        }}
+                      >
+                        All
+                      </Button>
+                      <Typography sx={{ fontSize: 11, color: 'text.secondary', pl: 0.5, whiteSpace: 'nowrap' }}>
+                        {visibleStaffCount} shown
+                        {hiddenRosterCount > 0 ? ` · ${hiddenRosterCount} hidden` : ''}
+                        {rosterStaffTotal != null && rosterStaffTotal > visibleStaffCount
+                          ? ` · ${rosterStaffTotal} on staff list`
+                          : ''}
+                      </Typography>
+                      {rosterStaffHasMore ? (
+                        <Button
+                          size="small"
+                          onClick={handleLoadMoreRosterStaff}
+                          disabled={rosterStaffLoadingMore}
+                          startIcon={
+                            rosterStaffLoadingMore ? (
+                              <CircularProgress size={12} color="inherit" />
+                            ) : (
+                              <Iconify icon="eva:arrow-downward-fill" width={14} />
+                            )
+                          }
+                          sx={{
+                            fontSize: 11.5,
+                            textTransform: 'none',
+                            minWidth: 'auto',
+                            px: 1.25,
+                            color: 'primary.main',
+                          }}
+                        >
+                          {rosterStaffLoadingMore ? 'Loading…' : 'Load more staff'}
+                        </Button>
+                      ) : null}
+                    </Stack>
+                  </Tooltip>
+
+                  <Divider orientation="vertical" flexItem sx={{ mx: 0.5 }} />
+
+                  <Stack direction="row" spacing={1.25} alignItems="center" sx={{ ml: 0.5 }}>
+                    <Stack direction="row" spacing={0.5} alignItems="center">
+                      <Box
+                        sx={{
+                          width: 10,
+                          height: 10,
+                          borderRadius: 0.5,
+                          bgcolor: CARD.unfilledBg,
+                          border: `1px solid ${CARD.unfilledBorder}`,
+                        }}
+                      />
+                      <Typography sx={{ fontSize: 11, color: 'text.secondary' }}>Unfilled</Typography>
+                    </Stack>
+                    <Stack direction="row" spacing={0.5} alignItems="center">
+                      <Box
+                        sx={{
+                          width: 10,
+                          height: 10,
+                          borderRadius: 0.5,
+                          bgcolor: CARD.filledBgAlt,
+                          border: `1px solid ${CARD.filledBorderAlt}`,
+                        }}
+                      />
+                      <Typography sx={{ fontSize: 11, color: 'text.secondary' }}>Filled</Typography>
+                    </Stack>
+                  </Stack>
+
+                  <Box sx={{ flex: 1 }} />
+
+                  <IconButton
+                    size="small"
+                    style={viewOnly ? { display: 'none' } : undefined}
+                    onClick={() => {
+                      setIsLocked((prev) => !prev);
+                      toast.info(isLocked ? 'Rota unlocked' : 'Rota locked');
+                    }}
+                    sx={{ color: isLocked ? '#e53935' : 'inherit' }}
+                  >
+                    <Iconify icon="solar:lock-bold" width={16} />
+                  </IconButton>
+                  <IconButton size="small" onClick={toggleFullscreen}>
+                    <Iconify icon="solar:full-screen-bold" width={16} />
+                  </IconButton>
+                </Box>
+
+                <ShiftRotaGridScroll
+                  gridRef={gridRef}
+                  gridContentWidth={gridContentWidth}
+                  isPanning={isPanning}
+                  onGridMouseDown={handleGridMouseDown}
+                  stickyLeftWidth={staffColWidth}
                 >
                   <Box
                     sx={{
-                      width: staffColWidth,
-                      minWidth: staffColWidth,
-                      borderRight: (theme) => `1px solid ${rotaBorderColor(theme)}`,
-                      bgcolor: rotaPaper,
+                      display: 'flex',
+                      alignItems: 'stretch',
                       position: 'sticky',
-                      left: 0,
-                      zIndex: 6,
-                      flexShrink: 0,
-                      alignSelf: 'stretch',
-                    }}
-                  />
-                  {days.map((day, i) => {
-                    const dateKey = format(day, 'yyyy-MM-dd');
-                    const apiWeather = calendarDayWeather?.[dateKey] || null;
-                    return (
-                      <ShiftDayHeaderCell
-                        key={dateKey}
-                        day={day}
-                        hours={dayHours[i]}
-                        dayColWidth={dayColWidth}
-                        weatherType={apiWeather?.type || null}
-                        dayWeather={apiWeather}
-                        onClick={handleDateHeaderClick}
-                        clickHint="Book a shift for this date"
-                      />
-                    );
-                  })}
-                  <GridRowTail />
-                </Box>
-
-                {showCompanyRolesEmpty ? (
-                  <Box
-                    sx={{
-                      position: 'sticky',
-                      left: 0,
-                      width: '100cqw',
-                      maxWidth: '100cqw',
-                      boxSizing: 'border-box',
-                      px: 3,
-                      py: 6,
+                      top: 0,
+                      zIndex: 5,
                       bgcolor: rotaPaper,
-                      zIndex: 2,
+                      borderBottom: (theme) => `1px solid ${rotaBorderColor(theme)}`,
                     }}
                   >
-                    <EmptyContent
-                      filled
-                      title="No company roles on this rota yet"
-                      description="Shifts are not pre-filled with default roles. Add staff with their roles and teams from Staff, then they appear here for your company."
-                      sx={{ px: 4, py: 7, minHeight: 360 }}
+                    <Box
+                      sx={{
+                        width: staffColWidth,
+                        minWidth: staffColWidth,
+                        borderRight: (theme) => `1px solid ${rotaBorderColor(theme)}`,
+                        bgcolor: rotaPaper,
+                        position: 'sticky',
+                        left: 0,
+                        zIndex: 6,
+                        flexShrink: 0,
+                        alignSelf: 'stretch',
+                      }}
                     />
+                    {days.map((day, i) => {
+                      const dateKey = format(day, 'yyyy-MM-dd');
+                      const apiWeather = calendarDayWeather?.[dateKey] || null;
+                      return (
+                        <ShiftDayHeaderCell
+                          key={dateKey}
+                          day={day}
+                          hours={dayHours[i]}
+                          dayColWidth={dayColWidth}
+                          weatherType={apiWeather?.type || null}
+                          dayWeather={apiWeather}
+                          onClick={handleDateHeaderClick}
+                          clickHint="Book a shift for this date"
+                        />
+                      );
+                    })}
+                    <GridRowTail />
                   </Box>
-                ) : (
-                  visibleTeams.map((team) => (
-                    <TeamGroup
-                      key={team.id}
-                      team={team}
-                      days={days}
-                      shifts={shifts}
-                      selectedStaffId={showStaffDetail ? selectedStaff?.id : null}
-                      activeCell={activeCell}
-                      formPreview={formPreview}
-                      onCellClick={handleCellClick}
-                      onStaffSelect={handleStaffSelect}
-                      onStaffPick={handleCardStaffPick}
-                      onOpenDetails={handleOpenShiftDetails}
-                      onViewBids={handleViewBids}
-                      onIncreaseRate={viewOnly ? undefined : handleIncreaseRate}
-                      onRateWorker={viewOnly ? undefined : handleRateWorker}
-                      viewOnly={viewOnly}
-                      collapsed={!!collapsed[team.id]}
-                      onToggle={() => setCollapsed((p) => ({ ...p, [team.id]: !p[team.id] }))}
-                      staffColWidth={staffColWidth}
-                      dayColWidth={dayColWidth}
-                    />
-                  ))
-                )}
 
-                <Box sx={{ flex: 1, minHeight: 32, bgcolor: rotaPaper }} />
-              </ShiftRotaGridScroll>
+                  {showCompanyRolesEmpty ? (
+                    <Box
+                      sx={{
+                        position: 'sticky',
+                        left: 0,
+                        width: '100cqw',
+                        maxWidth: '100cqw',
+                        boxSizing: 'border-box',
+                        px: 3,
+                        py: 6,
+                        bgcolor: rotaPaper,
+                        zIndex: 2,
+                      }}
+                    >
+                      <EmptyContent
+                        filled
+                        title="No company roles on this rota yet"
+                        description="Shifts are not pre-filled with default roles. Add staff with their roles and teams from Staff, then they appear here for your company."
+                        sx={{ px: 4, py: 7, minHeight: 360 }}
+                      />
+                    </Box>
+                  ) : (
+                    visibleTeams.map((team) => (
+                      <TeamGroup
+                        key={team.id}
+                        team={team}
+                        days={days}
+                        shifts={shifts}
+                        selectedStaffId={showStaffDetail ? selectedStaff?.id : null}
+                        activeCell={activeCell}
+                        formPreview={formPreview}
+                        onCellClick={handleCellClick}
+                        onStaffSelect={handleStaffSelect}
+                        onStaffPick={handleCardStaffPick}
+                        onOpenDetails={handleOpenShiftDetails}
+                        onViewBids={handleViewBids}
+                        onIncreaseRate={viewOnly ? undefined : handleIncreaseRate}
+                        onRateWorker={viewOnly ? undefined : handleRateWorker}
+                        viewOnly={viewOnly}
+                        collapsed={!!collapsed[team.id]}
+                        onToggle={() => setCollapsed((p) => ({ ...p, [team.id]: !p[team.id] }))}
+                        staffColWidth={staffColWidth}
+                        dayColWidth={dayColWidth}
+                      />
+                    ))
+                  )}
+
+                  <Box sx={{ flex: 1, minHeight: 32, bgcolor: rotaPaper }} />
+                </ShiftRotaGridScroll>
+              </Box>
             </Box>
-          </Box>
           )}
 
           <Menu

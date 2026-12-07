@@ -1,3 +1,4 @@
+import Box from '@mui/material/Box';
 import Button from '@mui/material/Button';
 
 import { Iconify } from 'src/components/iconify';
@@ -34,9 +35,9 @@ const VARIANT_SX = {
  * size="small": px-5 py-2.5 text-sm font-bold
  */
 const SIZE_SX = {
-  large: { px: 3, py: 1.75, fontSize: 16, lineHeight: '24px' },
-  medium: { px: 3, py: 1.5, fontSize: 16, lineHeight: '24px' },
-  small: { px: { xs: 2, sm: 2.5 }, py: 1.25, fontSize: 14, lineHeight: '20px' },
+  large: { px: 3, py: 0, minHeight: 52, fontSize: 16 },
+  medium: { px: 3, py: 0, minHeight: 48, fontSize: 16 },
+  small: { px: { xs: 2, sm: 2.5 }, py: 0, minHeight: 40, fontSize: 14 },
 };
 
 export function TempyLandingButton({
@@ -48,33 +49,59 @@ export function TempyLandingButton({
   sx,
   ...other
 }) {
+  const iconSize = size === 'small' ? 16 : 18;
+
   return (
     <Button
       disableElevation
       disableRipple
-      endIcon={arrow ? <Iconify icon="tempy:arrow-right" width={size === 'small' ? 16 : 18} /> : undefined}
       sx={{
         minWidth: 0,
-        gap: 1,
+        display: 'inline-flex',
+        alignItems: 'center',
+        justifyContent: 'center',
         borderRadius: LANDING_RADIUS.pill,
         fontFamily: LANDING_FONTS.body,
         fontWeight: 700,
         textTransform: 'none',
         whiteSpace: 'nowrap',
+        lineHeight: 1,
         boxShadow: elevated ? LANDING_SHADOWS.lgBlue : 'none',
         transition: 'background-color 0.15s, border-color 0.15s, transform 0.15s',
-        '& .MuiButton-endIcon': { m: 0 },
-        '& .MuiButton-startIcon': { m: 0 },
         ...SIZE_SX[size],
         ...VARIANT_SX[tone],
         ...(elevated && {
-          '&:hover': { ...VARIANT_SX[tone]['&:hover'], transform: 'translateY(-2px)', boxShadow: LANDING_SHADOWS.lgBlue },
+          '&:hover': {
+            ...VARIANT_SX[tone]['&:hover'],
+            transform: 'translateY(-2px)',
+            boxShadow: LANDING_SHADOWS.lgBlue,
+          },
         }),
         ...sx,
       }}
       {...other}
     >
-      {children}
+      <Box
+        component="span"
+        sx={{
+          display: 'inline-flex',
+          alignItems: 'center',
+          justifyContent: 'center',
+          gap: 1,
+          lineHeight: 1,
+        }}
+      >
+        <Box component="span" sx={{ display: 'block', lineHeight: 1.25 }}>
+          {children}
+        </Box>
+        {arrow ? (
+          <Iconify
+            icon="tempy:arrow-right"
+            width={iconSize}
+            sx={{ flexShrink: 0, display: 'block', lineHeight: 0, position: 'relative', top: '1.5px' }}
+          />
+        ) : null}
+      </Box>
     </Button>
   );
 }
