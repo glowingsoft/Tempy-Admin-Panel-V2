@@ -19,6 +19,7 @@ import { pickApiToastMessage } from 'src/store/handleApiError';
 import { RouterLink } from 'src/routes/components';
 import {
   CONFIRM_BOOKING_PAYMENT_MESSAGE,
+  ACCEPT_BID_DD_REQUIRED_NOTICE,
   ACCEPT_BID_PAYMENT_NOTICE,
 } from 'src/sections/agency/payments/customer-mandate-notice';
 
@@ -420,39 +421,34 @@ export function BidCard({
                 </>
               )}
             </Typography>
-            {confirmIsAccept && !paymentBlocked ? (
-              <Alert severity="info">{ACCEPT_BID_PAYMENT_NOTICE}</Alert>
-            ) : null}
             {confirmIsAccept && !nurseBidder ? (
               <Typography variant="body2" color="text.secondary">
                 {bid.name} will then assign one of their staff to the shift.
               </Typography>
             ) : null}
             {confirmIsAccept && paymentBlocked ? (
-              <Alert
-                severity="warning"
-                action={
-                  paymentsPath ? (
-                    <Button component={RouterLink} href={paymentsPath} color="inherit" size="small">
-                      Set up direct debit
-                    </Button>
-                  ) : null
-                }
-              >
-                {paymentHint}
-              </Alert>
+              <Alert severity="warning">{ACCEPT_BID_DD_REQUIRED_NOTICE}</Alert>
+            ) : null}
+            {confirmIsAccept && !paymentBlocked ? (
+              <Alert severity="info">{ACCEPT_BID_PAYMENT_NOTICE}</Alert>
             ) : null}
           </Stack>
         }
         action={
-          <LoadingButton
-            variant="contained"
-            color={confirmIsAccept ? 'primary' : 'error'}
-            loading={submitting}
-            onClick={confirmIsAccept ? handleConfirmAccept : handleConfirmDecline}
-          >
-            {confirmIsAccept ? (paymentBlocked ? 'Set up direct debit' : 'Accept & pay') : 'Reject bid'}
-          </LoadingButton>
+          paymentBlocked && confirmIsAccept && paymentsPath ? (
+            <Button component={RouterLink} href={paymentsPath} variant="contained" color="primary">
+              Go to Payments
+            </Button>
+          ) : (
+            <LoadingButton
+              variant="contained"
+              color={confirmIsAccept ? 'primary' : 'error'}
+              loading={submitting}
+              onClick={confirmIsAccept ? handleConfirmAccept : handleConfirmDecline}
+            >
+              {confirmIsAccept ? 'Accept & pay' : 'Reject bid'}
+            </LoadingButton>
+          )
         }
       />
     </>
