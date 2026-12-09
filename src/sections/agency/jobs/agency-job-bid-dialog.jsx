@@ -13,12 +13,17 @@ import IconButton from '@mui/material/IconButton';
 import LoadingButton from '@mui/lab/LoadingButton';
 import Typography from '@mui/material/Typography';
 import DialogContent from '@mui/material/DialogContent';
+import Link from '@mui/material/Link';
 
 import { fCurrency } from 'src/utils/format-number';
+
+import { RouterLink } from 'src/routes/components';
 
 import { Form, Field } from 'src/components/hook-form';
 import { Iconify } from 'src/components/iconify';
 import { JobMediaThumb } from 'src/components/jobs/job-image';
+
+import { isTrustIdVerificationError } from 'src/sections/trust-id/trust-id-utils';
 
 import { bidTotalForRate, pickAgreedRateOption, shiftHours, useSupplierAgreedRates } from './use-supplier-agreed-rates';
 
@@ -52,6 +57,7 @@ export function AgencyJobBidDialog({
   submitting = false,
   submitError = '',
   submitBlocked = false,
+  verifyHref = '',
   onClose,
   onSubmit,
   rateApiBase = '',
@@ -168,7 +174,23 @@ export function AgencyJobBidDialog({
 
           {submitError ? (
             <Alert severity="error" sx={{ alignItems: 'flex-start', fontWeight: 600 }}>
-              {submitError}
+              <Stack spacing={0.75}>
+                <Typography variant="body2" sx={{ fontWeight: 600 }}>
+                  {submitError}
+                </Typography>
+                {verifyHref && isTrustIdVerificationError(submitError) ? (
+                  <Link
+                    component={RouterLink}
+                    href={verifyHref}
+                    underline="always"
+                    color="inherit"
+                    sx={{ fontWeight: 700 }}
+                    onClick={onClose}
+                  >
+                    Verify now
+                  </Link>
+                ) : null}
+              </Stack>
             </Alert>
           ) : null}
 

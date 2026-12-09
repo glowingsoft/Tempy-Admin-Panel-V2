@@ -1,3 +1,5 @@
+import { sortNewestFirst } from 'src/sections/admin/shared/admin-list-sort';
+
 function asObject(value) {
   return value && typeof value === 'object' && !Array.isArray(value) ? value : {};
 }
@@ -80,6 +82,7 @@ export function mapAdminPayout(item = {}) {
     bookingCount: Number.isFinite(Number(item.bookingCount)) ? Number(item.bookingCount) : bookingIds.length,
     bookingIds,
     payoutStatus: asText(item.payoutStatus || payment.payoutStatus).toLowerCase(),
+    createdAtRaw: item.lastPaidAt || item.paidAt || payment.paidAt || item.updatedAt || item.createdAt || '',
     lastPaidAt: formatWhen(item.lastPaidAt || item.paidAt || payment.paidAt),
     payoutReferences,
   };
@@ -115,7 +118,9 @@ function readCountBucket(counts, key) {
 export function extractAdminPayouts(response) {
   const data = asObject(response?.data);
   const metaSource = asObject(response?.meta ?? data.meta);
-  const rows = extractRows(response).map(mapAdminPayout).filter((row) => row.supplierId);
+  const rows = sortNewestFirst(
+    extractRows(response).map(mapAdminPayout).filter((row) => row.supplierId)
+  );
 
   const countsSource = asObject(metaSource.counts || data.counts || response?.counts);
   const owed = readCountBucket(countsSource, 'owed');

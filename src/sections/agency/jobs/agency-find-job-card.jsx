@@ -11,6 +11,8 @@ import Typography from '@mui/material/Typography';
 import IconButton from '@mui/material/IconButton';
 import AvatarGroup from '@mui/material/AvatarGroup';
 
+import { RouterLink } from 'src/routes/components';
+
 import { Iconify } from 'src/components/iconify';
 import { JobMediaThumb } from 'src/components/jobs/job-image';
 import { getJobDateParts } from 'src/components/jobs/job-date-filters';
@@ -596,6 +598,8 @@ function JobActionButtons({
   onChat,
   shiftRow,
   existingBid = null,
+  verificationBlocked = false,
+  verificationHref = '',
   sx,
 }) {
   if (readOnly) return null;
@@ -851,6 +855,22 @@ function JobActionButtons({
       );
     }
 
+    if (verificationBlocked) {
+      return (
+        <Button
+          size="small"
+          variant="outlined"
+          color="warning"
+          component={verificationHref ? RouterLink : 'button'}
+          href={verificationHref || undefined}
+          disabled={!verificationHref}
+          sx={{ ...bidButtonSx, ...sx }}
+        >
+          Verify to bid
+        </Button>
+      );
+    }
+
     return (
       <Button
         size="small"
@@ -1002,6 +1022,8 @@ export function AgencyFindJobCard({
   mode = 'agency',
   attendance: liveAttendance = null,
   existingBid = null,
+  verificationBlocked = false,
+  verificationHref = '',
   onBid,
   onEditBid,
   onDeleteBid,
@@ -1262,6 +1284,8 @@ export function AgencyFindJobCard({
               attendance={attendance}
               shiftRow={primaryShift}
               existingBid={existingBid}
+              verificationBlocked={verificationBlocked}
+              verificationHref={verificationHref}
               onBid={onBid}
               onEditBid={onEditBid}
               onDeleteBid={onDeleteBid}
@@ -1474,6 +1498,8 @@ export function AgencyFindJobCard({
                       attendance={attendance}
                       shiftRow={row}
                       existingBid={existingBid}
+                      verificationBlocked={verificationBlocked}
+                      verificationHref={verificationHref}
                       onBid={onBid}
                       onEditBid={onEditBid}
                       onDeleteBid={onDeleteBid}
@@ -1551,6 +1577,8 @@ export function AgencyFindJobCard({
               attendance={attendance}
               shiftRow={null}
               existingBid={existingBid}
+              verificationBlocked={verificationBlocked}
+              verificationHref={verificationHref}
               onBid={onBid}
               onEditBid={onEditBid}
               onDeleteBid={onDeleteBid}
@@ -1571,6 +1599,8 @@ export function AgencyFindJobCard({
             attendance={attendance}
             shiftRow={null}
             existingBid={existingBid}
+            verificationBlocked={verificationBlocked}
+            verificationHref={verificationHref}
             onBid={onBid}
             onEditBid={onEditBid}
             onDeleteBid={onDeleteBid}

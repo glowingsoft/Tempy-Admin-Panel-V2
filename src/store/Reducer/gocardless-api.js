@@ -1,6 +1,7 @@
 import { createApi } from '@reduxjs/toolkit/query/react';
 
 import { extractAdminPayouts } from 'src/sections/admin/transactions/admin-payouts-api-utils';
+import { withNewestFirstSortParams } from 'src/sections/admin/shared/admin-list-sort';
 
 import { API_ROUTES } from '../apiRoutes';
 import { createCustomFetchBaseQuery } from '../baseQuery';
@@ -218,7 +219,7 @@ export const gocardlessApi = createApi({
 
     getAdminPayouts: builder.query({
       query: ({ page = 1, limit = 10, status = '' } = {}) => {
-        const params = { page, limit };
+        const params = withNewestFirstSortParams({ page, limit });
         if (status && status !== 'all') params.status = status;
         return {
           url: API_ROUTES.ADMIN_PAYOUTS,

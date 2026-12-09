@@ -84,6 +84,7 @@ import { useUploadAwsFileMutation } from 'src/store/Reducer/upload-api';
 import { handleApiError } from 'src/store/handleApiError';
 import { selectUser } from 'src/store/slices/userSlice';
 import { getProfileUserId } from 'src/sections/account/account-profile-utils';
+import { isTrustIdCleared } from 'src/sections/trust-id/trust-id-utils';
 import {
   buildAgencyBidBody,
   bidMatchesShift,
@@ -300,6 +301,8 @@ export function AgencyJobsView({ mode = 'agency' }) {
   const storagePrefix = `${isStaffMember ? 'nurse' : isHomeCareCompany ? 'hcc' : 'agency'}:${scopeUserId || 'anon'}`;
   const router = useRouter();
   const bidderMessagesPath = useMemo(() => getBidderMessagesPath(mode), [mode]);
+  const trustIdCleared = !isStaffMember || isTrustIdCleared(currentUser);
+  const verificationHref = isStaffMember ? paths.dashboard.staffMember.verification : '';
   const tabs = useTabs('all');
 
   useEffect(() => {
@@ -2424,6 +2427,8 @@ export function AgencyJobsView({ mode = 'agency' }) {
                 mode={mode}
                 attendance={readAttendance(attendanceMap, job)}
                 existingBid={existingBid}
+                verificationBlocked={isStaffMember && !trustIdCleared}
+                verificationHref={verificationHref}
                 onBid={handleBid}
                 onEditBid={handleEditBid}
                 onDeleteBid={handleDeleteBidRequest}
@@ -2464,6 +2469,8 @@ export function AgencyJobsView({ mode = 'agency' }) {
                 mode={mode}
                 attendance={readAttendance(attendanceMap, job)}
                 existingBid={existingBid}
+                verificationBlocked={isStaffMember && !trustIdCleared}
+                verificationHref={verificationHref}
                 onBid={handleBid}
                 onEditBid={handleEditBid}
                 onDeleteBid={handleDeleteBidRequest}
@@ -2523,6 +2530,7 @@ export function AgencyJobsView({ mode = 'agency' }) {
         submitting={isSubmittingBid}
         submitError={bidSubmitError}
         submitBlocked={bidSubmitBlocked}
+        verifyHref={verificationHref}
         onClose={handleCloseBid}
         onSubmit={handleSubmitBid}
       />

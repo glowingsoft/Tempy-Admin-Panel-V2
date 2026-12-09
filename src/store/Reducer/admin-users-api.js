@@ -5,6 +5,7 @@ import {
   extractAdminUsersList,
   mapAdminUserFromApi,
 } from 'src/sections/admin/shared/admin-users-api-utils';
+import { sortNewestFirst, withNewestFirstSortParams } from 'src/sections/admin/shared/admin-list-sort';
 
 import { API_ROUTES } from '../apiRoutes';
 import { createCustomFetchBaseQuery } from '../baseQuery';
@@ -18,10 +19,10 @@ export const adminUsersApi = createApi({
   endpoints: (builder) => ({
     getAdminUsers: builder.query({
       query: ({ userType, page = 0, limit = 200, keyword = '', status = '' } = {}) => {
-        const params = {
+        const params = withNewestFirstSortParams({
           page: page + 1,
           limit,
-        };
+        });
         if (userType) params.userType = userType;
         if (keyword) params.keyword = keyword;
         if (status && status !== 'all') params.status = status;
@@ -34,9 +35,9 @@ export const adminUsersApi = createApi({
       },
       transformResponse: (response) => {
         const list = extractAdminUsersList(response);
-        const data = list
-          .map(mapAdminUserFromApi)
-          .filter((item) => item.id);
+        const data = sortNewestFirst(
+          list.map(mapAdminUserFromApi).filter((item) => item.id)
+        );
 
         return {
           data,

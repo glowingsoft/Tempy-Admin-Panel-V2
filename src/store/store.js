@@ -62,6 +62,7 @@ import { homeCareCompanyDashboardApi } from './Reducer/home-care-company-dashboa
 import { nurseDashboardApi } from './Reducer/nurse-dashboard-api';
 import { publicStaffApi } from './Reducer/public-staff-api';
 import { nurseStaffRequestsApi } from './Reducer/nurse-staff-requests-api';
+import { trustIdApi } from './Reducer/trustid-api';
 
 const persistConfig = {
   key: 'root',
@@ -131,6 +132,7 @@ export const store = configureStore({
     [nurseDashboardApi.reducerPath]: nurseDashboardApi.reducer,
     [nurseStaffRequestsApi.reducerPath]: nurseStaffRequestsApi.reducer,
     [publicStaffApi.reducerPath]: publicStaffApi.reducer,
+    [trustIdApi.reducerPath]: trustIdApi.reducer,
     [uploadApi.reducerPath]: uploadApi.reducer,
     [authApi.reducerPath]: authApi.reducer,
     user: persistedUserReducer,
@@ -199,6 +201,7 @@ export const store = configureStore({
       nurseDashboardApi.middleware,
       nurseStaffRequestsApi.middleware,
       publicStaffApi.middleware,
+      trustIdApi.middleware,
       uploadApi.middleware
     ),
 });

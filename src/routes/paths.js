@@ -235,6 +235,8 @@ export const paths = {
       aboutUs: `${ROOTS.DASHBOARD}/staff-member/about-us`,
       privacyPolicy: `${ROOTS.DASHBOARD}/staff-member/privacy-policy`,
       contactUs: `${ROOTS.DASHBOARD}/staff-member/contact-us`,
+      /** Profile → Verification tab (Right to Work + DBS via TrustID). */
+      verification: `${ROOTS.DASHBOARD}/user/account?tab=verification`,
     },
     agencyStaff: {
       root: `${ROOTS.DASHBOARD}/agency/staff`,

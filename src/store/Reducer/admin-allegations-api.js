@@ -8,6 +8,7 @@ import {
   mapReplacementWorker,
   collectShifts,
 } from 'src/sections/admin/allegations/admin-allegations-api-utils';
+import { sortNewestFirst, withNewestFirstSortParams } from 'src/sections/admin/shared/admin-list-sort';
 
 import { API_ROUTES } from '../apiRoutes';
 import { createCustomFetchBaseQuery } from '../baseQuery';
@@ -20,7 +21,7 @@ export const adminAllegationsApi = createApi({
   endpoints: (builder) => ({
     getAdminAllegations: builder.query({
       query: ({ page = 0, limit = 10, status = '', keyword = '', type = '', worker = '' } = {}) => {
-        const params = { page: page + 1, limit };
+        const params = withNewestFirstSortParams({ page: page + 1, limit });
         if (status && status !== 'all') params.status = status;
         if (keyword) params.keyword = keyword;
         if (type && type !== 'all') params.type = type;
@@ -33,7 +34,9 @@ export const adminAllegationsApi = createApi({
       transformResponse: (response) => {
         let data = [];
         try {
-          data = extractAllegationList(response).map(mapAllegationFromApi).filter((item) => item.id);
+          data = sortNewestFirst(
+            extractAllegationList(response).map(mapAllegationFromApi).filter((item) => item.id)
+          );
         } catch {
           data = [];
         }

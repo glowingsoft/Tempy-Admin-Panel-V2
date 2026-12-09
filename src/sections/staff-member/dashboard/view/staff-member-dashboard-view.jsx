@@ -28,6 +28,7 @@ import {
   withDashboardLinks,
 } from 'src/sections/dashboard/dashboard-links';
 import { ModuleLoading } from 'src/components/loading-screen';
+import { StaffMemberTrustIdBanner } from '../staff-member-trustid-banner';
 
 
 const MODULES = [
@@ -93,6 +94,7 @@ export function StaffMemberDashboardView() {
         Nurse Dashboard
       </Typography>
 
+      <StaffMemberTrustIdBanner />
 
       {isLoading ? (
         <ModuleLoading />

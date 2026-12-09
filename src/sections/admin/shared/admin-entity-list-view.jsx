@@ -47,6 +47,7 @@ import {
   setAccountStatusByEmail,
 } from './admin-account-status';
 import { ADMIN_USERS_TABLE_HEAD } from './admin-users-api-utils';
+import { sortNewestFirst } from './admin-list-sort';
 import { AdminEntityTableRow } from './admin-entity-table-row';
 
 
@@ -58,11 +59,13 @@ function applyFilter({ inputData, filters, searchKeys }) {
   }
 
   const query = filters.name?.trim().toLowerCase();
-  if (!query) return data;
+  if (query) {
+    data = data.filter((item) =>
+      searchKeys.some((key) => String(item[key] || '').toLowerCase().includes(query))
+    );
+  }
 
-  return data.filter((item) =>
-    searchKeys.some((key) => String(item[key] || '').toLowerCase().includes(query))
-  );
+  return sortNewestFirst(data);
 }
 
 
@@ -108,8 +111,10 @@ export function AdminEntityListView({
   } = useGetAdminUsersQuery(
     {
       userType,
-      page: table.page,
-      limit: table.rowsPerPage,
+      // Load a wide window, sort newest-first client-side, then paginate locally
+      // so new accounts always land on page 1 (not buried on later server pages).
+      page: 0,
+      limit: 500,
       keyword: debouncedKeyword,
       status: statusFilter,
     },
@@ -119,8 +124,8 @@ export function AdminEntityListView({
   const [updateAdminUserStatus] = useUpdateAdminUserStatusMutation();
 
   const sourceData = useMemo(() => {
-    if (useApi) return apiResult?.data || [];
-    return Array.isArray(dataProp) ? dataProp : [];
+    const rows = useApi ? apiResult?.data || [] : Array.isArray(dataProp) ? dataProp : [];
+    return sortNewestFirst(rows);
   }, [useApi, apiResult?.data, dataProp]);
 
   const [items, setItems] = useState(() =>
@@ -225,9 +230,12 @@ export function AdminEntityListView({
     [items, filters.state, searchKeys, statusFilter, useApi]
   );
 
-  const totalCount = useApi
-    ? (apiResult?.meta?.totalRecords ?? apiResult?.total_length ?? items.length)
-    : dataFiltered.length;
+  const totalCount = dataFiltered.length;
+
+  const pageRows = useMemo(() => {
+    const start = table.page * table.rowsPerPage;
+    return dataFiltered.slice(start, start + table.rowsPerPage);
+  }, [dataFiltered, table.page, table.rowsPerPage]);
 
   const notFound = !dataFiltered.length && !isLoading;
   const showLoading = useApi && (isLoading || (isFetching && !items.length));
@@ -310,7 +318,7 @@ export function AdminEntityListView({
           <Box sx={{ position: 'relative', minHeight: 280 }}>
             <Scrollbar sx={{ width: 1 }}>
               <Table size="medium" sx={{ minWidth: 960 }}>
-                <TableHeadCustom headLabel={resolvedTableHead} rowCount={dataFiltered.length} />
+                <TableHeadCustom headLabel={resolvedTableHead} rowCount={pageRows.length} />
 
                 <TableBody>
                   {showLoading ? (
@@ -320,7 +328,7 @@ export function AdminEntityListView({
                     />
                   ) : (
                     <>
-                      {dataFiltered.map((row) => (
+                      {pageRows.map((row) => (
                         <AdminEntityTableRow
                           key={row.id}
                           row={row}

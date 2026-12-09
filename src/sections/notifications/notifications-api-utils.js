@@ -98,6 +98,26 @@ export function resolveNotificationPresentation(item = {}) {
     };
   }
 
+  const objectType = String(item.objectType || meta.objectType || '')
+    .trim()
+    .toLowerCase();
+  const isVerificationResult =
+    categoryKey === 'verification_result' ||
+    eventType === 'verification_result' ||
+    objectType === 'verification' ||
+    /verification_result|trust\s*id|right to work|dbs/i.test(`${categoryKey} ${eventType} ${title}`);
+
+  if (isVerificationResult) {
+    return {
+      title,
+      message,
+      category: category || 'verification_result',
+      type: 'verification',
+      kind: 'verificationResult',
+      requiresAction: false,
+    };
+  }
+
   const isJobOffer = categoryKey === 'job_assigned' || /offer/.test(categoryKey) || /offer/.test(eventType) || /(job|shift|booking) offer/i.test(title);
 
   if (isJobOffer) {

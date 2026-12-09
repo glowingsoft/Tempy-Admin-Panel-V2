@@ -121,6 +121,7 @@ export function NotificationsDrawer({ sx, ...other }) {
     async (notification) => {
       const createdJobsPath = getCreatedJobsPath(user);
       const opensJob = notification.kind === 'shiftAlert' && notification.jobId && createdJobsPath;
+      const opensVerification = notification.kind === 'verificationResult';
 
       if (opensJob) {
         const query = notification.shiftId ? `?shift=${encodeURIComponent(notification.shiftId)}` : '';
@@ -129,6 +130,9 @@ export function NotificationsDrawer({ sx, ...other }) {
       } else if (notification.kind === 'termsUpdated') {
         drawer.onFalse();
         setTermsNotification(notification);
+      } else if (opensVerification) {
+        drawer.onFalse();
+        router.push(paths.dashboard.staffMember.verification);
       } else {
         setSelected(notification);
       }
