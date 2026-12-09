@@ -62,6 +62,7 @@ import {
   mergeOrgProfileExtras,
   saveOrgProfileExtras,
 } from '../admin-org-profile-store';
+import { AdminTrustIdCard } from '../admin-trustid-card';
 
 // ----------------------------------------------------------------------
 
@@ -212,9 +213,15 @@ export function AdminOrgProfileView() {
 
   const { data: apiUser, isLoading, isError } = useGetAdminUserByIdQuery(id, {
     skip: !id,
+    refetchOnMountOrArgChange: false,
+    refetchOnFocus: false,
+    refetchOnReconnect: false,
   });
   const { data: usersApiProfile, isLoading: isUsersApiLoading } = useGetUserByIdQuery(id, {
     skip: !id,
+    refetchOnMountOrArgChange: false,
+    refetchOnFocus: false,
+    refetchOnReconnect: false,
   });
   const [updateUserById, { isLoading: isSavingProfile }] = useUpdateUserByIdMutation();
 
@@ -500,6 +507,8 @@ export function AdminOrgProfileView() {
                 ))}
             </Grid>
           </Card>
+
+          {isStaffMember ? <AdminTrustIdCard userId={id} /> : null}
 
           {jobRoles.length ? (
             <Card sx={{ p: 3 }}>

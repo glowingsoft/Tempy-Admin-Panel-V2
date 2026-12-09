@@ -29,7 +29,7 @@ const linkSx = {
   '&:hover': { color: LANDING_COLORS.primary },
 };
 
-function LandingLogo({ width = 100, height = 70, onClick }) {
+function LandingLogo({ width = 64, height = 45, onClick }) {
   return (
     <Box
       component={RouterLink}
@@ -93,8 +93,7 @@ export function TempyLandingNavbar() {
         zIndex: 1100,
         height: LANDING_NAV_HEIGHT,
         boxSizing: 'border-box',
-        pt: { xs: 1.25, sm: 1.5 },
-        pb: { xs: 0.75, sm: 1 },
+        py: { xs: 0.5, sm: 0.75 },
         display: 'flex',
         alignItems: 'center',
         // border-b border-slate-100 bg-white/95 backdrop-blur
@@ -166,7 +165,7 @@ export function TempyLandingNavbar() {
         PaperProps={{ sx: { width: { xs: '82vw', sm: 320 }, maxWidth: 320, p: 3 } }}
       >
         <Stack direction="row" alignItems="center" justifyContent="space-between" sx={{ mb: 3 }}>
-          <LandingLogo width={90} height={63} onClick={handleLogoClick} />
+          <LandingLogo width={56} height={40} onClick={handleLogoClick} />
           <IconButton aria-label="Close menu" onClick={() => setOpen(false)}>
             <Iconify icon="lucide:x" width={22} />
           </IconButton>

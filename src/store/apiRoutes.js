@@ -247,6 +247,17 @@ export const API_ROUTES = {
   NURSE_STAFF_REQUESTS: '/web/nurse/staff/requests',
   NURSE_STAFF_REQUESTS_BY_ID: (id) => `/web/nurse/staff/requests/${id}`,
 
+  /** TrustID — Right to Work + Enhanced DBS (nurse web + admin). */
+  NURSE_TRUST_ID_STATUS: '/web/nurse/trust-id/status',
+  NURSE_TRUST_ID_CHECK: '/web/nurse/trust-id/check',
+  ADMIN_TRUST_ID_USER: (userId) => `/admin/trust-id/users/${userId}`,
+  ADMIN_TRUST_ID_USER_CHECK: (userId) => `/admin/trust-id/users/${userId}/check`,
+  ADMIN_TRUST_ID_USER_MANUAL: (userId) => `/admin/trust-id/users/${userId}/manual`,
+  ADMIN_TRUST_ID_CHECK_REFRESH: (id) => `/admin/trust-id/checks/${id}/refresh`,
+  ADMIN_TRUST_ID_CHECK_CANCEL: (id) => `/admin/trust-id/checks/${id}/cancel`,
+  ADMIN_TRUST_ID_CHECK_REPORT: (id) => `/admin/trust-id/checks/${id}/report`,
+  ADMIN_TRUST_ID_CHECK_DBS: (id) => `/admin/trust-id/checks/${id}/dbs`,
+
   AGENCY_BIDS: '/web/agency/bids',
   AGENCY_BIDS_BY_ID: (id) => `/web/agency/bids/${id}`,
   CONTRACTS: (base) => `${base}/contracts`,

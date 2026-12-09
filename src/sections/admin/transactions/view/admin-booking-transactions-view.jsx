@@ -35,6 +35,7 @@ import { Iconify } from 'src/components/iconify';
 import { toast } from 'src/components/snackbar';
 import { Scrollbar } from 'src/components/scrollbar';
 import { CustomBreadcrumbs } from 'src/components/custom-breadcrumbs';
+import { ModuleLoading } from 'src/components/loading-screen';
 import {
   TableHeadCustom,
   TableNoData,
@@ -135,18 +136,23 @@ function DetailItem({ label, children }) {
 }
 
 function TransactionDetailsDialog({ transactionId, onClose, onDownloadInvoice, downloading }) {
-  const { data, isLoading, isError, error } = useGetAdminTransactionByIdQuery(transactionId, {
-    skip: !transactionId,
-  });
-  const shiftLine = [data?.time, data?.isBreak ? (data.breakMin ? `${data.breakMin} min break` : 'Break') : ''].filter(Boolean).join(' · ');
+  const open = Boolean(transactionId);
+  const { data, isLoading, isError, error, isFetching } = useGetAdminTransactionByIdQuery(
+    transactionId,
+    { skip: !transactionId }
+  );
+  const shiftLine = [data?.time, data?.isBreak ? (data.breakMin ? `${data.breakMin} min break` : 'Break') : '']
+    .filter(Boolean)
+    .join(' · ');
+  const showLoading = open && (isLoading || isFetching || !data) && !isError;
 
   return (
-    <Dialog open={Boolean(transactionId)} onClose={onClose} fullWidth maxWidth="md">
+    <Dialog open={open} onClose={onClose} fullWidth maxWidth="md">
       <DialogTitle>Transaction</DialogTitle>
       <DialogContent dividers>
-        {isError ? (
+        {!open ? null : isError ? (
           <Alert severity="error">{handleApiError(error) || 'Could not load this transaction'}</Alert>
-        ) : isLoading || !data ? (
+        ) : showLoading ? (
           <ModuleLoading sx={{ py: 4 }} />
         ) : (
           <Box

@@ -1,3 +1,5 @@
+import { sortNewestFirst } from 'src/sections/admin/shared/admin-list-sort';
+
 function asObject(value) {
   return value && typeof value === 'object' && !Array.isArray(value) ? value : {};
 }
@@ -75,9 +77,12 @@ export function mapAdminPermanentHire(item = {}, listStatus = 'accepted') {
 }
 
 export function mapAdminPermanentHirePage(response, listStatus) {
-  const data = extractList(response)
-    .map((item) => mapAdminPermanentHire(item, listStatus))
-    .filter((row) => row.id);
+  const data = sortNewestFirst(
+    extractList(response)
+      .map((item) => mapAdminPermanentHire(item, listStatus))
+      .filter((row) => row.id),
+    ['updatedAt', 'offerDate', 'respondedAt', 'createdAt', 'startDate']
+  );
   const meta = asObject(response?.meta);
 
   return {

@@ -3,6 +3,8 @@ import { createApi } from '@reduxjs/toolkit/query/react';
 
 import { resolveProfileAssetUrl } from 'src/store/Reducer/upload-api';
 
+import { sortNewestFirst, withNewestFirstSortParams } from 'src/sections/admin/shared/admin-list-sort';
+
 import { API_ROUTES } from '../apiRoutes';
 import { fileResponseHandler } from '../file-response';
 import { createCustomFetchBaseQuery } from '../baseQuery';
@@ -65,6 +67,7 @@ export function mapAdminTransaction(row) {
     payoutStatus: String(source.payoutStatus || '').trim(),
     payoutAt: formatWhen(source.payoutAt, 'd MMM yyyy, HH:mm'),
     payoutReference: String(source.payoutReference || '').trim(),
+    createdAtRaw: source.createdAt || source.paidAt || '',
     createdAt: formatWhen(source.createdAt, 'd MMM yyyy, HH:mm'),
   };
 }
@@ -115,7 +118,7 @@ export function mapAdminTransactionList(response) {
   const totalRecords = firstNumber(meta.totalRecords, meta.total, meta.totalCount, meta.count, data.totalRecords, data.total);
 
   return {
-    transactions: rows.map(mapAdminTransaction),
+    transactions: sortNewestFirst(rows.map(mapAdminTransaction)),
     statusCounts: mapStatusCounts(response),
     meta: {
       page: toNumber(meta.currentPage || meta.page) || 1,
@@ -143,7 +146,7 @@ export const adminTransactionsApi = createApi({
   endpoints: (builder) => ({
     getAdminTransactions: builder.query({
       query: ({ page = 1, limit = 10, keyword = '', status = '' } = {}) => {
-        const params = { page, limit };
+        const params = withNewestFirstSortParams({ page, limit });
         if (keyword) params.keyword = keyword;
         if (status) {
           params.status = status;

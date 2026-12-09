@@ -2,6 +2,7 @@ import { createApi } from '@reduxjs/toolkit/query/react';
 
 import { buildAdminSettingPayload, normalizeSettingsContentResponse, SETTINGS_ROUTE_KEYS_BY_ACCOUNT } from 'src/sections/dashboard-settings/dashboard-settings-api-utils';
 import { mapAdminPermanentHirePage } from 'src/sections/admin/recruitment/admin-recruitment-api-utils';
+import { withNewestFirstSortParams } from 'src/sections/admin/shared/admin-list-sort';
 
 import { API_ROUTES } from '../apiRoutes';
 import { createCustomFetchBaseQuery } from '../baseQuery';
@@ -147,7 +148,7 @@ export const dashboardSettingsApi = createApi({
       query: ({ status = 'pending', page = 0, limit = 10 } = {}) => ({
         url: API_ROUTES.PERMANENT_HIRES('/admin'),
         method: 'GET',
-        params: { status, page: page + 1, limit },
+        params: withNewestFirstSortParams({ status, page: page + 1, limit }),
       }),
       transformResponse: (response, _meta, arg) => mapAdminPermanentHirePage(response, arg?.status),
       providesTags: ['AdminPermanentHire'],
@@ -158,7 +159,7 @@ export const dashboardSettingsApi = createApi({
       query: ({ page = 0, limit = 10 } = {}) => ({
         url: `${API_ROUTES.PERMANENT_HIRES('/admin')}/hired`,
         method: 'GET',
-        params: { page: page + 1, limit },
+        params: withNewestFirstSortParams({ page: page + 1, limit }),
       }),
       transformResponse: (response) => mapAdminPermanentHirePage(response, 'hired'),
       providesTags: ['AdminPermanentHire'],

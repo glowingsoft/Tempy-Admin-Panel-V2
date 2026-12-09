@@ -1,6 +1,7 @@
 import { createApi } from '@reduxjs/toolkit/query/react';
 
 import { extractAdminJobRolesList, mapAdminJobRoleFromApi } from 'src/sections/admin/job-types/admin-job-roles-api-utils';
+import { sortNewestFirst, withNewestFirstSortParams } from 'src/sections/admin/shared/admin-list-sort';
 
 import { API_ROUTES } from '../apiRoutes';
 import { createCustomFetchBaseQuery } from '../baseQuery';
@@ -19,10 +20,10 @@ export const adminJobRolesApi = createApi({
     /** GET /admin/job-roles */
     getAdminJobRoles: builder.query({
       query: ({ page = 0, limit = 200, keyword = '', status = '' } = {}) => {
-        const params = {
+        const params = withNewestFirstSortParams({
           page: page + 1,
           limit,
-        };
+        });
         if (keyword) params.keyword = keyword;
         if (status && status !== 'all') params.status = status;
 
@@ -34,7 +35,7 @@ export const adminJobRolesApi = createApi({
       },
       transformResponse: (response) => {
         const list = extractAdminJobRolesList(response);
-        const data = list.map(mapAdminJobRoleFromApi).filter((item) => item.id);
+        const data = sortNewestFirst(list.map(mapAdminJobRoleFromApi).filter((item) => item.id));
 
         return {
           data,
