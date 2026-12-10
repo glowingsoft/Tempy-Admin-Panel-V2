@@ -81,8 +81,9 @@ export function AvailabilityTimeRangeDialog({
   return (
     <Dialog open={open} onClose={submitting ? undefined : onClose} fullWidth maxWidth="sm">
       <DialogTitle>{TITLE_BY_KIND[kind] || 'Availability'}</DialogTitle>
-      <DialogContent dividers>
-        <Stack spacing={2.5}>
+      {/* pt so outlined labels ("From" / "To") are not clipped by DialogContent + dividers */}
+      <DialogContent dividers sx={{ pt: 2.5, overflow: 'visible' }}>
+        <Stack spacing={2.5} sx={{ pt: 0.5 }}>
           <Stack direction={{ xs: 'column', sm: 'row' }} spacing={2}>
             <TextField
               label="From"
@@ -91,6 +92,7 @@ export function AvailabilityTimeRangeDialog({
               value={resolvedStart || ''}
               onChange={(event) => setStartTime(event.target.value)}
               InputLabelProps={{ shrink: true }}
+              inputProps={{ step: 60 }}
               fullWidth
               disabled={submitting}
             />
@@ -101,9 +103,11 @@ export function AvailabilityTimeRangeDialog({
               value={resolvedEnd || ''}
               onChange={(event) => setEndTime(event.target.value)}
               InputLabelProps={{ shrink: true }}
+              inputProps={{ step: 60 }}
               fullWidth
               disabled={submitting}
               helperText={endHelperText}
+              FormHelperTextProps={{ sx: { mx: 0 } }}
             />
           </Stack>
 
