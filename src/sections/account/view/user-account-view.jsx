@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { useCallback, useEffect } from 'react';
 
 import Tab from '@mui/material/Tab';
 import Tabs from '@mui/material/Tabs';
@@ -66,7 +66,7 @@ const DEEP_LINK_TABS = ['certificates', 'professional', 'verification', JOB_TYPE
 // ----------------------------------------------------------------------
 
 export function AccountView() {
-  const [searchParams] = useSearchParams();
+  const [searchParams, setSearchParams] = useSearchParams();
   const requestedTab = searchParams.get('tab');
   const tabs = useTabs(DEEP_LINK_TABS.includes(requestedTab) ? requestedTab : 'general');
   const { user } = useSelector((state) => state.user);
@@ -80,13 +80,31 @@ export function AccountView() {
     ...BASE_TABS.slice(1),
   ];
 
+  // Deep-link (?tab=verification from "Verify now") — only when the URL tab changes.
   useEffect(() => {
     if (!requestedTab || tabs.value === requestedTab) return;
-    const allowed = tabItems.some((tab) => tab.value === requestedTab);
-    if (allowed) tabs.setValue(requestedTab);
-    // tabItems identity changes each render; gate on staff/supplier flags instead.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [requestedTab, staffProfile, supplierProfile, tabs.setValue, tabs.value]);
+    if (tabItems.some((tab) => tab.value === requestedTab)) {
+      tabs.setValue(requestedTab);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- only react to URL tab changes
+  }, [requestedTab]);
+
+  const handleTabChange = useCallback(
+    (_event, newValue) => {
+      tabs.setValue(newValue);
+      // Keep URL in sync so Verify-now deep link (?tab=verification) does not lock other tabs.
+      setSearchParams(
+        (prev) => {
+          const next = new URLSearchParams(prev);
+          if (!newValue || newValue === 'general') next.delete('tab');
+          else next.set('tab', newValue);
+          return next;
+        },
+        { replace: true }
+      );
+    },
+    [setSearchParams, tabs]
+  );
 
   // A deep-linked tab this account doesn't have (e.g. ?tab=jobTypes for a customer) falls back to General.
   const activeTab = tabItems.some((tab) => tab.value === tabs.value) ? tabs.value : 'general';
@@ -103,7 +121,7 @@ export function AccountView() {
         sx={{ mb: { xs: 3, md: 5 } }}
       />
 
-      <Tabs value={activeTab} onChange={tabs.onChange} sx={{ mb: { xs: 3, md: 5 } }}>
+      <Tabs value={activeTab} onChange={handleTabChange} sx={{ mb: { xs: 3, md: 5 } }}>
         {tabItems.map((tab) => (
           <Tab key={tab.value} label={tab.label} icon={tab.icon} value={tab.value} />
         ))}
