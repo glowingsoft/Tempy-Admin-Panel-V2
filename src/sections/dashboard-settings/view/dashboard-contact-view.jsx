@@ -17,6 +17,8 @@ import { getDashboardRootPath } from 'src/auth/utils/dashboard-path-utils';
 import { CustomBreadcrumbs } from 'src/components/custom-breadcrumbs';
 import { Iconify } from 'src/components/iconify';
 import { toast } from 'src/components/snackbar';
+import { STAFF_PAGE_EYEBROW } from 'src/layouts/staff-page-eyebrows';
+import { isStaffMemberAccount } from 'src/sections/staff-member/profile/staff-member-profile-store';
 
 import {
   buildContactUsPayload,
@@ -121,6 +123,7 @@ export function DashboardContactView() {
   return (
     <Box sx={{ px: { xs: 2, md: 3 }, pb: 5, pt: 3 }}>
       <CustomBreadcrumbs
+        eyebrow={isStaffMemberAccount(user) ? STAFF_PAGE_EYEBROW.help : undefined}
         heading="Contact Us"
         links={[
           { name: 'Dashboard', href: dashboardRoot || paths.dashboard.root },

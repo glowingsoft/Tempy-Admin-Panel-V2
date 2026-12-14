@@ -131,7 +131,17 @@ export function StaffMemberShiftsCalendar({
 
   return (
     <Stack spacing={2}>
-      <Card ref={calendarRef} className="staff-shifts-diary-print" sx={{ p: 2.5, borderRadius: 2 }}>
+      <Card
+        ref={calendarRef}
+        className="staff-shifts-diary-print"
+        sx={{
+          p: 0,
+          borderRadius: 0,
+          boxShadow: 'none',
+          border: 'none',
+          bgcolor: 'transparent',
+        }}
+      >
         <Stack
           direction={{ xs: 'column', sm: 'row' }}
           alignItems={{ xs: 'stretch', sm: 'center' }}

@@ -26,7 +26,6 @@ import {
   resolveNurseVerificationMode,
 } from 'src/sections/trust-id/trust-id-utils';
 
-// ----------------------------------------------------------------------
 
 function ResultRow({ label, value }) {
   return (
@@ -49,7 +48,6 @@ export function StaffMemberVerificationForm() {
   const latestCheck = data?.latestCheck || {};
   const mode = resolveNurseVerificationMode({ trustId, latestCheck });
 
-  // Keep login/profile cache in sync so the dashboard banner / bid gate update without re-login.
   useEffect(() => {
     if (!user || !data?.trustId) return;
     const prev = user?.accountState?.verificationStatus?.trustId;
@@ -84,7 +82,6 @@ export function StaffMemberVerificationForm() {
           'We have emailed you a secure TrustID link. Open it on your phone to continue.'
         )
       );
-      // invalidatesTags refreshes status — no extra refetch
     } catch (err) {
       toast.error(handleApiError(err) || 'Could not start TrustID verification');
     }

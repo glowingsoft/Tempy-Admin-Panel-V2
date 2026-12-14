@@ -111,8 +111,6 @@ export function AdminEntityListView({
   } = useGetAdminUsersQuery(
     {
       userType,
-      // Load a wide window, sort newest-first client-side, then paginate locally
-      // so new accounts always land on page 1 (not buried on later server pages).
       page: 0,
       limit: 500,
       keyword: debouncedKeyword,

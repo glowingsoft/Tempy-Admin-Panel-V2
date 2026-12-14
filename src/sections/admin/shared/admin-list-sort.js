@@ -1,8 +1,3 @@
-/**
- * Newest-first ordering for admin dashboard listings.
- * Prefer ISO/date fields; fall back to id (Mongo ObjectIds roughly increase with time).
- */
-
 function toTimestamp(value) {
   if (value == null || value === '') return 0;
   if (typeof value === 'number' && Number.isFinite(value)) return value;
@@ -16,7 +11,6 @@ function pickTimestamp(item, dateKeys) {
     const ts = toTimestamp(item[key]);
     if (ts) return ts;
   }
-  // Nested raw payloads sometimes keep createdAt on `raw`.
   if (item.raw && typeof item.raw === 'object') {
     for (const key of dateKeys) {
       const ts = toTimestamp(item.raw[key]);
@@ -37,7 +31,6 @@ const DEFAULT_DATE_KEYS = [
   'date',
 ];
 
-/** Stable newest → oldest sort (does not mutate). */
 export function sortNewestFirst(items, dateKeys = DEFAULT_DATE_KEYS) {
   if (!Array.isArray(items) || items.length < 2) return Array.isArray(items) ? items : [];
 
@@ -49,7 +42,6 @@ export function sortNewestFirst(items, dateKeys = DEFAULT_DATE_KEYS) {
   });
 }
 
-/** Query params many Tempy admin list endpoints accept (extras are ignored if unsupported). */
 export function withNewestFirstSortParams(params = {}) {
   return {
     ...params,

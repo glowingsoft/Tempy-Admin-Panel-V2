@@ -35,6 +35,9 @@ import { Scrollbar } from 'src/components/scrollbar';
 import { Chart, useChart } from 'src/components/chart';
 import { ModuleLoading } from 'src/components/loading-screen';
 import { TableHeadCustom, TablePaginationCustom } from 'src/components/table';
+import { WorkspaceContentCard } from 'src/components/workspace-content-card';
+import { WorkspacePageHeader } from 'src/components/workspace-page-header';
+import { STAFF_PAGE_EYEBROW } from 'src/layouts/staff-page-eyebrows';
 
 import { AppWidgetSummary } from 'src/sections/overview/app/app-widget-summary';
 import { DashboardEmptyState } from 'src/sections/dashboard/dashboard-empty-state';
@@ -650,85 +653,100 @@ export function AgencyEarningsView({ role = 'agency' }) {
     </Card>
   );
 
+  const headerActions = (
+    <Stack direction="row" spacing={1} flexWrap="wrap" useFlexGap alignItems="center">
+      <Chip
+        label={period.label}
+        color="primary"
+        variant="soft"
+        onClick={(e) => setPeriodAnchor(e.currentTarget)}
+        onDelete={(e) => setPeriodAnchor(e.currentTarget)}
+        deleteIcon={<Iconify icon="eva:arrow-ios-downward-fill" width={16} />}
+        sx={{ cursor: 'pointer' }}
+      />
+      {workerFilter && (
+        <Chip
+          label={workerFilter.name}
+          variant="outlined"
+          onDelete={() => {
+            setWorkerFilter(null);
+            setPage(0);
+          }}
+        />
+      )}
+      {statusFilter && (
+        <Chip
+          label={statusLabel(statusFilter)}
+          variant="outlined"
+          onDelete={() => {
+            setStatusFilter('');
+            setPage(0);
+          }}
+        />
+      )}
+      <Button
+        size="small"
+        variant="outlined"
+        color="inherit"
+        startIcon={
+          isExporting ? (
+            <CircularProgress color="inherit" size={14} />
+          ) : (
+            <Iconify icon="solar:export-bold" width={16} />
+          )
+        }
+        onClick={handleExport}
+        disabled={!data || isExporting || isPrinting}
+      >
+        {isExporting ? 'Exporting…' : 'Export report'}
+      </Button>
+      <Button
+        size="small"
+        variant="outlined"
+        color="inherit"
+        startIcon={
+          isPrinting ? (
+            <CircularProgress color="inherit" size={14} />
+          ) : (
+            <Iconify icon="solar:printer-minimalistic-bold" width={16} />
+          )
+        }
+        onClick={handlePrint}
+        disabled={!data || isExporting || isPrinting}
+      >
+        {isPrinting ? 'Preparing…' : 'Print'}
+      </Button>
+    </Stack>
+  );
+
   return (
     <DashboardContent maxWidth="xl">
-      <Stack
-        direction={{ xs: 'column', sm: 'row' }}
-        alignItems={{ xs: 'flex-start', sm: 'center' }}
-        justifyContent="space-between"
-        spacing={1.5}
-        sx={{ mb: 3 }}
-      >
-        <Box>
-          <Typography variant="h4">{labels.title}</Typography>
-          <Typography variant="body2" sx={{ color: 'text.secondary', mt: 0.5 }}>
-            {labels.description}
-          </Typography>
-        </Box>
-        <Stack direction="row" spacing={1} flexWrap="wrap" useFlexGap alignItems="center">
-          <Chip
-            label={period.label}
-            color="primary"
-            variant="soft"
-            onClick={(e) => setPeriodAnchor(e.currentTarget)}
-            onDelete={(e) => setPeriodAnchor(e.currentTarget)}
-            deleteIcon={<Iconify icon="eva:arrow-ios-downward-fill" width={16} />}
-            sx={{ cursor: 'pointer' }}
-          />
-          {workerFilter && (
-            <Chip
-              label={workerFilter.name}
-              variant="outlined"
-              onDelete={() => {
-                setWorkerFilter(null);
-                setPage(0);
-              }}
-            />
-          )}
-          {statusFilter && (
-            <Chip
-              label={statusLabel(statusFilter)}
-              variant="outlined"
-              onDelete={() => {
-                setStatusFilter('');
-                setPage(0);
-              }}
-            />
-          )}
-          <Button
-            size="small"
-            variant="outlined"
-            color="inherit"
-            startIcon={
-              isExporting ? (
-                <CircularProgress color="inherit" size={14} />
-              ) : (
-                <Iconify icon="solar:export-bold" width={16} />
-              )
-            }
-            onClick={handleExport}
-            disabled={!data || isExporting || isPrinting}
-          >
-            {isExporting ? 'Exporting…' : 'Export report'}
-          </Button>
-          <Button
-            size="small"
-            variant="outlined"
-            color="inherit"
-            startIcon={
-              isPrinting ? (
-                <CircularProgress color="inherit" size={14} />
-              ) : (
-                <Iconify icon="solar:printer-minimalistic-bold" width={16} />
-              )
-            }
-            onClick={handlePrint}
-            disabled={!data || isExporting || isPrinting}
-          >
-            {isPrinting ? 'Preparing…' : 'Print'}
-          </Button>
+      {isNurse ? (
+        <WorkspacePageHeader
+          eyebrow={STAFF_PAGE_EYEBROW.earnings}
+          title={labels.title}
+          description={labels.description}
+          action={headerActions}
+        />
+      ) : (
+        <Stack
+          direction={{ xs: 'column', sm: 'row' }}
+          alignItems={{ xs: 'flex-start', sm: 'center' }}
+          justifyContent="space-between"
+          spacing={1.5}
+          sx={{ mb: 3 }}
+        >
+          <Box>
+            <Typography variant="h4" sx={{ fontWeight: 800, color: '#203449' }}>
+              {labels.title}
+            </Typography>
+            <Typography variant="body2" sx={{ color: 'text.secondary', mt: 0.5 }}>
+              {labels.description}
+            </Typography>
+          </Box>
+          {headerActions}
         </Stack>
-      </Stack>
+      )}
 
       <Menu
         anchorEl={periodAnchor}
@@ -746,7 +764,74 @@ export function AgencyEarningsView({ role = 'agency' }) {
         ))}
       </Menu>
 
-      {isError && !data ? (
+      {isNurse ? (
+        <WorkspaceContentCard>
+          {isError && !data ? (
+            <Alert severity="error">
+              {error?.data?.message || error?.error || `Could not load ${labels.title.toLowerCase()}`}
+            </Alert>
+          ) : isLoading || !data ? (
+            <Box sx={{ position: 'relative', minHeight: 320 }}>
+              <ModuleLoading overlay />
+            </Box>
+          ) : (
+            <Grid container spacing={3}>
+              {snapshotCards.map((card) => (
+                <Grid key={card.key} xs={12} sm={6} md={3}>
+                  <Card sx={{ p: 3, height: 1 }}>
+                    <Typography variant="subtitle2" sx={{ color: 'text.secondary' }}>
+                      {card.title}
+                    </Typography>
+                    {card.block.period ? (
+                      <Typography variant="caption" sx={{ color: 'text.disabled', display: 'block' }}>
+                        {card.block.period}
+                      </Typography>
+                    ) : null}
+                    <Typography variant="h4" sx={{ mt: 1 }}>
+                      {moneyLabel(card.block)}
+                    </Typography>
+                    <Typography variant="caption" sx={{ color: 'text.secondary' }}>
+                      {plural(card.block.bookings, 'shift')} · {fNumber(card.block.hours)}h
+                    </Typography>
+                  </Card>
+                </Grid>
+              ))}
+
+              {statCards.map((card) => (
+                <Grid key={card.title} xs={12} sm={6} md={3}>
+                  <AppWidgetSummary
+                    title={card.title}
+                    percent={card.percent}
+                    total={card.total}
+                    formatTotal={card.isCount ? fNumber : fCurrency}
+                    trendLabel="vs previous period"
+                    chart={{ series: [] }}
+                    sx={{ height: 1 }}
+                  />
+                </Grid>
+              ))}
+
+              <Grid xs={12} lg={8}>
+                {renderTrend}
+              </Grid>
+
+              <Grid xs={12} lg={4}>
+                {renderPaymentStatus}
+              </Grid>
+
+              <Grid xs={12} lg={topWorkers ? 8 : 12}>
+                {renderTable}
+              </Grid>
+
+              {topWorkers && (
+                <Grid xs={12} lg={4}>
+                  {renderTopWorkers}
+                </Grid>
+              )}
+            </Grid>
+          )}
+        </WorkspaceContentCard>
+      ) : isError && !data ? (
         <Alert severity="error">
           {error?.data?.message || error?.error || `Could not load ${labels.title.toLowerCase()}`}
         </Alert>

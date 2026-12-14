@@ -17,6 +17,8 @@ import { CustomBreadcrumbs } from 'src/components/custom-breadcrumbs';
 import { Iconify } from 'src/components/iconify';
 import { ModuleLoading } from 'src/components/loading-screen';
 import { TablePaginationCustom } from 'src/components/table';
+import { STAFF_PAGE_EYEBROW } from 'src/layouts/staff-page-eyebrows';
+import { isStaffMemberAccount } from 'src/sections/staff-member/profile/staff-member-profile-store';
 
 import { useGetFaqsQuery } from 'src/store/Reducer/faqs-api';
 
@@ -69,7 +71,12 @@ export function DashboardFaqsView() {
 
   return (
     <Box sx={{ px: { xs: 2, md: 6 }, pb: 5, pt: 3 }}>
-      <CustomBreadcrumbs heading="FAQs" links={[{ name: 'Dashboard', href: dashboardRoot || paths.dashboard.root }, { name: 'FAQs' }]} sx={{ mb: { xs: 3, md: 5 } }} />
+      <CustomBreadcrumbs
+        eyebrow={isStaffMemberAccount(user) ? STAFF_PAGE_EYEBROW.help : undefined}
+        heading="FAQs"
+        links={[{ name: 'Dashboard', href: dashboardRoot || paths.dashboard.root }, { name: 'FAQs' }]}
+        sx={{ mb: { xs: 3, md: 5 } }}
+      />
 
       <Stack spacing={1.5} sx={{ mb: 3 }}>
         <Typography variant="h5">Frequently asked questions</Typography>

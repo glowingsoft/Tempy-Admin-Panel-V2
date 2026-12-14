@@ -15,16 +15,33 @@ import { NavToggleButton } from '../components/nav-toggle-button';
 export function NavVertical({ sx, data, logoHref = '/', slots, isNavMini, layoutQuery, onToggleNav, ...other }) {
   const theme = useTheme();
 
+  const logoBorder = {
+    borderBottom: `1px solid var(--layout-nav-border-color, ${varAlpha(theme.vars.palette.grey['500Channel'], 0.12)})`,
+  };
+
   const renderNavVertical = (
     <>
       {slots?.topArea ?? (
-        <Box sx={{ pl: 3.5, pt: 2, pb: 2 }}>
+        <Box
+          sx={{
+            px: 2.5,
+            py: 2,
+            display: 'flex',
+            alignItems: 'center',
+            flexShrink: 0,
+            ...logoBorder,
+          }}
+        >
           <Logo href={logoHref} />
         </Box>
       )}
 
       <Scrollbar fillContent>
-        <NavSectionVertical data={data} sx={{ px: 2, flex: '1 1 auto' }} {...other} />
+        <NavSectionVertical
+          data={data}
+          sx={{ px: 2, pt: 1, pb: 3, flex: '1 1 auto' }}
+          {...other}
+        />
 
         {/* {slots?.bottomArea ?? <NavUpgrade />} */}
       </Scrollbar>
@@ -34,7 +51,17 @@ export function NavVertical({ sx, data, logoHref = '/', slots, isNavMini, layout
   const renderNavMini = (
     <>
       {slots?.topArea ?? (
-        <Box sx={{ display: 'flex', justifyContent: 'center', py: 2.5, px: 1 }}>
+        <Box
+          sx={{
+            display: 'flex',
+            justifyContent: 'center',
+            alignItems: 'center',
+            minHeight: 'var(--layout-header-desktop-height)',
+            px: 1,
+            flexShrink: 0,
+            ...logoBorder,
+          }}
+        >
           <Logo
             href={logoHref}
             width={40}

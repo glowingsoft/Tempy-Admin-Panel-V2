@@ -64,7 +64,6 @@ import {
 } from '../admin-org-profile-store';
 import { AdminTrustIdCard } from '../admin-trustid-card';
 
-// ----------------------------------------------------------------------
 
 const IMPERSONATE = {
   agencies: (row, ctx) => impersonateAgency({ agency: row, ...ctx }),
@@ -84,7 +83,6 @@ function asDisplayText(value) {
   return text === '[object Object]' ? '' : text;
 }
 
-/** Other-user GET /users/:id may omit email/phone/bank/docs/home address. */
 function asPrivateDisplayText(value) {
   const text = asDisplayText(value);
   return text || 'Not shared';
@@ -227,7 +225,6 @@ export function AdminOrgProfileView() {
 
   const record = useMemo(() => {
     const fromUsersApi = recordFromUserProfile(usersApiProfile) || {};
-    // Skip missing values so a later source can't blank out stats an earlier one returned.
     const merged = {
       ...withoutEmpty(stateRow),
       ...withoutEmpty(apiUser),

@@ -42,12 +42,12 @@ import {
 } from 'src/store/Reducer/home-care-company-bids-api';
 import { useGetNurseBidsQuery, useUpdateNurseBidMutation } from 'src/store/Reducer/nurse-bids-api';
 
-import { Label } from 'src/components/label';
 import { toast } from 'src/components/snackbar';
 import { Iconify } from 'src/components/iconify';
 import { Scrollbar } from 'src/components/scrollbar';
 import { ConfirmDialog } from 'src/components/custom-dialog';
 import { CustomBreadcrumbs } from 'src/components/custom-breadcrumbs';
+import { STAFF_PAGE_EYEBROW } from 'src/layouts/staff-page-eyebrows';
 import {
   rowInPage,
   TableHeadCustom,
@@ -434,22 +434,81 @@ export function AgencyBidsView({ mode = 'agency' }) {
     <>
       <DashboardContent maxWidth={false}>
         <CustomBreadcrumbs
-          heading="Bids"
+          eyebrow={isStaffMember ? STAFF_PAGE_EYEBROW.myBids : undefined}
+          heading={isStaffMember ? 'My bids' : 'Bids'}
+          description={
+            isStaffMember ? 'Track submitted bids and their outcomes.' : undefined
+          }
           links={[
             { name: 'Dashboard', href: dashboardRoot },
-            { name: 'Bids' },
+            { name: isStaffMember ? 'My bids' : 'Bids' },
           ]}
           sx={{ mb: { xs: 2, md: 3 } }}
         />
 
-        <Card sx={{ position: 'relative' }}>
-          <AgencyBidTableToolbar
-            filters={filters}
-            statusTabs={AGENCY_BID_TABS}
-            statusCounts={statusCounts}
-          />
+        <Box
+          sx={
+            isStaffMember
+              ? {
+                  bgcolor: 'common.white',
+                  borderRadius: 2,
+                  border: (theme) => `1px solid ${theme.vars.palette.divider}`,
+                  boxShadow: (theme) => theme.customShadows?.z1 || 'none',
+                  p: { xs: 2, md: 2.5 },
+                }
+              : undefined
+          }
+        >
+          {isStaffMember && (
+            <Box sx={{ mb: 2 }}>
+              <AgencyBidTableToolbar
+                filters={filters}
+                statusTabs={AGENCY_BID_TABS}
+                statusCounts={statusCounts}
+                embedded={false}
+              />
+            </Box>
+          )}
 
-          {isError && (
+          {isStaffMember && isError && (
+            <Stack spacing={1.5} sx={{ mb: 2 }}>
+              <Alert
+                severity="error"
+                action={
+                  <Button
+                    color="inherit"
+                    size="small"
+                    startIcon={<Iconify icon="eva:refresh-fill" width={16} />}
+                    onClick={() => refetch()}
+                  >
+                    Retry
+                  </Button>
+                }
+              >
+                {bidsError?.data?.message || 'Failed to load bids.'}
+              </Alert>
+            </Stack>
+          )}
+
+          <Card
+            sx={{
+              position: 'relative',
+              ...(isStaffMember && {
+                overflow: 'hidden',
+                boxShadow: 'none',
+                border: (theme) => `1px solid ${theme.vars.palette.divider}`,
+              }),
+            }}
+          >
+          {!isStaffMember && (
+            <AgencyBidTableToolbar
+              filters={filters}
+              statusTabs={AGENCY_BID_TABS}
+              statusCounts={statusCounts}
+            />
+          )}
+
+          {!isStaffMember && isError && (
             <Stack spacing={1.5} sx={{ px: 2.5, pb: 2 }}>
               <Alert
                 severity="error"
@@ -471,7 +530,7 @@ export function AgencyBidsView({ mode = 'agency' }) {
 
           <Box sx={{ position: 'relative' }}>
             <Scrollbar>
-              <Table sx={{ minWidth: 960 }}>
+              <Table size={isStaffMember ? 'small' : undefined} sx={{ minWidth: 960 }}>
                 <TableHeadCustom headLabel={TABLE_HEAD} />
 
                 <TableBody>
@@ -567,10 +626,23 @@ export function AgencyBidsView({ mode = 'agency' }) {
                             {bid.schedule || '—'}
                           </Typography>
                         </TableCell>
-                        <TableCell sx={{ maxWidth: 200 }}>
-                          <Typography variant="body2" color="text.secondary" sx={{ whiteSpace: 'normal' }}>
-                            {bid.address || '—'}
-                          </Typography>
+                        <TableCell sx={{ maxWidth: 180 }}>
+                          {bid.address ? (
+                            <Tooltip title={bid.address} arrow>
+                              <Typography
+                                variant="body2"
+                                color="text.secondary"
+                                noWrap
+                                sx={{ maxWidth: 180, cursor: 'default' }}
+                              >
+                                {bid.address}
+                              </Typography>
+                            </Tooltip>
+                          ) : (
+                            <Typography variant="body2" color="text.secondary">
+                              —
+                            </Typography>
+                          )}
                         </TableCell>
                         <TableCell>
                           <Typography variant="body2">{bid.careHome}</Typography>
@@ -588,12 +660,11 @@ export function AgencyBidsView({ mode = 'agency' }) {
                             )}
                         </TableCell>
                         <TableCell>
-                          <Label
+                          <Chip
+                            size="small"
+                            label={STATUS_LABEL[normalizeAgencyBidStatus(bid.status)] || bid.status}
                             color={STATUS_COLOR[normalizeAgencyBidStatus(bid.status)] || 'default'}
-                            variant="soft"
-                          >
-                            {STATUS_LABEL[normalizeAgencyBidStatus(bid.status)] || bid.status}
-                          </Label>
+                          />
                           {bid.status === 'pending' && (
                             <Typography
                               variant="caption"
@@ -664,7 +735,8 @@ export function AgencyBidsView({ mode = 'agency' }) {
             onPageChange={table.onChangePage}
             onRowsPerPageChange={table.onChangeRowsPerPage}
           />
-        </Card>
+          </Card>
+        </Box>
       </DashboardContent>
 
       <AgencyBidDetailDialog

@@ -16,6 +16,8 @@ import { DashboardContent } from 'src/layouts/dashboard';
 
 import { Iconify } from 'src/components/iconify';
 import { CustomBreadcrumbs } from 'src/components/custom-breadcrumbs';
+import { WorkspaceContentCard } from 'src/components/workspace-content-card';
+import { STAFF_PAGE_EYEBROW } from 'src/layouts/staff-page-eyebrows';
 
 import { AccountGeneral } from '../account-general';
 import { AccountChangePassword } from '../account-change-password';
@@ -26,7 +28,6 @@ import { StaffMemberVerificationForm } from 'src/sections/staff-member/profile/s
 import { isSupplierRole } from 'src/sections/job-roles/supplier-job-roles-utils';
 import { SupplierJobRolesForm } from 'src/sections/job-roles/supplier-job-roles-form';
 
-// ----------------------------------------------------------------------
 
 const BASE_TABS = [
   { value: 'general', label: 'General', icon: <Iconify icon="solar:user-id-bold" width={24} /> },
@@ -63,7 +64,6 @@ const JOB_TYPES_TAB = {
 
 const DEEP_LINK_TABS = ['certificates', 'professional', 'verification', JOB_TYPES_TAB.value];
 
-// ----------------------------------------------------------------------
 
 export function AccountView() {
   const [searchParams, setSearchParams] = useSearchParams();
@@ -80,19 +80,16 @@ export function AccountView() {
     ...BASE_TABS.slice(1),
   ];
 
-  // Deep-link (?tab=verification from "Verify now") — only when the URL tab changes.
   useEffect(() => {
     if (!requestedTab || tabs.value === requestedTab) return;
     if (tabItems.some((tab) => tab.value === requestedTab)) {
       tabs.setValue(requestedTab);
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- only react to URL tab changes
   }, [requestedTab]);
 
   const handleTabChange = useCallback(
     (_event, newValue) => {
       tabs.setValue(newValue);
-      // Keep URL in sync so Verify-now deep link (?tab=verification) does not lock other tabs.
       setSearchParams(
         (prev) => {
           const next = new URLSearchParams(prev);
@@ -106,40 +103,80 @@ export function AccountView() {
     [setSearchParams, tabs]
   );
 
-  // A deep-linked tab this account doesn't have (e.g. ?tab=jobTypes for a customer) falls back to General.
   const activeTab = tabItems.some((tab) => tab.value === tabs.value) ? tabs.value : 'general';
   const dashboardHref = getDashboardRootPath(
     user?.permission,
     user?.accountState?.accountType || user?.accountType
   );
+  const staffHeading =
+    activeTab === 'verification'
+      ? 'Verification'
+      : activeTab === 'professional'
+        ? 'Professional'
+        : activeTab === 'certificates'
+          ? 'Certificates'
+          : 'My profile';
 
   return (
     <DashboardContent>
       <CustomBreadcrumbs
-        heading="Profile"
-        links={[{ name: 'Dashboard', href: dashboardHref || paths.dashboard.root }, { name: 'Profile' }]}
+        eyebrow={
+          staffProfile
+            ? activeTab === 'verification'
+              ? STAFF_PAGE_EYEBROW.verification
+              : STAFF_PAGE_EYEBROW.profile
+            : undefined
+        }
+        heading={staffProfile ? staffHeading : 'Profile'}
+        description={
+          staffProfile
+            ? activeTab === 'verification'
+              ? 'Complete Right to Work and DBS checks to bid on shifts.'
+              : 'Manage your personal details and account settings.'
+            : undefined
+        }
+        links={[
+          { name: 'Dashboard', href: dashboardHref || paths.dashboard.root },
+          { name: staffProfile ? staffHeading : 'Profile' },
+        ]}
         sx={{ mb: { xs: 3, md: 5 } }}
       />
 
-      <Tabs value={activeTab} onChange={handleTabChange} sx={{ mb: { xs: 3, md: 5 } }}>
-        {tabItems.map((tab) => (
-          <Tab key={tab.value} label={tab.label} icon={tab.icon} value={tab.value} />
-        ))}
-      </Tabs>
+      {staffProfile ? (
+        <WorkspaceContentCard>
+          <Tabs value={activeTab} onChange={handleTabChange} sx={{ mb: { xs: 3, md: 5 } }}>
+            {tabItems.map((tab) => (
+              <Tab key={tab.value} label={tab.label} icon={tab.icon} value={tab.value} />
+            ))}
+          </Tabs>
 
-      {activeTab === 'general' && <AccountGeneral />}
+          {activeTab === 'general' && <AccountGeneral />}
 
-      {activeTab === 'professional' && staffProfile && <StaffMemberProfessionalForm />}
+          {activeTab === 'professional' && <StaffMemberProfessionalForm />}
 
-      {activeTab === 'certificates' && staffProfile && <StaffMemberCertificatesForm />}
+          {activeTab === 'certificates' && <StaffMemberCertificatesForm />}
 
-      {activeTab === 'verification' && staffProfile && <StaffMemberVerificationForm />}
+          {activeTab === 'verification' && <StaffMemberVerificationForm />}
 
-      {activeTab === JOB_TYPES_TAB.value && supplierProfile && (
-        <SupplierJobRolesForm role={dashboardRole} />
+          {activeTab === 'changePassword' && <AccountChangePassword />}
+        </WorkspaceContentCard>
+      ) : (
+        <>
+          <Tabs value={activeTab} onChange={handleTabChange} sx={{ mb: { xs: 3, md: 5 } }}>
+            {tabItems.map((tab) => (
+              <Tab key={tab.value} label={tab.label} icon={tab.icon} value={tab.value} />
+            ))}
+          </Tabs>
+
+          {activeTab === 'general' && <AccountGeneral />}
+
+          {activeTab === JOB_TYPES_TAB.value && supplierProfile && (
+            <SupplierJobRolesForm role={dashboardRole} />
+          )}
+
+          {activeTab === 'changePassword' && <AccountChangePassword />}
+        </>
       )}
-
-      {activeTab === 'changePassword' && <AccountChangePassword />}
     </DashboardContent>
   );
 }

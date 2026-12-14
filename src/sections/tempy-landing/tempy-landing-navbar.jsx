@@ -18,7 +18,6 @@ import { TempyLandingContainer } from './tempy-landing-section';
 import { LANDING_NAV_LINKS, scrollToLandingSection } from './tempy-landing-nav-utils';
 import { LANDING_COLORS, LANDING_SHADOWS, LANDING_NAV_HEIGHT } from './tempy-landing-theme';
 
-// text-sm font-semibold text-slate-600 hover:text-tempy-blue
 const linkSx = {
   fontSize: 14,
   lineHeight: '20px',
@@ -96,7 +95,6 @@ export function TempyLandingNavbar() {
         py: { xs: 0.5, sm: 0.75 },
         display: 'flex',
         alignItems: 'center',
-        // border-b border-slate-100 bg-white/95 backdrop-blur
         bgcolor: 'rgba(255, 255, 255, 0.95)',
         backdropFilter: 'blur(8px)',
         borderBottom: `1px solid ${LANDING_COLORS.slate100}`,

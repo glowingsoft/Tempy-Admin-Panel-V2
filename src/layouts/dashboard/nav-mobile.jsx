@@ -39,13 +39,22 @@ export function NavMobile({ data, logoHref = '/', open, onClose, slots, sx, ...o
       }}
     >
       {slots?.topArea ?? (
-        <Box sx={{ pl: 3.5, pt: 2.5, pb: 1 }}>
+        <Box
+          sx={{
+            px: 2.5,
+            py: 2,
+            display: 'flex',
+            alignItems: 'center',
+            flexShrink: 0,
+            borderBottom: (theme) => `1px solid ${theme.vars.palette.divider}`,
+          }}
+        >
           <Logo href={logoHref} />
         </Box>
       )}
 
       <Scrollbar fillContent>
-        <NavSectionVertical data={data} sx={{ px: 2, flex: '1 1 auto' }} {...other} />
+        <NavSectionVertical data={data} sx={{ px: 2, pt: 1, pb: 3, flex: '1 1 auto' }} {...other} />
         {/* <NavUpgrade /> */}
       </Scrollbar>
 

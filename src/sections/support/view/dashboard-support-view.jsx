@@ -25,6 +25,8 @@ import { Iconify } from 'src/components/iconify';
 import { Label } from 'src/components/label';
 import { toast } from 'src/components/snackbar';
 import { ModuleLoading } from 'src/components/loading-screen';
+import { STAFF_PAGE_EYEBROW } from 'src/layouts/staff-page-eyebrows';
+import { isStaffMemberAccount } from 'src/sections/staff-member/profile/staff-member-profile-store';
 import { fDateTime } from 'src/utils/format-time';
 
 import {
@@ -121,6 +123,7 @@ export function DashboardSupportView() {
   return (
     <Box sx={{ px: { xs: 2, md: 6 }, pb: 5, pt: 3 }}>
       <CustomBreadcrumbs
+        eyebrow={isStaffMemberAccount(user) ? STAFF_PAGE_EYEBROW.help : undefined}
         heading="Support"
         links={[
           { name: 'Dashboard', href: dashboardRoot || paths.dashboard.root },

@@ -12,6 +12,8 @@ export function CustomBreadcrumbs({
   links = [],
   action,
   heading,
+  eyebrow,
+  description,
   moreLink,
   activeLast,
   slotProps,
@@ -22,9 +24,38 @@ export function CustomBreadcrumbs({
   const lastLink = safeLinks[safeLinks.length - 1]?.name;
 
   const renderHeading = (
-    <Typography variant="h4" sx={{ mb: 2, overflowWrap: 'anywhere', ...slotProps?.heading }}>
-      {heading}
-    </Typography>
+    <Box sx={{ mb: 2 }}>
+      {eyebrow ? (
+        <Typography
+          variant="overline"
+          sx={{
+            display: 'block',
+            color: 'primary.main',
+            fontWeight: 800,
+            letterSpacing: 1.2,
+            lineHeight: 1.2,
+            mb: 0.75,
+            ...slotProps?.eyebrow,
+          }}
+        >
+          {eyebrow}
+        </Typography>
+      ) : null}
+      <Typography
+        variant="h4"
+        sx={{ fontWeight: 800, color: '#203449', overflowWrap: 'anywhere', ...slotProps?.heading }}
+      >
+        {heading}
+      </Typography>
+      {description ? (
+        <Typography
+          variant="body2"
+          sx={{ color: 'text.secondary', mt: 0.75, ...slotProps?.description }}
+        >
+          {description}
+        </Typography>
+      ) : null}
+    </Box>
   );
 
   const renderLinks = (
@@ -66,7 +97,7 @@ export function CustomBreadcrumbs({
   );
 
   return (
-    <Stack spacing={2} sx={sx}>
+    <Stack spacing={2} sx={{ pt: eyebrow ? { xs: 1, md: 1.5 } : 0, ...sx }}>
       <Stack
         direction={{ xs: 'column', sm: 'row' }}
         alignItems={{ xs: 'stretch', sm: 'center' }}

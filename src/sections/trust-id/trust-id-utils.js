@@ -222,7 +222,6 @@ export function canAdminDownloadReport(check) {
  */
 export function canAdminSubmitDbs(check) {
   if (isManualTrustIdCheck(check)) return false;
-  // TrustID container proves the worker actually opened / ran the check.
   if (!check?.containerId) return false;
 
   const status = String(check?.status || '')

@@ -111,10 +111,7 @@ function readCountBucket(counts, key) {
   };
 }
 
-/**
- * Map GET /admin/gocardless/payouts (?status=&page=&limit=).
- * Returns rows + pagination meta + status counts from `meta.counts`.
- */
+
 export function extractAdminPayouts(response) {
   const data = asObject(response?.data);
   const metaSource = asObject(response?.meta ?? data.meta);

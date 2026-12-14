@@ -30,6 +30,8 @@ import { Iconify } from 'src/components/iconify';
 import { Scrollbar } from 'src/components/scrollbar';
 import { CustomBreadcrumbs } from 'src/components/custom-breadcrumbs';
 import { TablePaginationCustom, useTable } from 'src/components/table';
+import { STAFF_PAGE_EYEBROW } from 'src/layouts/staff-page-eyebrows';
+import { isStaffMemberAccount } from 'src/sections/staff-member/profile/staff-member-profile-store';
 
 import {
   useGetPermanentHiresQuery,
@@ -80,7 +82,13 @@ export function PermanentHiresView() {
   return (
     <DashboardContent maxWidth={false}>
       <CustomBreadcrumbs
+        eyebrow={isStaffMemberAccount(user) ? STAFF_PAGE_EYEBROW.hiring : undefined}
         heading="Hiring and Onboarding"
+        description={
+          isStaffMemberAccount(user)
+            ? 'Permanent hire requests and onboarding status.'
+            : undefined
+        }
         links={[
           {
             name: 'Dashboard',
@@ -130,16 +138,16 @@ export function PermanentHiresView() {
         </Alert>
       )}
 
-      <Card>
+      <Card sx={{ overflow: 'hidden' }}>
         <Scrollbar>
-          <Table size="small" sx={{ minWidth: 800 }}>
+          <Table size="small" sx={{ minWidth: 720, width: 1, tableLayout: 'fixed' }}>
             <TableHead>
               <TableRow>
-                <TableCell>Worker</TableCell>
-                <TableCell>{isCareHome ? 'Agency' : 'Care home'}</TableCell>
-                <TableCell>Shifts</TableCell>
-                <TableCell>Status</TableCell>
-                <TableCell align="right" sx={{ width: 160 }}>
+                <TableCell sx={{ width: '26%' }}>Worker</TableCell>
+                <TableCell sx={{ width: '26%' }}>{isCareHome ? 'Agency' : 'Care home'}</TableCell>
+                <TableCell sx={{ width: '12%' }}>Shifts</TableCell>
+                <TableCell sx={{ width: '18%' }}>Status</TableCell>
+                <TableCell align="right" sx={{ width: '18%' }}>
                   Action
                 </TableCell>
               </TableRow>
@@ -152,17 +160,21 @@ export function PermanentHiresView() {
                 return (
                   <TableRow key={row.id} hover>
                     <TableCell>
-                      <Typography variant="subtitle2">{row.worker.name}</Typography>
-                      <Typography variant="caption" color="text.secondary">
+                      <Typography variant="subtitle2" noWrap>
+                        {row.worker.name}
+                      </Typography>
+                      <Typography variant="caption" color="text.secondary" noWrap display="block">
                         {row.createdAt ? `Requested ${fDate(row.createdAt)}` : ''}
                       </Typography>
                     </TableCell>
                     <TableCell>
-                      {isCareHome
-                        ? row.supplierType === 'nurse'
-                          ? 'Solo nurse'
-                          : row.supplier.name
-                        : row.customer.name}
+                      <Typography variant="body2" noWrap>
+                        {isCareHome
+                          ? row.supplierType === 'nurse'
+                            ? 'Solo nurse'
+                            : row.supplier.name
+                          : row.customer.name}
+                      </Typography>
                     </TableCell>
                     <TableCell>{row.shiftsWorked}</TableCell>
                     <TableCell>

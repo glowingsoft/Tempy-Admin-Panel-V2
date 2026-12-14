@@ -9,12 +9,7 @@ import { Iconify } from 'src/components/iconify';
 
 import { isTrustIdCleared, pickTrustIdFromUser } from 'src/sections/trust-id/trust-id-utils';
 
-// ----------------------------------------------------------------------
 
-/**
- * Dashboard banner while TrustID is not cleared.
- * Uses `accountState.verificationStatus.trustId` from login/profile — no extra API call.
- */
 export function StaffMemberTrustIdBanner() {
   const { user } = useSelector((state) => state.user);
   const trustId = pickTrustIdFromUser(user);
