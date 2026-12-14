@@ -1,13 +1,12 @@
 import { useMemo } from 'react';
 
 import Alert from '@mui/material/Alert';
-import Stack from '@mui/material/Stack';
 import Grid from '@mui/material/Unstable_Grid2';
-import Typography from '@mui/material/Typography';
 
 import { paths } from 'src/routes/paths';
 
 import { DashboardContent } from 'src/layouts/dashboard';
+import { STAFF_PAGE_EYEBROW } from 'src/layouts/staff-page-eyebrows';
 
 import { useSelector } from 'react-redux';
 
@@ -26,6 +25,8 @@ import {
   withDashboardLinks,
 } from 'src/sections/dashboard/dashboard-links';
 import { ModuleLoading } from 'src/components/loading-screen';
+import { WorkspaceContentCard } from 'src/components/workspace-content-card';
+import { WorkspacePageHeader } from 'src/components/workspace-page-header';
 
 
 const MODULES = [
@@ -98,11 +99,13 @@ export function LocalAuthorityDashboardView() {
 
   return (
     <DashboardContent maxWidth="xl">
-      <Typography variant="h4" sx={{ mb: 3 }}>
-        Local Authority Dashboard
-      </Typography>
+      <WorkspacePageHeader
+        eyebrow={STAFF_PAGE_EYEBROW.dashboard}
+        title="Dashboard"
+        description="Your shifts, staff and jobs at a glance."
+      />
 
-
+      <WorkspaceContentCard>
       {isLoading ? (
         <ModuleLoading />
       ) : isError ? (
@@ -174,6 +177,7 @@ export function LocalAuthorityDashboardView() {
 
         </Grid>
       )}
+      </WorkspaceContentCard>
     </DashboardContent>
   );
 }
