@@ -8,6 +8,7 @@ import { fNumber } from 'src/utils/format-number';
 import { RouterLink } from 'src/routes/components';
 
 import { Iconify } from 'src/components/iconify';
+import { WORKSPACE_CHILD_BG } from 'src/layouts/staff-page-eyebrows';
 import { varAlpha } from 'src/theme/styles';
 
 // ----------------------------------------------------------------------
@@ -35,7 +36,9 @@ export function DashboardStatCard({ title, total, icon, color = 'primary', href,
         overflow: 'hidden',
         position: 'relative',
         borderRadius: 3,
-        boxShadow: theme.customShadows.card,
+        bgcolor: WORKSPACE_CHILD_BG,
+        boxShadow: 'none',
+        border: (t) => `1px solid ${t.vars.palette.divider}`,
         textDecoration: 'none',
         color: 'inherit',
         display: 'block',

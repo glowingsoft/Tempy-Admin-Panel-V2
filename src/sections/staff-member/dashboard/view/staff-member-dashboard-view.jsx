@@ -29,7 +29,7 @@ import {
 import { ModuleLoading } from 'src/components/loading-screen';
 import { WorkspaceContentCard } from 'src/components/workspace-content-card';
 import { WorkspacePageHeader } from 'src/components/workspace-page-header';
-import { STAFF_PAGE_EYEBROW, WORKSPACE_CHILD_BG } from 'src/layouts/staff-page-eyebrows';
+import { STAFF_PAGE_EYEBROW } from 'src/layouts/staff-page-eyebrows';
 import { StaffMemberTrustIdBanner } from '../staff-member-trustid-banner';
 
 
@@ -114,7 +114,6 @@ export function StaffMemberDashboardView() {
                 title={`Welcome back 👋\n${displayName}`}
                 description="Here's what's happening with your shifts and jobs today."
                 stats={dashboard.stats}
-                statCardSx={{ bgcolor: WORKSPACE_CHILD_BG, boxShadow: 'none' }}
               />
             </Grid>
 

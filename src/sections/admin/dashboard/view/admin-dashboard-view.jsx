@@ -3,11 +3,11 @@ import { useMemo } from 'react';
 import Alert from '@mui/material/Alert';
 import { useTheme } from '@mui/material/styles';
 import Grid from '@mui/material/Unstable_Grid2';
-import Typography from '@mui/material/Typography';
 
 import { paths } from 'src/routes/paths';
 
 import { DashboardContent } from 'src/layouts/dashboard';
+import { STAFF_PAGE_EYEBROW } from 'src/layouts/staff-page-eyebrows';
 
 import { useSelector } from 'react-redux';
 
@@ -36,6 +36,8 @@ import { AdminRegionalHeatMap } from '../admin-regional-heat-map';
 import { AdminFinanceByOrg } from '../admin-finance-by-org';
 import { AdminAllegationsOverview } from 'src/sections/admin/allegations/admin-allegations-overview';
 import { ModuleLoading } from 'src/components/loading-screen';
+import { WorkspaceContentCard } from 'src/components/workspace-content-card';
+import { WorkspacePageHeader } from 'src/components/workspace-page-header';
 
 const EMPTY_DASHBOARD = {
   stats: [],
@@ -79,10 +81,13 @@ export function AdminDashboardView() {
       maxWidth="xl"
       sx={{ minWidth: 0, overflowX: 'hidden', width: 1 }}
     >
-      <Typography variant="h4" sx={{ mb: { xs: 3, md: 5 } }}>
-        Admin Dashboard
-      </Typography>
+      <WorkspacePageHeader
+        eyebrow={STAFF_PAGE_EYEBROW.dashboard}
+        title="Dashboard"
+        description="Platform overview at a glance."
+      />
 
+      <WorkspaceContentCard>
       {isLoading ? (
         <ModuleLoading />
       ) : isError ? (
@@ -279,6 +284,7 @@ export function AdminDashboardView() {
           </Grid>
         </Grid>
       )}
+      </WorkspaceContentCard>
     </DashboardContent>
   );
 }
