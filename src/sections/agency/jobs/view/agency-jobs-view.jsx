@@ -33,6 +33,8 @@ import { toast } from 'src/components/snackbar';
 import { Iconify } from 'src/components/iconify';
 import { ModuleLoading } from 'src/components/loading-screen';
 import { ConfirmDialog } from 'src/components/custom-dialog';
+import { WorkspacePageHeader } from 'src/components/workspace-page-header';
+import { STAFF_PAGE_EYEBROW } from 'src/layouts/staff-page-eyebrows';
 import {
   getStatusTabButtonSx,
   getStatusTabChipSx,
@@ -317,7 +319,7 @@ export function AgencyJobsView({ mode = 'agency' }) {
       : isHomeCareCompany
         ? 'home-care-company-jobs'
         : 'agency-jobs',
-    'grid'
+    isStaffMember ? 'list' : 'grid'
   );
   const [viewMode, setViewMode] = useState(storedViewMode);
   const [bidJob, setBidJob] = useState(null);
@@ -1135,10 +1137,7 @@ export function AgencyJobsView({ mode = 'agency' }) {
     [jobs, page, rowsPerPage]
   );
 
-  /**
-   * Active-tab only: if list cap missed a shift bid, fetch that shift from API
-   * so Assign / Reassign card state stays correct. Skip Find Jobs (new) to avoid spam.
-   */
+
   const missingBidHydrateRef = useRef(new Set());
   useEffect(() => {
     if (!scopeUserId || tabs.value !== 'active') return undefined;
@@ -2180,77 +2179,108 @@ export function AgencyJobsView({ mode = 'agency' }) {
     );
   }
 
+  const viewModeToggle = (
+    <ToggleButtonGroup
+      exclusive
+      size="small"
+      value={viewMode}
+      onChange={handleViewModeChange}
+      sx={{
+        alignSelf: { xs: 'flex-start', sm: 'center' },
+        '& .MuiToggleButton-root': {
+          px: { xs: 1, sm: 1.25 },
+          py: 0.75,
+          borderColor: 'divider',
+          '&.Mui-selected': {
+            bgcolor: 'primary.lighter',
+            color: 'primary.main',
+          },
+        },
+      }}
+    >
+      <Tooltip title="List view">
+        <ToggleButton value="list" aria-label="List view">
+          <Iconify icon="solar:list-bold" width={18} />
+        </ToggleButton>
+      </Tooltip>
+      <Tooltip title="Grid view">
+        <ToggleButton value="grid" aria-label="Grid view">
+          <Iconify icon="solar:widget-5-bold" width={18} />
+        </ToggleButton>
+      </Tooltip>
+      <Tooltip title="Calendar view">
+        <ToggleButton
+          value="calendar"
+          aria-label="Calendar view"
+          onClick={() => handleViewModeChange(null, 'calendar')}
+        >
+          <Iconify icon="solar:calendar-bold" width={18} />
+        </ToggleButton>
+      </Tooltip>
+      <Tooltip title="Map view">
+        <ToggleButton
+          value="map"
+          aria-label="Map view"
+          onClick={() => handleViewModeChange(null, 'map')}
+        >
+          <Iconify icon="solar:map-point-bold" width={18} />
+        </ToggleButton>
+      </Tooltip>
+    </ToggleButtonGroup>
+  );
+
   return (
     <DashboardContent maxWidth="xl">
-      <Stack
-        direction={{ xs: 'column', sm: 'row' }}
-        alignItems={{ xs: 'stretch', sm: 'center' }}
-        justifyContent="space-between"
-        spacing={1.5}
-        sx={{ mb: 3 }}
-      >
-        <Stack direction="row" alignItems="center" spacing={1} sx={{ minWidth: 0 }}>
-          <Box
-            component={RouterLink}
-            href={jobsRootPath}
-            sx={{ display: 'flex', alignItems: 'center', color: 'text.primary', textDecoration: 'none' }}
-          >
-            <Iconify icon="eva:arrow-back-fill" width={24} />
-          </Box>
-          <Typography variant="h4" sx={{ fontWeight: 700 }}>
-            {isStaffMember ? 'Jobs' : 'Jobs'}
-          </Typography>
-        </Stack>
-
-        <ToggleButtonGroup
-          exclusive
-          size="small"
-          value={viewMode}
-          onChange={handleViewModeChange}
-          sx={{
-            alignSelf: { xs: 'flex-start', sm: 'center' },
-            '& .MuiToggleButton-root': {
-              px: { xs: 1, sm: 1.25 },
-              py: 0.75,
-              borderColor: 'divider',
-              '&.Mui-selected': {
-                bgcolor: 'primary.lighter',
-                color: 'primary.main',
-              },
-            },
-          }}
+      {isStaffMember ? (
+        <WorkspacePageHeader
+          eyebrow={STAFF_PAGE_EYEBROW.findShifts}
+          title="Find shifts"
+          description="Browse shifts that match your roles and location preferences."
+          action={viewModeToggle}
+        />
+      ) : (
+        <Stack
+          direction={{ xs: 'column', sm: 'row' }}
+          alignItems={{ xs: 'stretch', sm: 'center' }}
+          justifyContent="space-between"
+          spacing={1.5}
+          sx={{ mb: 3 }}
         >
-          <Tooltip title="Grid view">
-            <ToggleButton value="grid" aria-label="Grid view">
-              <Iconify icon="solar:widget-5-bold" width={18} />
-            </ToggleButton>
-          </Tooltip>
-          <Tooltip title="List view">
-            <ToggleButton value="list" aria-label="List view">
-              <Iconify icon="solar:list-bold" width={18} />
-            </ToggleButton>
-          </Tooltip>
-          <Tooltip title="Calendar view">
-            <ToggleButton
-              value="calendar"
-              aria-label="Calendar view"
-              onClick={() => handleViewModeChange(null, 'calendar')}
+          <Stack direction="row" alignItems="center" spacing={1} sx={{ minWidth: 0 }}>
+            <Box
+              component={RouterLink}
+              href={jobsRootPath}
+              sx={{
+                display: 'flex',
+                alignItems: 'center',
+                color: 'text.primary',
+                textDecoration: 'none',
+              }}
             >
-              <Iconify icon="solar:calendar-bold" width={18} />
-            </ToggleButton>
-          </Tooltip>
-          <Tooltip title="Map view">
-            <ToggleButton
-              value="map"
-              aria-label="Map view"
-              onClick={() => handleViewModeChange(null, 'map')}
-            >
-              <Iconify icon="solar:map-point-bold" width={18} />
-            </ToggleButton>
-          </Tooltip>
-        </ToggleButtonGroup>
-      </Stack>
+              <Iconify icon="eva:arrow-back-fill" width={24} />
+            </Box>
+            <Typography variant="h4" sx={{ fontWeight: 800, color: '#203449' }}>
+              Jobs
+            </Typography>
+          </Stack>
 
+          {viewModeToggle}
+        </Stack>
+      )}
+
+      <Box
+        sx={
+          isStaffMember
+            ? {
+                bgcolor: 'common.white',
+                borderRadius: 2,
+                border: (theme) => `1px solid ${theme.vars.palette.divider}`,
+                boxShadow: (theme) => theme.customShadows?.z1 || 'none',
+                p: { xs: 2, md: 3 },
+              }
+            : undefined
+        }
+      >
       {jobsError && (
         <Alert
           severity="error"
@@ -2662,6 +2692,8 @@ export function AgencyJobsView({ mode = 'agency' }) {
           </LoadingButton>
         }
       />
+
+      </Box>
 
       {isSupplierJobs && (
         <SupplierJobDetailsDialog

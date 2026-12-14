@@ -33,6 +33,7 @@ import { hasAttendanceRecord } from 'src/sections/staff-member/jobs/nurse-checki
 import { buildMapsUrl } from './agency-job-care-details-store';
 import { PostedByProfileDialog } from './posted-by-profile-dialog';
 import { toast } from 'src/components/snackbar';
+import { WORKSPACE_CHILD_BG } from 'src/layouts/staff-page-eyebrows';
 
 
 function isCompletedWorkJob(job) {
@@ -1101,6 +1102,8 @@ export function AgencyFindJobCard({
       allowedPersons ? `${allowedPersons} staff` : null,
     ].filter(Boolean);
 
+    const staffInnerBg = mode === 'staffMember' ? WORKSPACE_CHILD_BG : 'background.paper';
+
     return (
       <Card
         onClick={handleCardClick}
@@ -1109,7 +1112,7 @@ export function AgencyFindJobCard({
           borderRadius: 2,
           border: (theme) => `1px solid ${theme.vars.palette.divider}`,
           boxShadow: 'none',
-          bgcolor: 'background.paper',
+          bgcolor: staffInnerBg,
           display: 'grid',
           gridTemplateColumns: {
             xs: '1fr',
@@ -1128,7 +1131,7 @@ export function AgencyFindJobCard({
                 '&:hover': {
                   borderColor: 'primary.light',
                   boxShadow: (theme) => theme.customShadows?.z8 || theme.shadows[4],
-                  bgcolor: 'background.neutral',
+                  bgcolor: mode === 'staffMember' ? WORKSPACE_CHILD_BG : 'background.neutral',
                 },
               }
             : null),
@@ -1337,6 +1340,7 @@ export function AgencyFindJobCard({
         display: 'flex',
         flexDirection: 'column',
         borderRadius: 2,
+        bgcolor: mode === 'staffMember' ? WORKSPACE_CHILD_BG : 'background.paper',
         boxShadow: '0 2px 12px rgba(99, 115, 129, 0.1)',
         ...(onOpenJob
           ? {
@@ -1347,7 +1351,7 @@ export function AgencyFindJobCard({
         ...(job.requestFromCareHome && {
           border: '1px solid',
           borderColor: 'warning.main',
-          bgcolor: 'background.paper',
+          bgcolor: mode === 'staffMember' ? WORKSPACE_CHILD_BG : 'background.paper',
           boxShadow: '0 4px 16px rgba(255, 171, 0, 0.14)',
         }),
       }}

@@ -55,7 +55,6 @@ import {
   formatTrustIdDateTime,
 } from 'src/sections/trust-id/trust-id-utils';
 
-// ----------------------------------------------------------------------
 
 const RTW_OUTCOMES = [
   { value: 'continuous', label: 'Continuous' },
@@ -192,7 +191,6 @@ export function AdminTrustIdCard({ userId }) {
     try {
       const response = await sendCheck(userId).unwrap();
       toast.success(pickApiToastMessage(response, 'TrustID link sent'));
-      // invalidatesTags refetches TrustID status — no extra user/profile calls
     } catch (err) {
       toast.error(handleApiError(err) || 'Could not send TrustID link');
     }
@@ -273,7 +271,6 @@ export function AdminTrustIdCard({ userId }) {
       setDbsCheck(null);
       setDbsConsent(false);
     } catch (err) {
-      // Surface BE copy as-is (e.g. 409 "The worker has not started this verification yet.")
       toast.error(handleApiError(err) || err?.data?.message || 'Could not submit DBS');
       setDbsCheck(null);
       setDbsConsent(false);
@@ -305,7 +302,6 @@ export function AdminTrustIdCard({ userId }) {
       const response = await recordManual({ userId, ...body }).unwrap();
       toast.success(response?.message || pickApiToastMessage(response, 'Verification result recorded.'));
       setManualOpen(false);
-      // Cache patched in mutation onQueryStarted; invalidatesTags refreshes list.
     } catch (err) {
       toast.error(handleApiError(err) || 'Could not record manual result');
     }

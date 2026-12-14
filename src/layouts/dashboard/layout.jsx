@@ -176,7 +176,8 @@ export function DashboardLayout({ sx, children, data }) {
           headerSection={
             <HeaderBase
               layoutQuery={layoutQuery}
-              disableElevation={isNavVertical}
+              disableElevation
+              disableOffset
               onOpenNav={mobileNavOpen.onTrue}
               data={{
                 nav: navData,
@@ -197,6 +198,15 @@ export function DashboardLayout({ sx, children, data }) {
                   Number(user?.permission) === 8,
                 contacts: false,
               }}
+              sx={{
+                bgcolor: 'common.white',
+                color: '#203449',
+                borderBottom: '1px solid var(--layout-nav-border-color)',
+                boxShadow: 'none',
+                [`& .${iconButtonClasses.root}`]: {
+                  color: '#203449',
+                },
+              }}
               slots={{
                 topArea: <ImpersonationBanner />,
                 bottomArea: isNavHorizontal ? <NavHorizontal data={navData} layoutQuery={layoutQuery} cssVars={navColorVars.section} /> : null,
@@ -204,16 +214,21 @@ export function DashboardLayout({ sx, children, data }) {
               slotProps={{
                 toolbar: {
                   sx: {
+                    bgcolor: 'common.white',
+                    color: '#203449',
                     [`& [data-slot="logo"]`]: {
                       display: 'none',
                     },
                     [`& [data-area="right"]`]: {
                       gap: { xs: 0, sm: 0.75 },
                     },
+                    [`& .${iconButtonClasses.root}`]: {
+                      color: '#203449',
+                    },
                     ...(isNavHorizontal && {
                       bgcolor: 'var(--layout-nav-bg)',
                       [`& .${iconButtonClasses.root}`]: {
-                        color: 'var(--layout-nav-text-secondary-color)',
+                        color: '#203449',
                       },
                       [theme.breakpoints.up(layoutQuery)]: {
                         height: 'var(--layout-nav-horizontal-height)',
@@ -273,12 +288,15 @@ export function DashboardLayout({ sx, children, data }) {
             '--layout-nav-mini-width': '88px',
             '--layout-nav-vertical-width': '280px',
             '--layout-nav-horizontal-height': '64px',
-            '--layout-dashboard-content-pt': theme.spacing(1),
+            '--layout-dashboard-content-pt': theme.spacing(3),
             '--layout-dashboard-content-pb': theme.spacing(8),
             '--layout-dashboard-content-px': theme.spacing(5),
+            // Grey workspace; page data sits in white cards
+            '--layout-main-bg': '#F4F8FB',
           }}
           sx={{
             [`& .${layoutClasses.hasSidebar}`]: {
+              bgcolor: 'var(--layout-main-bg)',
               [theme.breakpoints.up(layoutQuery)]: {
                 transition: theme.transitions.create(['padding-left'], {
                   easing: 'var(--layout-transition-easing)',
@@ -290,7 +308,9 @@ export function DashboardLayout({ sx, children, data }) {
             ...sx,
           }}
         >
-          <Main isNavHorizontal={isNavHorizontal}>{children}</Main>
+          <Main isNavHorizontal={isNavHorizontal} sx={{ bgcolor: 'var(--layout-main-bg)' }}>
+            {children}
+          </Main>
         </LayoutSection>
 
         <TermsAcceptanceDialog />
@@ -311,11 +331,11 @@ function useNavColorVars(theme, settings) {
       case 'integrate':
         return {
           layout: {
-            '--layout-nav-bg': palette.primary.lighter,
-            '--layout-nav-horizontal-bg': varAlpha(palette.primary.mainChannel, 0.08),
-            '--layout-nav-border-color': varAlpha(palette.primary.mainChannel, 0.12),
-            '--layout-nav-text-primary-color': palette.text.primary,
-            '--layout-nav-text-secondary-color': palette.text.secondary,
+            '--layout-nav-bg': palette.common.white,
+            '--layout-nav-horizontal-bg': palette.common.white,
+            '--layout-nav-border-color': varAlpha(palette.grey['500Channel'], 0.12),
+            '--layout-nav-text-primary-color': '#203449',
+            '--layout-nav-text-secondary-color': '#203449',
             '--layout-nav-text-disabled-color': palette.text.disabled,
             [stylesMode.dark]: {
               '--layout-nav-bg': palette.grey[900],
@@ -324,9 +344,16 @@ function useNavColorVars(theme, settings) {
             },
           },
           section: {
+            '--nav-item-color': '#203449',
+            '--nav-item-root-active-color': palette.primary.main,
+            '--nav-item-root-open-color': '#203449',
+            '--nav-item-sub-active-color': palette.primary.main,
+            '--nav-item-sub-open-color': '#203449',
+            '--nav-subheader-color': '#9aa6b3',
+            '--nav-subheader-hover-color': '#9aa6b3',
             '--nav-item-root-active-bg': varAlpha(palette.primary.mainChannel, 0.12),
             '--nav-item-root-active-hover-bg': varAlpha(palette.primary.mainChannel, 0.2),
-            '--nav-item-hover-bg': varAlpha(palette.primary.mainChannel, 0.08),
+            '--nav-item-hover-bg': '#e9f2fb',
             '--nav-item-sub-active-bg': varAlpha(palette.primary.mainChannel, 0.12),
           },
         };
@@ -370,9 +397,11 @@ function useNavColorVars(theme, settings) {
     palette.background.default,
     palette.background.defaultChannel,
     palette.primary.lighter,
+    palette.primary.main,
     palette.primary.mainChannel,
     palette.common.white,
     palette.primary.light,
+    palette.grey,
     palette.text.disabled,
     palette.text.primary,
     palette.text.secondary,

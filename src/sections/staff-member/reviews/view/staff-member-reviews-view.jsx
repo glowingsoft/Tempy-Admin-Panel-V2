@@ -20,6 +20,8 @@ import { DashboardContent } from 'src/layouts/dashboard';
 import { Iconify } from 'src/components/iconify';
 import { EmptyContent } from 'src/components/empty-content';
 import { CustomBreadcrumbs } from 'src/components/custom-breadcrumbs';
+import { WorkspaceContentCard } from 'src/components/workspace-content-card';
+import { STAFF_PAGE_EYEBROW, WORKSPACE_CHILD_BG } from 'src/layouts/staff-page-eyebrows';
 import { rowInPage, TablePaginationCustom, useTable } from 'src/components/table';
 import { ModuleLoading } from 'src/components/loading-screen';
 
@@ -78,7 +80,9 @@ export function StaffMemberReviewsView() {
   return (
     <DashboardContent maxWidth="lg">
       <CustomBreadcrumbs
+        eyebrow={STAFF_PAGE_EYEBROW.reviews}
         heading="Reviews"
+        description="Your score is calculated from 8 areas — professionalism, communication, compassion, effectiveness, attendance, attitude, attention to detail, and attending on time. Cancelling a shift creates a non-5 star review that lowers your overall score."
         links={[
           { name: 'Dashboard', href: paths.dashboard.staffMember.root },
           { name: 'Reviews' },
@@ -86,12 +90,7 @@ export function StaffMemberReviewsView() {
         sx={{ mb: { xs: 3, md: 5 } }}
       />
 
-      <Typography variant="body2" sx={{ color: 'text.secondary', mb: 2, mt: -2 }}>
-        Your score is calculated from 8 areas — professionalism, communication, compassion,
-        effectiveness, attendance, attitude, attention to detail, and attending on time. Cancelling a
-        shift creates a non-5 star review that lowers your overall score.
-      </Typography>
-
+      <WorkspaceContentCard>
       <Alert severity="info" sx={{ mb: 2 }}>
         <Stack spacing={0.75}>
           <Typography variant="body2">{formatCancellationHistoryMessage(cancellationStats)}</Typography>
@@ -186,6 +185,7 @@ export function StaffMemberReviewsView() {
           </Card>
         </Stack>
       )}
+      </WorkspaceContentCard>
     </DashboardContent>
   );
 }
@@ -264,7 +264,10 @@ function ReviewItem({ review }) {
   })).filter((item) => item.value > 0);
 
   return (
-    <Card variant="outlined" sx={{ p: 2.25, borderRadius: 2 }}>
+    <Card
+      variant="outlined"
+      sx={{ p: 2.25, borderRadius: 2, bgcolor: WORKSPACE_CHILD_BG, boxShadow: 'none' }}
+    >
       <Stack direction="row" spacing={2} alignItems="flex-start">
         <Avatar src={review.avatarUrl} alt={review.name} />
         <Box sx={{ minWidth: 0, flexGrow: 1 }}>

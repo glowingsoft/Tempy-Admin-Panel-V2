@@ -82,7 +82,8 @@ export function Subheader({ sx, open, children, ...other }) {
         display: 'inline-flex',
         alignSelf: 'flex-start',
         color: 'var(--nav-subheader-color)',
-        padding: (theme) => theme.spacing(2, 1, 1, 1.5),
+        fontWeight: 800,
+        padding: (theme) => theme.spacing(2, 1, 1.75, 1.5),
         fontSize: (theme) => theme.typography.pxToRem(11),
         transition: (theme) =>
           theme.transitions.create(['color', 'padding-left'], {

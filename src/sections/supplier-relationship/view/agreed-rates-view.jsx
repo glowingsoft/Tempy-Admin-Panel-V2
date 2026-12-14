@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { useSelector } from 'react-redux';
 
+import Box from '@mui/material/Box';
 import Card from '@mui/material/Card';
 import Chip from '@mui/material/Chip';
 import Alert from '@mui/material/Alert';
@@ -35,6 +36,8 @@ import { toast } from 'src/components/snackbar';
 import { Iconify } from 'src/components/iconify';
 import { Scrollbar } from 'src/components/scrollbar';
 import { CustomBreadcrumbs } from 'src/components/custom-breadcrumbs';
+import { STAFF_PAGE_EYEBROW } from 'src/layouts/staff-page-eyebrows';
+import { isStaffMemberAccount } from 'src/sections/staff-member/profile/staff-member-profile-store';
 import { TablePaginationCustom, useTable } from 'src/components/table';
 
 import { useRoleJobTypes } from 'src/sections/job-roles/use-role-job-types';
@@ -172,7 +175,13 @@ export function SupplierAgreedRatesView() {
   return (
     <DashboardContent maxWidth={false}>
       <CustomBreadcrumbs
+        eyebrow={isStaffMemberAccount(user) ? STAFF_PAGE_EYEBROW.agreedRates : undefined}
         heading="Agreed rates"
+        description={
+          isStaffMemberAccount(user)
+            ? 'Rates agreed with customers for your roles.'
+            : undefined
+        }
         links={[
           {
             name: 'Dashboard',
@@ -194,6 +203,19 @@ export function SupplierAgreedRatesView() {
         sx={{ mb: { xs: 2, md: 3 } }}
       />
 
+      <Box
+        sx={
+          isStaffMemberAccount(user)
+            ? {
+                bgcolor: 'common.white',
+                borderRadius: 2,
+                border: (theme) => `1px solid ${theme.vars.palette.divider}`,
+                boxShadow: (theme) => theme.customShadows?.z1 || 'none',
+                p: { xs: 2, md: 2.5 },
+              }
+            : undefined
+        }
+      >
       <Alert severity="info" sx={{ mb: 2.5 }}>
         {isSupplier
           ? 'Set your hourly rates for each customer and role. The customer accepts, rejects or asks for a review. To change an accepted rate, propose a new one with a start date (usually 1 April). It applies once the customer agrees. You can withdraw an open offer at any time.'
@@ -206,7 +228,13 @@ export function SupplierAgreedRatesView() {
         </Alert>
       )}
 
-      <Card>
+      <Card
+        sx={
+          isStaffMemberAccount(user)
+            ? { overflow: 'hidden', boxShadow: 'none', border: (theme) => `1px solid ${theme.vars.palette.divider}` }
+            : { overflow: 'hidden' }
+        }
+      >
         <Scrollbar>
           <Table size="small" sx={{ minWidth: 900 }}>
             <TableHead>
@@ -335,6 +363,7 @@ export function SupplierAgreedRatesView() {
           onRowsPerPageChange={table.onChangeRowsPerPage}
         />
       </Card>
+      </Box>
 
       {isSupplier && form && (
         <RateFormDialog base={base} user={user} form={form} onClose={() => setForm(null)} />

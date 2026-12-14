@@ -14,6 +14,9 @@ import { DashboardContent } from 'src/layouts/dashboard';
 import { Label } from 'src/components/label';
 import { toast } from 'src/components/snackbar';
 import { AppButton } from 'src/components/app-button';
+import { WorkspaceContentCard } from 'src/components/workspace-content-card';
+import { WorkspacePageHeader } from 'src/components/workspace-page-header';
+import { STAFF_PAGE_EYEBROW } from 'src/layouts/staff-page-eyebrows';
 
 import { handleApiError, pickApiToastMessage } from 'src/store/handleApiError';
 import { getProfileUserId } from 'src/sections/account/account-profile-utils';
@@ -70,20 +73,44 @@ export function AgencyPaymentsView() {
   const apiRole = API_ROLE_BY_DASHBOARD[role] || 'care-home';
   const userId = getProfileUserId(sessionUser);
 
+  const paymentDescription = isCustomer
+    ? 'One direct debit covers every supplier you book. Set it up before you accept a bid — Tempy collects the bid amount then. If payment fails, the bid is not accepted.'
+    : 'You are owed the accepted bid minus the platform fee only after the shift is completed and the customer payment has been paid out. Add the bank account that should receive it.';
+
   return (
     <DashboardContent maxWidth="xl">
       <Stack spacing={3}>
-        <Box>
-          <Typography variant="h4">Payments</Typography>
-          <Typography variant="body2" color="text.secondary" sx={{ mt: 0.75 }}>
-            {isCustomer
-              ? 'One direct debit covers every supplier you book. Set it up before you accept a bid — Tempy collects the bid amount then. If payment fails, the bid is not accepted.'
-              : 'You are owed the accepted bid minus the platform fee only after the shift is completed and the customer payment has been paid out. Add the bank account that should receive it.'}
-          </Typography>
-        </Box>
+        {role === 'nurse' ? (
+          <WorkspacePageHeader
+            eyebrow={STAFF_PAGE_EYEBROW.payments}
+            title="Payments"
+            description={paymentDescription}
+            sx={{ mb: 0 }}
+          />
+        ) : (
+          <Box>
+            <Typography variant="h4" sx={{ fontWeight: 800, color: '#203449' }}>
+              Payments
+            </Typography>
+            <Typography variant="body2" color="text.secondary" sx={{ mt: 0.75 }}>
+              {paymentDescription}
+            </Typography>
+          </Box>
+        )}
 
-        {isCustomer ? <CustomerMandateCard userId={userId} /> : <SupplierBankCard userId={userId} />}
-        <BookingPaymentsList role={apiRole} isCustomer={isCustomer} />
+        {role === 'nurse' ? (
+          <WorkspaceContentCard sx={{ p: { xs: 2, md: 2.5 } }}>
+            <Stack spacing={3}>
+              <SupplierBankCard userId={userId} />
+              <BookingPaymentsList role={apiRole} isCustomer={isCustomer} />
+            </Stack>
+          </WorkspaceContentCard>
+        ) : (
+          <>
+            {isCustomer ? <CustomerMandateCard userId={userId} /> : <SupplierBankCard userId={userId} />}
+            <BookingPaymentsList role={apiRole} isCustomer={isCustomer} />
+          </>
+        )}
       </Stack>
     </DashboardContent>
   );

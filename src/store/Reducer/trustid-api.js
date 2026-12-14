@@ -71,7 +71,6 @@ export const trustIdApi = createApi({
               if (data?.latestCheck) draft.latestCheck = data.latestCheck;
               if (data?.message) draft.message = data.message;
 
-              // Manual response only returns the new `verification` — merge, don't wipe checks.
               const verification = data?.verification || data?.checks?.[0];
               if (verification?._id) {
                 const id = String(verification._id);
@@ -84,7 +83,6 @@ export const trustIdApi = createApi({
             })
           );
         } catch {
-          // refetch via invalidatesTags
         }
       },
       invalidatesTags: (_result, _error, arg) => [{ type: 'AdminTrustId', id: String(arg.userId) }],

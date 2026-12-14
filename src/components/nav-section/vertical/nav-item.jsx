@@ -136,7 +136,7 @@ const StyledNavItem = styled(ButtonBase, {
     title: {
       ...sharedStyles.noWrap,
       ...theme.typography.body2,
-      fontWeight: active ? theme.typography.fontWeightSemiBold : theme.typography.fontWeightMedium,
+      fontWeight: active ? theme.typography.fontWeightBold : theme.typography.fontWeightSemiBold,
     },
 
     caption: {

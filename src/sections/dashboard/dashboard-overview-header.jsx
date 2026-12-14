@@ -20,6 +20,7 @@ export function DashboardOverviewHeader({
   description,
   stats = [],
   img = <SeoIllustration hideBackground />,
+  statCardSx,
 }) {
   return (
     <Box
@@ -74,6 +75,7 @@ export function DashboardOverviewHeader({
                 icon={stat.icon || fallback.icon}
                 color={stat.color || fallback.color}
                 href={stat.href}
+                sx={statCardSx}
               />
             );
           })}

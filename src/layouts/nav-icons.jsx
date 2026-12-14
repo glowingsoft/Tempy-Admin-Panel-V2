@@ -43,6 +43,9 @@ export const NAV_ICONS = {
   agency: ify('solar:case-round-bold'),
   homeCareCompany: ify('solar:home-angle-2-bold'),
   staffMember: ify('solar:user-id-bold'),
+  /** Staff “My account” — profile / TrustID verification / help */
+  profile: ify('solar:record-circle-bold'),
+  verification: ify('solar:check-circle-bold'),
   helpCenter: ify('solar:question-circle-bold'),
   star: ify('solar:star-bold'),
   transactions: svgIcon('ic-banking'),

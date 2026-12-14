@@ -19,6 +19,7 @@ export function AgencyBidTableToolbar({
   filters,
   statusTabs = AGENCY_BID_TABS,
   statusCounts = {},
+  embedded = true,
 }) {
   const handleFilterName = useCallback(
     (event) => {
@@ -40,7 +41,12 @@ export function AgencyBidTableToolbar({
       alignItems={{ xs: 'stretch', sm: 'center' }}
       justifyContent="space-between"
       spacing={2}
-      sx={{ p: 2.5, borderBottom: (theme) => `1px solid ${theme.vars.palette.divider}` }}
+      sx={{
+        p: embedded ? 2.5 : 0,
+        ...(embedded && {
+          borderBottom: (theme) => `1px solid ${theme.vars.palette.divider}`,
+        }),
+      }}
     >
       <FormControl size="small" sx={{ minWidth: { xs: 1, sm: 280 } }}>
         <InputLabel>Status</InputLabel>

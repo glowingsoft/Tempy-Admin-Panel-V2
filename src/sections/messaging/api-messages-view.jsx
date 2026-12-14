@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'react';
+import { useSelector } from 'react-redux';
 
 import Typography from '@mui/material/Typography';
 
@@ -6,12 +7,18 @@ import { useSearchParams } from 'src/routes/hooks';
 
 import { DashboardContent } from 'src/layouts/dashboard';
 
+import { ModuleLoading } from 'src/components/loading-screen';
+import { WorkspacePageHeader } from 'src/components/workspace-page-header';
+import { STAFF_PAGE_EYEBROW } from 'src/layouts/staff-page-eyebrows';
+import { isStaffMemberAccount } from 'src/sections/staff-member/profile/staff-member-profile-store';
+
 import { DashboardMessagesPanel } from './dashboard-messages-panel';
 import { useConversationsMessaging } from './use-conversations-messaging';
-import { ModuleLoading } from 'src/components/loading-screen';
 
 
 export function ApiMessagesView({ groupByCategory = true } = {}) {
+  const { user } = useSelector((state) => state.user);
+  const isStaff = isStaffMemberAccount(user);
   const searchParams = useSearchParams();
   const participantId = searchParams.get('participantId') || '';
   const participantName = searchParams.get('name') || '';
@@ -45,6 +52,17 @@ export function ApiMessagesView({ groupByCategory = true } = {}) {
         minHeight: 0,
       }}
     >
+      <WorkspacePageHeader
+        eyebrow={isStaff ? STAFF_PAGE_EYEBROW.messages : undefined}
+        title="Messages"
+        description={
+          isStaff
+            ? 'Chat with customers and keep shift conversations in one place.'
+            : undefined
+        }
+        sx={{ mb: 2, px: { xs: 0.5, md: 0.5 } }}
+      />
+
       {messaging.apiErrorMessage ? (
         <Typography color="error" variant="body2" sx={{ mb: 2 }}>
           {messaging.apiErrorMessage}

@@ -5,9 +5,13 @@ import Stack from '@mui/material/Stack';
 import Typography from '@mui/material/Typography';
 import { paths } from 'src/routes/paths';
 
+import { useSelector } from 'react-redux';
+
 import { CustomBreadcrumbs } from 'src/components/custom-breadcrumbs';
 import { Iconify } from 'src/components/iconify';
 import { ModuleLoading } from 'src/components/loading-screen';
+import { STAFF_PAGE_EYEBROW } from 'src/layouts/staff-page-eyebrows';
+import { isStaffMemberAccount } from 'src/sections/staff-member/profile/staff-member-profile-store';
 
 import { SETTINGS_CONTENT_TYPES } from 'src/sections/dashboard-settings/dashboard-settings-api-utils';
 import { RICH_TEXT_SX } from 'src/sections/dashboard-settings/rich-text-sx';
@@ -44,6 +48,7 @@ export function DashboardCmsContentView({
   errorMessage = '',
   onRetry,
 }) {
+  const { user } = useSelector((state) => state.user);
   const meta = SETTINGS_CONTENT_TYPES[contentType] || SETTINGS_CONTENT_TYPES.terms;
   const title = data?.title || meta.titleFallback;
   const content = data?.content || '';
@@ -56,6 +61,7 @@ export function DashboardCmsContentView({
   return (
     <Box sx={{ px: { xs: 2, md: 3 }, pb: 5, pt: 3 }}>
       <CustomBreadcrumbs
+        eyebrow={isStaffMemberAccount(user) ? STAFF_PAGE_EYEBROW.help : undefined}
         heading={meta.heading}
         links={[
           { name: 'Dashboard', href: dashboardRoot || paths.dashboard.root },

@@ -42,11 +42,13 @@ const MuiTableCell = {
       fontSize: 14,
       color: theme.vars.palette.text.secondary,
       fontWeight: theme.typography.fontWeightSemiBold,
-      backgroundColor: theme.vars.palette.background.neutral,
+      // Same soft tint as Agreed rates / sidebar active
+      backgroundColor: '#e9f2fb',
+      borderBottom: 'none',
     }),
     stickyHeader: ({ theme }) => ({
       backgroundColor: theme.vars.palette.background.paper,
-      backgroundImage: `linear-gradient(to bottom, ${theme.vars.palette.background.neutral} 0%, ${theme.vars.palette.background.neutral} 100%)`,
+      backgroundImage: `linear-gradient(to bottom, #e9f2fb 0%, #e9f2fb 100%)`,
     }),
     paddingCheckbox: ({ theme }) => ({ paddingLeft: theme.spacing(1) }),
   },

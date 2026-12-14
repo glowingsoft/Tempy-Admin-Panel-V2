@@ -22,9 +22,11 @@ import Alert from '@mui/material/Alert';
 import Button from '@mui/material/Button';
 import Chip from '@mui/material/Chip';
 import Stack from '@mui/material/Stack';
-import Typography from '@mui/material/Typography';
-
 import { DashboardContent } from 'src/layouts/dashboard';
+
+import { WorkspaceContentCard } from 'src/components/workspace-content-card';
+import { WorkspacePageHeader } from 'src/components/workspace-page-header';
+import { STAFF_PAGE_EYEBROW } from 'src/layouts/staff-page-eyebrows';
 
 import { useScopedUserId, useIsImpersonating } from 'src/hooks/use-scoped-user-id';
 import { useViewOnly } from 'src/hooks/use-view-only';
@@ -328,69 +330,70 @@ export function StaffMemberShiftsView() {
     availabilityQuery.refetch();
   }, [availabilityQuery, bookingsQuery]);
 
+  const periodFilters = (
+    <Stack direction="row" flexWrap="wrap" gap={1}>
+      {SHIFT_PERIOD_FILTERS.map((filter) => {
+        const selected = shiftPeriodFilter === filter.value;
+        return (
+          <Button
+            key={filter.value}
+            size="small"
+            variant={selected ? 'contained' : 'outlined'}
+            color={selected ? 'primary' : 'inherit'}
+            onClick={() => setShiftPeriodFilter(filter.value)}
+            sx={{
+              borderRadius: 5,
+              px: 1.5,
+              textTransform: 'none',
+              fontWeight: 600,
+              borderColor: 'divider',
+            }}
+          >
+            {filter.label}
+            <Chip
+              size="small"
+              label={shiftPeriodCounts[filter.value] || 0}
+              sx={{
+                ml: 1,
+                height: 20,
+                fontSize: 11,
+                bgcolor: selected ? 'primary.contrastText' : 'action.hover',
+                color: selected ? 'primary.main' : 'text.secondary',
+              }}
+            />
+          </Button>
+        );
+      })}
+    </Stack>
+  );
+
   return (
     <DashboardContent maxWidth="xl">
-      <Stack
-        direction={{ xs: 'column', sm: 'row' }}
-        alignItems={{ xs: 'flex-start', sm: 'center' }}
-        justifyContent="space-between"
-        spacing={2}
-        sx={{ mb: 2 }}
-      >
-        <Typography variant="h4">Shifts</Typography>
+      <WorkspacePageHeader
+        eyebrow={STAFF_PAGE_EYEBROW.myShifts}
+        title="My shifts"
+        description="Plan the week ahead: manage your availability and see booked shifts."
+        action={periodFilters}
+      />
 
-        <Stack direction="row" flexWrap="wrap" gap={1}>
-          {SHIFT_PERIOD_FILTERS.map((filter) => {
-            const selected = shiftPeriodFilter === filter.value;
-            return (
-              <Button
-                key={filter.value}
-                size="small"
-                variant={selected ? 'contained' : 'outlined'}
-                color={selected ? 'primary' : 'inherit'}
-                onClick={() => setShiftPeriodFilter(filter.value)}
-                sx={{
-                  borderRadius: 5,
-                  px: 1.5,
-                  textTransform: 'none',
-                  fontWeight: 600,
-                  borderColor: 'divider',
-                }}
-              >
-                {filter.label}
-                <Chip
-                  size="small"
-                  label={shiftPeriodCounts[filter.value] || 0}
-                  sx={{
-                    ml: 1,
-                    height: 20,
-                    fontSize: 11,
-                    bgcolor: selected ? 'primary.contrastText' : 'action.hover',
-                    color: selected ? 'primary.main' : 'text.secondary',
-                  }}
-                />
-              </Button>
-            );
-          })}
-        </Stack>
-      </Stack>
-
-      {calendarLoading ? (
-        <ModuleLoading />
-      ) : calendarError ? (
-        <Alert severity="error">{calendarErrorMessage}</Alert>
-      ) : (
-        <StaffMemberShiftsCalendar
-          jobs={calendarJobs}
-          month={month}
-          onMonthChange={handleMonthChange}
-          selectedDay={selectedDay}
-          onSelectDay={setSelectedDay}
-          onJobClick={setSelectedJob}
-          onAddOnDay={viewOnly ? undefined : handleAddOnDay}
-          adding={createAvailabilityState.isLoading}
-        />
-      )}
+      <WorkspaceContentCard>
+        {calendarLoading ? (
+          <ModuleLoading />
+        ) : calendarError ? (
+          <Alert severity="error">{calendarErrorMessage}</Alert>
+        ) : (
+          <StaffMemberShiftsCalendar
+            jobs={calendarJobs}
+            month={month}
+            onMonthChange={handleMonthChange}
+            selectedDay={selectedDay}
+            onSelectDay={setSelectedDay}
+            onJobClick={setSelectedJob}
+            onAddOnDay={viewOnly ? undefined : handleAddOnDay}
+            adding={createAvailabilityState.isLoading}
+          />
+        )}
+      </WorkspaceContentCard>
 
       <StaffMemberAcceptedJobDialog
         open={Boolean(selectedJob)}
