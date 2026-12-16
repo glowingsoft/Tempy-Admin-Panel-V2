@@ -315,11 +315,11 @@ export function AgencyJobsView({ mode = 'agency' }) {
   const [listFilters, setListFilters] = useState(EMPTY_JOB_LIST_FILTERS);
   const { viewMode: storedViewMode, setViewMode: persistViewMode } = usePersistedViewMode(
     isStaffMember
-      ? 'staff-member-jobs'
+      ? 'staff-member-jobs-v2'
       : isHomeCareCompany
-        ? 'home-care-company-jobs'
-        : 'agency-jobs',
-    isStaffMember ? 'list' : 'grid'
+        ? 'home-care-company-jobs-v2'
+        : 'agency-jobs-v2',
+    'list'
   );
   const [viewMode, setViewMode] = useState(storedViewMode);
   const [bidJob, setBidJob] = useState(null);

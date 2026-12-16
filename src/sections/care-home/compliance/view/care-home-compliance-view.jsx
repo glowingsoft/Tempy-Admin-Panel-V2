@@ -37,7 +37,7 @@ function workerInitials(name = '') {
   return `${parts[0][0]}${parts[parts.length - 1][0]}`.toUpperCase();
 }
 
-function SummaryTile({ label, value, color, icon }) {
+function SummaryTile({ label, value, icon }) {
   return (
     <Card
       variant="outlined"
@@ -49,6 +49,7 @@ function SummaryTile({ label, value, color, icon }) {
         display: 'flex',
         alignItems: 'center',
         gap: 1.5,
+        bgcolor: 'common.white',
       }}
     >
       <Box
@@ -59,8 +60,8 @@ function SummaryTile({ label, value, color, icon }) {
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'center',
-          bgcolor: `${color}.lighter`,
-          color: `${color}.dark`,
+          bgcolor: 'primary.lighter',
+          color: 'primary.dark',
           flexShrink: 0,
         }}
       >
@@ -224,13 +225,11 @@ export function CareHomeComplianceView() {
               <SummaryTile
                 label="Completed"
                 value={counts.completed}
-                color="success"
                 icon="solar:check-circle-bold"
               />
               <SummaryTile
                 label="Pending"
                 value={counts.pending}
-                color="warning"
                 icon="solar:clock-circle-bold"
               />
             </Stack>

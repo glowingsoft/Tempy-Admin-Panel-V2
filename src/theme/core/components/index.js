@@ -41,10 +41,12 @@ import { buttonGroup } from './button-group';
 import { autocomplete } from './autocomplete';
 import { toggleButton } from './button-toggle';
 import { datePicker } from './mui-x-date-picker';
+import { cssBaseline } from './css-baseline';
 
 // ----------------------------------------------------------------------
 
 export const components = {
+  ...cssBaseline,
   ...fab,
   ...card,
   ...link,

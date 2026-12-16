@@ -2,7 +2,7 @@
 
 export const WORKER_COMPLIANCE_STATUS = {
   completed: { label: 'Completed', color: 'success' },
-  pending: { label: 'Pending', color: 'warning' },
+  pending: { label: 'Pending', color: 'info' },
 };
 
 export const EMPLOYER_COMPLIANCE_FILTERS = [
@@ -164,7 +164,7 @@ export const COMPLIANCE_PROVIDERS = [
 
 export const COMPLIANCE_OVERVIEW_STATS = [
   { label: 'Fully compliant staff', value: '31/36', icon: 'solar:users-group-rounded-bold', color: 'success' },
-  { label: 'TrustID checks pending', value: '3', icon: 'solar:user-id-bold', color: 'warning' },
+  { label: 'TrustID checks pending', value: '3', icon: 'solar:user-id-bold', color: 'info' },
   { label: 'Training overdue', value: '2', icon: 'solar:clock-circle-bold', color: 'error' },
   { label: 'Inspection readiness', value: '88%', icon: 'solar:clipboard-check-bold', color: 'info' },
 ];
@@ -382,7 +382,7 @@ export const COMPLIANCE_ACTIVITY = [
     label: 'Medication Management refresher due for James Okonkwo',
     time: '5 hours ago',
     icon: 'solar:clock-circle-bold',
-    color: 'warning',
+    color: 'info',
   },
   {
     id: 3,
@@ -406,7 +406,7 @@ export const COMPLIANCE_ACTIVITY = [
     label: 'Right to Work report synced for David Hughes (time-limited)',
     time: '2 days ago',
     icon: 'solar:document-text-bold',
-    color: 'warning',
+    color: 'info',
   },
 ];
 
@@ -435,7 +435,7 @@ export const COMPLIANCE_PRIORITY_ACTIONS = [
     label: 'Medication Management refresher due',
     detail: 'James Okonkwo — expires in 14 days',
     provider: 'CareTutor',
-    color: 'warning',
+    color: 'info',
     action: 'staff_details',
   },
   {
@@ -444,34 +444,34 @@ export const COMPLIANCE_PRIORITY_ACTIONS = [
     label: 'Emma Richardson — identity in review',
     detail: 'TrustID manual verification pending',
     provider: 'TrustID',
-    color: 'warning',
+    color: 'info',
     action: 'staff_details',
   },
 ];
 
 export const TRAFFIC_LIGHT_META = {
   green: { label: 'Valid', color: 'success' },
-  amber: { label: 'Due soon', color: 'warning' },
+  amber: { label: 'Due soon', color: 'info' },
   red: { label: 'Overdue', color: 'error' },
   grey: { label: 'Not started', color: 'default' },
 };
 
 export const TRUSTID_STATUS_META = {
   verified: { label: 'Verified', color: 'success' },
-  pending: { label: 'In review', color: 'warning' },
+  pending: { label: 'In review', color: 'info' },
   invited: { label: 'Invited', color: 'info' },
   failed: { label: 'Failed', color: 'error' },
 };
 
 export const RTW_STATUS_META = {
   continuous: { label: 'Continuous', color: 'success' },
-  time_limited: { label: 'Time-limited', color: 'warning' },
+  time_limited: { label: 'Time-limited', color: 'info' },
   pending: { label: 'Pending', color: 'info' },
   rejected: { label: 'Rejected', color: 'error' },
 };
 
 export const DBS_STATUS_META = {
   clear: { label: 'Clear', color: 'success' },
-  pending: { label: 'Pending', color: 'warning' },
+  pending: { label: 'Pending', color: 'info' },
   expired: { label: 'Expired', color: 'error' },
 };

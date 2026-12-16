@@ -486,7 +486,7 @@ function JobStatusChip({ job, variant }) {
             bgcolor: 'common.white',
             color: 'warning.darker',
             border: '1px solid',
-            borderColor: 'warning.main',
+            bordercolor: 'info.main',
           }}
         />
         <Chip
@@ -552,7 +552,7 @@ function AttendanceSpot({ job, showButton, notCheckedIn, onOpen, sx }) {
         <Chip
           size="small"
           label="Not checked in"
-          color="warning"
+          color="info"
           sx={{ height: 22, fontSize: 10, fontWeight: 700, flexShrink: 0 }}
         />
       )}
@@ -611,15 +611,15 @@ function JobActionButtons({
       <Tooltip title="Chat with job poster">
         <IconButton
           size="small"
-          color="success"
+          color="primary"
           onClick={() => onChat(job)}
           aria-label="Chat with job poster"
           sx={{
             width: 28,
             height: 28,
-            bgcolor: 'success.lighter',
-            color: 'success.dark',
-            '&:hover': { bgcolor: 'success.light', color: 'success.darker' },
+            bgcolor: 'primary.lighter',
+            color: 'primary.dark',
+            '&:hover': { bgcolor: 'primary.light', color: 'primary.darker' },
           }}
         >
           <Iconify icon="solar:chat-round-dots-bold" width={16} />
@@ -861,7 +861,7 @@ function JobActionButtons({
         <Button
           size="small"
           variant="outlined"
-          color="warning"
+          color="info"
           component={verificationHref ? RouterLink : 'button'}
           href={verificationHref || undefined}
           disabled={!verificationHref}
@@ -890,7 +890,7 @@ function JobActionButtons({
       <Button
         size="small"
         variant="contained"
-        color="warning"
+        color="info"
         onClick={() => onAssignStaff?.(job)}
         sx={{ ...actionButtonSx, ...sx }}
       >
@@ -904,7 +904,7 @@ function JobActionButtons({
       <Stack direction="row" spacing={0.5} alignItems="center" sx={sx}>
         <Chip
           size="small"
-          color="warning"
+          color="info"
           variant="soft"
           label="Waiting for worker"
           sx={{ height: 28, fontWeight: 700, fontSize: 11, borderRadius: 1 }}
@@ -1350,7 +1350,7 @@ export function AgencyFindJobCard({
           : null),
         ...(job.requestFromCareHome && {
           border: '1px solid',
-          borderColor: 'warning.main',
+          bordercolor: 'info.main',
           bgcolor: mode === 'staffMember' ? WORKSPACE_CHILD_BG : 'background.paper',
           boxShadow: '0 4px 16px rgba(255, 171, 0, 0.14)',
         }),
@@ -1377,7 +1377,7 @@ export function AgencyFindJobCard({
                       fontSize: 8,
                       fontWeight: 700,
                       flexShrink: 0,
-                      bgcolor: 'warning.main',
+                      bgcolor: 'info.main',
                       color: 'common.white',
                     }}
                   />

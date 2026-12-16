@@ -1,12 +1,16 @@
 import { useEffect, useState } from 'react';
 import { useSelector } from 'react-redux';
 
+import Box from '@mui/material/Box';
 import Card from '@mui/material/Card';
+import Chip from '@mui/material/Chip';
 import Stack from '@mui/material/Stack';
 import Alert from '@mui/material/Alert';
 import Button from '@mui/material/Button';
 import Typography from '@mui/material/Typography';
 import LoadingButton from '@mui/lab/LoadingButton';
+import { WORKSPACE_CHILD_BG } from 'src/layouts/staff-page-eyebrows';
+import { CLIENT_TEXT } from 'src/theme/styles/fonts';
 
 import { toast } from 'src/components/snackbar';
 import { Iconify } from 'src/components/iconify';
@@ -31,6 +35,11 @@ import {
   buildStaffProfessionalUpdatePayload,
   mapStaffProfessionalFromProfile,
 } from './staff-member-profile-api-utils';
+import {
+  StaffProfileNotice,
+  StaffProfileSaveRow,
+  StaffProfileSectionHeader,
+} from './staff-profile-section-chrome';
 
 
 const CERTIFICATE_SLOTS = [
@@ -154,7 +163,73 @@ export function StaffMemberCertificatesForm() {
   }
 
   return (
-    <Stack spacing={3}>
+    <Stack spacing={2.5}>
+      <StaffProfileSectionHeader
+        title="Certificates"
+        description="Upload ID, training and DBS files so care homes can verify you."
+        badge="Documents"
+      />
+
+      <Box
+        sx={{
+          borderRadius: 2,
+          border: (t) => `1px solid ${t.vars.palette.divider}`,
+          overflow: 'hidden',
+        }}
+      >
+        <Box
+          sx={{
+            px: 1.75,
+            py: 1,
+            bgcolor: WORKSPACE_CHILD_BG,
+            borderBottom: (t) => `1px solid ${t.vars.palette.divider}`,
+          }}
+        >
+          <Typography
+            sx={{
+              fontSize: 12,
+              fontWeight: 800,
+              letterSpacing: '0.06em',
+              textTransform: 'uppercase',
+              color: CLIENT_TEXT.primary,
+            }}
+          >
+            Document checklist
+          </Typography>
+        </Box>
+        <Stack spacing={0} sx={{ bgcolor: 'common.white' }}>
+          {CERTIFICATE_SLOTS.map((slot) => {
+            const count = (certificates[slot.key] || []).length;
+            return (
+              <Stack
+                key={slot.key}
+                direction="row"
+                alignItems="center"
+                justifyContent="space-between"
+                spacing={1.5}
+                sx={{
+                  px: 1.75,
+                  py: 1.1,
+                  borderBottom: (t) => `1px solid ${t.vars.palette.divider}`,
+                  '&:last-of-type': { borderBottom: 0 },
+                }}
+              >
+                <Typography sx={{ fontSize: 13, fontWeight: 600, color: CLIENT_TEXT.primary }}>
+                  {slot.label}
+                </Typography>
+                <Chip
+                  size="small"
+                  label={count ? `${count} on file` : 'Not held'}
+                  color={count ? 'success' : 'default'}
+                  variant="soft"
+                  sx={{ height: 22, fontWeight: 700, fontSize: 11 }}
+                />
+              </Stack>
+            );
+          })}
+        </Stack>
+      </Box>
+
       <CareTutorStaffPanel
         orgId={userId}
         staffId={userId}
@@ -170,14 +245,15 @@ export function StaffMemberCertificatesForm() {
         }
       />
 
-      <Card sx={{ p: 3 }}>
+      <Card sx={{ p: 2.5 }}>
         <Stack direction="row" alignItems="center" spacing={1} sx={{ mb: 1 }}>
           <Iconify icon="solar:diploma-bold" width={22} />
-          <Typography variant="h6">Upload certificates</Typography>
+          <Typography variant="subtitle1" sx={{ fontWeight: 800 }}>
+            Upload certificates
+          </Typography>
         </Stack>
-        <Typography variant="body2" color="text.secondary" sx={{ mb: 2.5 }}>
-          Upload your ID, training and DBS files here so care homes can verify you. PDF, Word or
-          image.
+        <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
+          PDF, Word or image. Original files stay private on your account.
         </Typography>
 
         <Stack spacing={1.5}>
@@ -194,11 +270,19 @@ export function StaffMemberCertificatesForm() {
         </Stack>
       </Card>
 
-      <Stack alignItems="flex-end" sx={{ display: viewOnly ? 'none' : 'flex' }}>
-        <LoadingButton variant="contained" loading={saving} onClick={handleSave}>
-          Save certificates
-        </LoadingButton>
-      </Stack>
+      <StaffProfileNotice>
+        Certificates support verification and bidding. Keep DBS and right-to-work files current.
+      </StaffProfileNotice>
+
+      {!viewOnly ? (
+        <StaffProfileSaveRow
+          action={
+            <LoadingButton variant="contained" loading={saving} onClick={handleSave}>
+              Save certificates
+            </LoadingButton>
+          }
+        />
+      ) : null}
     </Stack>
   );
 }

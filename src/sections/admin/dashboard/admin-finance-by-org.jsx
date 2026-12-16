@@ -8,6 +8,7 @@ import Typography from '@mui/material/Typography';
 import { fCurrency } from 'src/utils/format-number';
 
 import { Iconify } from 'src/components/iconify';
+import { WORKSPACE_CHILD_BG } from 'src/layouts/staff-page-eyebrows';
 import { varAlpha } from 'src/theme/styles';
 
 import { DashboardEmptyState } from 'src/sections/dashboard/dashboard-empty-state';
@@ -18,9 +19,9 @@ function money(value) {
   return fCurrency(value, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 }
 
-function SummaryTile({ label, value, icon, color }) {
+function SummaryTile({ label, value, icon }) {
   const theme = useTheme();
-  const paletteColor = theme.vars.palette[color] || theme.vars.palette.primary;
+  const paletteColor = theme.vars.palette.primary;
 
   return (
     <Box
@@ -29,8 +30,8 @@ function SummaryTile({ label, value, icon, color }) {
         minWidth: 0,
         p: { xs: 1.5, sm: 2 },
         borderRadius: 2,
-        bgcolor: varAlpha(paletteColor.mainChannel, 0.08),
-        border: `1px solid ${varAlpha(paletteColor.mainChannel, 0.16)}`,
+        bgcolor: 'common.white',
+        border: (t) => `1px solid ${t.vars.palette.divider}`,
       }}
     >
       <Stack direction="row" alignItems="center" spacing={1.5} sx={{ minWidth: 0 }}>
@@ -43,8 +44,8 @@ function SummaryTile({ label, value, icon, color }) {
             alignItems: 'center',
             justifyContent: 'center',
             borderRadius: 1.5,
-            color: `${color}.darker`,
-            bgcolor: varAlpha(paletteColor.mainChannel, 0.16),
+            color: 'primary.darker',
+            bgcolor: varAlpha(paletteColor.mainChannel, 0.12),
           }}
         >
           <Iconify icon={icon} width={22} />
@@ -79,7 +80,18 @@ export function AdminFinanceByOrg({
   const earnedTotal = rows.reduce((sum, row) => sum + (Number(row.earned) || 0), 0);
 
   return (
-    <Card sx={{ height: 1, display: 'flex', flexDirection: 'column', minWidth: 0, overflow: 'hidden' }}>
+    <Card
+      sx={{
+        height: 1,
+        display: 'flex',
+        flexDirection: 'column',
+        minWidth: 0,
+        overflow: 'hidden',
+        boxShadow: 'none',
+        bgcolor: WORKSPACE_CHILD_BG,
+        border: (t) => `1px solid ${t.vars.palette.divider}`,
+      }}
+    >
       <CardHeader title={title} subheader={subheader} />
 
       {rows.length ? (
@@ -89,13 +101,11 @@ export function AdminFinanceByOrg({
               label="Total spend"
               value={spendTotal}
               icon="solar:wallet-money-bold"
-              color="warning"
             />
             <SummaryTile
               label="Total earned"
               value={earnedTotal}
               icon="solar:graph-up-bold-duotone"
-              color="success"
             />
           </Stack>
         </Box>

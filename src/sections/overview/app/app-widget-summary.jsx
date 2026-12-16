@@ -6,7 +6,7 @@ import { fNumber, fPercent } from 'src/utils/format-number';
 
 import { Iconify } from 'src/components/iconify';
 import { Chart, useChart } from 'src/components/chart';
-import { varAlpha, bgGradient } from 'src/theme/styles';
+import { WORKSPACE_CHILD_BG } from 'src/layouts/staff-page-eyebrows';
 
 // ----------------------------------------------------------------------
 
@@ -24,7 +24,7 @@ export function AppWidgetSummary({
   ...other
 }) {
   const theme = useTheme();
-  const paletteColor = color ? theme.vars.palette[color] : null;
+  const paletteColor = theme.vars.palette.primary;
   const displayTotal = typeof formatTotal === 'function' ? formatTotal(total) : fNumber(total);
   const tooltipFormatter =
     typeof formatTooltip === 'function'
@@ -90,13 +90,9 @@ export function AppWidgetSummary({
         display: 'flex',
         alignItems: 'center',
         p: 3,
-        ...(paletteColor && {
-          ...bgGradient({
-            color: `135deg, ${varAlpha(paletteColor.lighterChannel, 0.4)}, ${varAlpha(paletteColor.lightChannel, 0.16)}`,
-          }),
-          boxShadow: 'none',
-          backgroundColor: 'common.white',
-        }),
+        boxShadow: 'none',
+        bgcolor: WORKSPACE_CHILD_BG,
+        border: (t) => `1px solid ${t.vars.palette.divider}`,
         ...sx,
       }}
       {...other}
@@ -112,8 +108,8 @@ export function AppWidgetSummary({
             alignItems: 'center',
             justifyContent: 'center',
             borderRadius: 1.5,
-            bgcolor: paletteColor ? 'common.white' : 'background.neutral',
-            color: color ? `${color}.main` : 'text.secondary',
+            bgcolor: 'common.white',
+            color: 'primary.main',
           }}
         >
           <Iconify icon={icon} width={26} />

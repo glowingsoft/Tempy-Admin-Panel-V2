@@ -5,7 +5,7 @@ import { useTheme } from '@mui/material/styles';
 import { fNumber, fPercent, fShortenNumber } from 'src/utils/format-number';
 
 import { CONFIG } from 'src/config-global';
-import { varAlpha, bgGradient } from 'src/theme/styles';
+import { WORKSPACE_CHILD_BG } from 'src/layouts/staff-page-eyebrows';
 
 import { Iconify } from 'src/components/iconify';
 import { SvgColor } from 'src/components/svg-color';
@@ -25,7 +25,7 @@ export function AnalyticsWidgetSummary({
 }) {
   const theme = useTheme();
 
-  const chartColors = [theme.palette[color].dark];
+  const chartColors = [theme.palette.primary.dark];
 
   const chartCategories = chart?.categories || [];
   const chartSeries = Array.isArray(chart?.series) ? chart.series : [];
@@ -71,16 +71,14 @@ export function AnalyticsWidgetSummary({
   return (
     <Card
       sx={{
-        ...bgGradient({
-          color: `135deg, ${varAlpha(theme.vars.palette[color].lighterChannel, 0.48)}, ${varAlpha(theme.vars.palette[color].lightChannel, 0.48)}`,
-        }),
         p: 3,
         height: 1,
         width: 1,
         boxShadow: 'none',
         position: 'relative',
-        color: `${color}.darker`,
-        backgroundColor: 'common.white',
+        color: 'text.primary',
+        bgcolor: WORKSPACE_CHILD_BG,
+        border: (t) => `1px solid ${t.vars.palette.divider}`,
         ...sx,
       }}
       {...other}
@@ -123,7 +121,7 @@ export function AnalyticsWidgetSummary({
           height: 240,
           opacity: 0.24,
           position: 'absolute',
-          color: `${color}.main`,
+          color: 'primary.main',
         }}
       />
     </Card>

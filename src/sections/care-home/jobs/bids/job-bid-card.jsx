@@ -102,7 +102,7 @@ function BidActionButtons({
       ) : null}
 
       {awaitingStaff ? (
-        <Stack direction="row" alignItems="center" spacing={0.5} sx={{ color: 'warning.main' }}>
+        <Stack direction="row" alignItems="center" spacing={0.5} sx={{ color: 'info.main' }}>
           <Iconify icon="solar:clock-circle-bold" width={16} />
           <Typography variant="caption" fontWeight={600}>
             Awaiting staff assignment

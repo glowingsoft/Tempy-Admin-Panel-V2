@@ -38,13 +38,18 @@ import {
   mapStaffProfessionalFromProfile,
 } from './staff-member-profile-api-utils';
 import { StaffMemberPersonalSummaryField } from './staff-member-personal-summary-field';
+import {
+  StaffProfileNotice,
+  StaffProfileSaveRow,
+  StaffProfileSectionHeader,
+} from './staff-profile-section-chrome';
 
 
 const STATUS_COLOR = {
   clear: 'success',
   continuous: 'success',
   valid: 'success',
-  pending: 'warning',
+  pending: 'info',
   due_soon: 'warning',
   time_limited: 'warning',
   expired: 'error',
@@ -144,8 +149,14 @@ export function StaffMemberProfessionalForm() {
   }
 
   return (
-    <Stack spacing={3}>
-      <Stack direction="row" spacing={1} flexWrap="wrap">
+    <Stack spacing={2.5}>
+      <StaffProfileSectionHeader
+        title="Professional"
+        description="Summary, training and compliance details care homes can review."
+        badge="Professional profile"
+      />
+
+      <Stack direction="row" spacing={1} flexWrap="wrap" useFlexGap>
         {verificationChips.map((item) => (
           <Chip
             key={item.label}
@@ -157,8 +168,8 @@ export function StaffMemberProfessionalForm() {
         ))}
       </Stack>
 
-      <Card sx={{ p: 3 }}>
-        <Typography variant="h6" sx={{ mb: 1 }}>
+      <Card sx={{ p: 2.5 }}>
+        <Typography variant="subtitle1" sx={{ mb: 0.75, fontWeight: 800 }}>
           Personal summary
         </Typography>
         <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
@@ -170,8 +181,8 @@ export function StaffMemberProfessionalForm() {
         />
       </Card>
 
-      <Card sx={{ p: 3 }}>
-        <Typography variant="h6" sx={{ mb: 1 }}>
+      <Card sx={{ p: 2.5 }}>
+        <Typography variant="subtitle1" sx={{ mb: 0.75, fontWeight: 800 }}>
           Qualifications
         </Typography>
         <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
@@ -198,7 +209,7 @@ export function StaffMemberProfessionalForm() {
         )}
       </Card>
 
-      <Card sx={{ p: 3 }}>
+      <Card sx={{ p: 2.5 }}>
         <Stack
           direction={{ xs: 'column', sm: 'row' }}
           alignItems={{ sm: 'center' }}
@@ -207,7 +218,9 @@ export function StaffMemberProfessionalForm() {
           sx={{ mb: 2 }}
         >
           <Box>
-            <Typography variant="h6">Training</Typography>
+            <Typography variant="subtitle1" sx={{ fontWeight: 800 }}>
+              Training
+            </Typography>
             <Typography variant="body2" color="text.secondary">
               Keep mandatory courses up to date so bookings stay compliant.
             </Typography>
@@ -269,10 +282,12 @@ export function StaffMemberProfessionalForm() {
 
       <Grid container spacing={3}>
         <Grid xs={12} md={6}>
-          <Card sx={{ p: 3, height: 1 }}>
+          <Card sx={{ p: 2.5, height: 1 }}>
             <Stack direction="row" alignItems="center" spacing={1} sx={{ mb: 2 }}>
               <Iconify icon="solar:shield-check-bold" width={22} />
-              <Typography variant="h6">DBS</Typography>
+              <Typography variant="subtitle1" sx={{ fontWeight: 800 }}>
+                DBS
+              </Typography>
             </Stack>
             <Stack spacing={2}>
               <TextField
@@ -335,10 +350,12 @@ export function StaffMemberProfessionalForm() {
         </Grid>
 
         <Grid xs={12} md={6}>
-          <Card sx={{ p: 3, height: 1 }}>
+          <Card sx={{ p: 2.5, height: 1 }}>
             <Stack direction="row" alignItems="center" spacing={1} sx={{ mb: 2 }}>
               <Iconify icon="solar:document-medicine-bold" width={22} />
-              <Typography variant="h6">Right to work</Typography>
+              <Typography variant="subtitle1" sx={{ fontWeight: 800 }}>
+                Right to work
+              </Typography>
             </Stack>
             <Stack spacing={2}>
               <TextField
@@ -393,11 +410,20 @@ export function StaffMemberProfessionalForm() {
         </Grid>
       </Grid>
 
-      <Stack alignItems="flex-end" sx={{ display: viewOnly ? 'none' : 'flex' }}>
-        <LoadingButton variant="contained" loading={saving} onClick={handleSave}>
-          Save professional profile
-        </LoadingButton>
-      </Stack>
+      <StaffProfileNotice>
+        Compliance statuses help providers book with confidence. Keep DBS and right-to-work details
+        up to date.
+      </StaffProfileNotice>
+
+      {!viewOnly ? (
+        <StaffProfileSaveRow
+          action={
+            <LoadingButton variant="contained" loading={saving} onClick={handleSave}>
+              Save professional profile
+            </LoadingButton>
+          }
+        />
+      ) : null}
     </Stack>
   );
 }

@@ -12,6 +12,7 @@ import TableContainer from '@mui/material/TableContainer';
 
 import { Label } from 'src/components/label';
 import { Scrollbar } from 'src/components/scrollbar';
+import { WORKSPACE_CHILD_BG } from 'src/layouts/staff-page-eyebrows';
 import { getWorkflowStatusColorKey } from 'src/sections/dashboard/dashboard-status-colors';
 import { DashboardEmptyState } from 'src/sections/dashboard/dashboard-empty-state';
 
@@ -32,7 +33,9 @@ export function DashboardShiftsEarnings({
         width: 1,
         borderRadius: 2,
         overflow: 'hidden',
-        boxShadow: (theme) => theme.customShadows?.card || theme.shadows[1],
+        boxShadow: 'none',
+        bgcolor: WORKSPACE_CHILD_BG,
+        border: (t) => `1px solid ${t.vars.palette.divider}`,
       }}
     >
       <CardHeader

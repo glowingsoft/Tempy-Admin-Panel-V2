@@ -159,7 +159,8 @@ const StyledNavItem = styled(ButtonBase, {
         ...sharedStyles.noWrap,
         lineHeight: '16px',
         fontSize: theme.typography.pxToRem(10),
-        fontWeight: active ? theme.typography.fontWeightBold : theme.typography.fontWeightSemiBold,
+        fontFamily: theme.typography.fontFamily,
+        fontWeight: 700,
       },
       [`& .${navSectionClasses.item.caption}`]: {
         ...baseStyles.caption,
@@ -206,9 +207,8 @@ const StyledNavItem = styled(ButtonBase, {
       [`& .${navSectionClasses.item.title}`]: {
         ...baseStyles.title,
         ...theme.typography.body2,
-        fontWeight: active
-          ? theme.typography.fontWeightSemiBold
-          : theme.typography.fontWeightMedium,
+        fontFamily: theme.typography.fontFamily,
+        fontWeight: 700,
         flex: '1 1 auto',
       },
       [`& .${navSectionClasses.item.caption}`]: { ...baseStyles.caption },

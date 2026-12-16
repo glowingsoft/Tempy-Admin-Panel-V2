@@ -2,7 +2,7 @@ import { defaultFont } from 'src/theme/core/typography';
 
 // ----------------------------------------------------------------------
 
-export const STORAGE_KEY = 'app-settings';
+export const STORAGE_KEY = 'app-settings-v3';
 
 export const defaultSettings = {
   colorScheme: 'light',       // 'light' | 'dark'
@@ -12,5 +12,5 @@ export const defaultSettings = {
   primaryColor: 'default',    // 'default' | 'cyan' | 'purple' | 'blue' | 'orange' | 'red'
   navColor: 'integrate',
   compactLayout: true,
-  fontFamily: defaultFont,    // 'Public Sans', 'Inter', 'DM Sans', 'Nunito Sans' 
+  fontFamily: defaultFont,    // locked to Inter product-wide
 };

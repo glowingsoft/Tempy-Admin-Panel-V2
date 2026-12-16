@@ -32,7 +32,7 @@ export const ALLEGATION_SCREEN_CARDS = [
     value: ALLEGATION_FEED.CANCELLATION_STRIKE,
     title: 'Cancellation strike',
     icon: 'solar:calendar-mark-bold-duotone',
-    color: 'warning',
+    color: 'info',
     note: 'Suppliers. These come from late cancellations by the worker or the employer.',
   },
   {
@@ -72,7 +72,7 @@ export const ALLEGATION_TYPE_OPTIONS = [
 
 export const ALLEGATION_STATUS_OPTIONS = [
   { value: ALLEGATION_STATUS.OPEN, label: 'Open', color: 'error' },
-  { value: ALLEGATION_STATUS.UNDER_REVIEW, label: 'Under review', color: 'warning' },
+  { value: ALLEGATION_STATUS.UNDER_REVIEW, label: 'Under review', color: 'info' },
   { value: ALLEGATION_STATUS.RESOLVED, label: 'Resolved', color: 'success' },
   { value: ALLEGATION_STATUS.WITHDRAWN, label: 'Withdrawn', color: 'default' },
 ];
@@ -86,7 +86,7 @@ export const SHIFT_ACTION_STATUS = {
 
 export const SHIFT_ACTION_STATUS_OPTIONS = [
   { value: SHIFT_ACTION_STATUS.STOPPED, label: 'Stopped', color: 'error' },
-  { value: SHIFT_ACTION_STATUS.NEEDS_REALLOCATION, label: 'Needs re-allocation', color: 'warning' },
+  { value: SHIFT_ACTION_STATUS.NEEDS_REALLOCATION, label: 'Needs re-allocation', color: 'info' },
   { value: SHIFT_ACTION_STATUS.REALLOCATED, label: 'Re-allocated', color: 'success' },
   { value: SHIFT_ACTION_STATUS.REPUBLISHED, label: 'Re-published', color: 'info' },
 ];

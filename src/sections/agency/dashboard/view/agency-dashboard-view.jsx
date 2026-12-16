@@ -20,7 +20,7 @@ import { DashboardEarningsChart } from 'src/sections/dashboard/dashboard-earning
 import { DashboardOverviewChart } from 'src/sections/dashboard/dashboard-overview-chart';
 import { DashboardOverviewHeader } from 'src/sections/dashboard/dashboard-overview-header';
 import { DashboardShiftsEarnings } from 'src/sections/dashboard/dashboard-shifts-earnings';
-import { DashboardStatusBreakdown } from 'src/sections/dashboard/dashboard-status-breakdown';
+import { DashboardBreakdownsGrid } from 'src/sections/dashboard/dashboard-breakdowns-grid';
 import { DashboardWinRateByRegion } from 'src/sections/dashboard/dashboard-win-rate-by-region';
 import {
   DASHBOARD_LINK_MAPS,
@@ -43,35 +43,35 @@ const MODULES = [
     title: 'Staff',
     description: 'Team · Status',
     icon: 'solar:users-group-rounded-bold-duotone',
-    color: 'info',
+    color: 'primary',
     href: paths.dashboard.agency.staff,
   },
   {
     title: 'Locations',
     description: 'Sites · Branches',
     icon: 'solar:map-point-bold-duotone',
-    color: 'success',
+    color: 'primary',
     href: paths.dashboard.agency.branches,
   },
   {
     title: 'Jobs',
     description: 'Find · Apply',
     icon: 'solar:case-round-bold-duotone',
-    color: 'secondary',
+    color: 'primary',
     href: paths.dashboard.jobs.find,
   },
   {
     title: 'Bids',
     description: 'Submitted · Outcomes',
     icon: 'solar:document-text-bold-duotone',
-    color: 'error',
+    color: 'primary',
     href: paths.dashboard.agency.bids,
   },
   {
     title: 'Agreements',
     description: 'Terms · DocuSign',
     icon: 'solar:document-add-bold-duotone',
-    color: 'warning',
+    color: 'primary',
     href: paths.dashboard.agency.agreements,
   },
 ];
@@ -195,22 +195,7 @@ export function AgencyDashboardView() {
             <DashboardShiftsEarnings items={dashboard.shiftsAndEarnings || []} />
           </Grid>
 
-          {dashboard.breakdowns.map((item) => (
-            <Grid
-              key={item.title}
-              xs={12}
-              sm={6}
-              sx={{ display: 'flex', flexDirection: 'column' }}
-            >
-              <DashboardStatusBreakdown
-                title={item.title}
-                hint={item.hint}
-                series={item.series}
-                color={item.color}
-                href={item.href}
-              />
-            </Grid>
-          ))}
+          <DashboardBreakdownsGrid items={dashboard.breakdowns} />
 
         </Grid>
       )}

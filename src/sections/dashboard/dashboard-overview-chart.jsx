@@ -6,6 +6,7 @@ import { useTheme } from '@mui/material/styles';
 import Typography from '@mui/material/Typography';
 import CardHeader from '@mui/material/CardHeader';
 
+import { WORKSPACE_CHILD_BG } from 'src/layouts/staff-page-eyebrows';
 import { varAlpha } from 'src/theme/styles';
 import { DashboardEmptyState, hasChartValues } from 'src/sections/dashboard/dashboard-empty-state';
 
@@ -185,6 +186,9 @@ export function DashboardOverviewChart({
         display: 'flex',
         flexDirection: 'column',
         overflow: 'hidden',
+        boxShadow: 'none',
+        bgcolor: WORKSPACE_CHILD_BG,
+        border: (t) => `1px solid ${t.vars.palette.divider}`,
         ...other.sx,
       }}
     >
@@ -196,8 +200,8 @@ export function DashboardOverviewChart({
           series={chartSeries}
           colors={[
             theme.palette.primary.main,
-            theme.palette.warning.main,
             theme.palette.info.main,
+            theme.palette.grey[500],
           ]}
         />
       ) : (

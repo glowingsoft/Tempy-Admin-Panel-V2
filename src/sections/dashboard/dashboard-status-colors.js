@@ -1,8 +1,8 @@
 /**
- * Shared traffic-light status colours across Jobs, Bookings, Staff, Bids.
+ * Shared status colours across Jobs, Bookings, Staff, Bids.
+ * Avoid yellow/warning — use theme primary / info / success / error only.
  *
- * warning  = waiting / needs action
- * info     = confirmed / open / scheduled (not finished)
+ * info     = waiting / open / scheduled
  * primary  = happening now
  * success  = done / positive outcome
  * error    = cancelled / rejected / negative
@@ -10,9 +10,9 @@
  */
 
 export const WORKFLOW_STATUS_COLOR = {
-  pending: 'warning',
-  requested: 'warning',
-  unread: 'warning',
+  pending: 'info',
+  requested: 'info',
+  unread: 'info',
 
   active: 'info',
   scheduled: 'info',
@@ -63,7 +63,7 @@ export function getWorkflowStatusColorKey(statusOrLabel) {
 
   // Phrase fallbacks
   if (raw.includes('progress')) return 'primary';
-  if (raw.includes('pending') || raw.includes('review')) return 'warning';
+  if (raw.includes('pending') || raw.includes('review')) return 'info';
   if (raw.includes('complete') || raw.includes('accept') || raw.includes('success')) return 'success';
   if (raw.includes('cancel') || raw.includes('reject') || raw.includes('fail')) return 'error';
   if (raw.includes('inactive') || raw.includes('withdraw')) return 'default';
@@ -74,11 +74,18 @@ export function getWorkflowStatusColorKey(statusOrLabel) {
 
 /** Theme hex (or grey) for charts from a status / label / colorKey. */
 export function resolveWorkflowStatusHex(theme, statusOrLabel, colorKey) {
+  const fromLabel = getWorkflowStatusColorKey(statusOrLabel);
   // Ignore raw hex if accidentally passed as colorKey from older callers
-  const key =
+  let key =
     colorKey && !String(colorKey).startsWith('#')
       ? colorKey
-      : getWorkflowStatusColorKey(statusOrLabel);
+      : fromLabel;
+
+  // Legacy APIs still send warning (yellow) — map to workflow palette
+  if (key === 'warning') {
+    key = fromLabel !== 'default' ? fromLabel : 'info';
+  }
+
   if (key === 'default') return theme.palette.grey[500];
   return theme.palette[key]?.main || theme.palette.grey[500];
 }

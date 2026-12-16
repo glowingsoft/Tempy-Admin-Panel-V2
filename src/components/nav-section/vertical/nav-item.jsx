@@ -135,8 +135,11 @@ const StyledNavItem = styled(ButtonBase, {
 
     title: {
       ...sharedStyles.noWrap,
-      ...theme.typography.body2,
-      fontWeight: active ? theme.typography.fontWeightBold : theme.typography.fontWeightSemiBold,
+      fontFamily: theme.typography.fontFamily,
+      fontSize: 14,
+      lineHeight: '22px',
+      letterSpacing: '-0.01em',
+      fontWeight: 700,
     },
 
     caption: {
@@ -147,9 +150,11 @@ const StyledNavItem = styled(ButtonBase, {
 
     icon: {
       ...sharedStyles.icon,
-      width: 'var(--nav-icon-size)',
-      height: 'var(--nav-icon-size)',
+      width: 20,
+      height: 20,
       margin: 'var(--nav-icon-margin)',
+      color: 'inherit',
+      opacity: active ? 1 : 0.92,
     },
 
     arrow: { ...sharedStyles.arrow },

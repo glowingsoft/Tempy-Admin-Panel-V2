@@ -17,7 +17,7 @@ export const BRANCH_STATUS_OPTIONS = [
 export const BRANCH_STATUS_TABS = [
   { value: 'all', label: 'All', color: 'info' },
   { value: BRANCH_STATUS.ACTIVE, label: 'Active', color: 'success' },
-  { value: BRANCH_STATUS.PENDING, label: 'Pending', color: 'warning' },
+  { value: BRANCH_STATUS.PENDING, label: 'Pending', color: 'info' },
   { value: BRANCH_STATUS.INACTIVE, label: 'Inactive', color: 'error' },
   { value: BRANCH_STATUS.DELETED, label: 'Deleted', color: 'default' },
 ];

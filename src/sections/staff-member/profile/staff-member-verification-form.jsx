@@ -1,7 +1,8 @@
 import { useEffect } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 
-import Card from '@mui/material/Card';
+import Box from '@mui/material/Box';
+import Chip from '@mui/material/Chip';
 import Stack from '@mui/material/Stack';
 import Alert from '@mui/material/Alert';
 import Button from '@mui/material/Button';
@@ -11,6 +12,8 @@ import LoadingButton from '@mui/lab/LoadingButton';
 import { toast } from 'src/components/snackbar';
 import { Iconify } from 'src/components/iconify';
 import { ModuleLoading } from 'src/components/loading-screen';
+import { WORKSPACE_CHILD_BG } from 'src/layouts/staff-page-eyebrows';
+import { CLIENT_FONT_STACK, CLIENT_TEXT } from 'src/theme/styles/fonts';
 
 import { handleApiError, pickApiToastMessage } from 'src/store/handleApiError';
 import { setUser } from 'src/store/slices/userSlice';
@@ -22,19 +25,96 @@ import {
 import {
   formatDbsLabel,
   formatRightToWorkLabel,
+  formatTrustIdDate,
   formatTrustIdDateTime,
   resolveNurseVerificationMode,
 } from 'src/sections/trust-id/trust-id-utils';
+import {
+  StaffProfileNotice,
+  StaffProfileSectionHeader,
+} from './staff-profile-section-chrome';
 
+// ----------------------------------------------------------------------
 
-function ResultRow({ label, value }) {
+const EMPTY = '—';
+
+function DetailCell({ label, value }) {
   return (
-    <Stack spacing={0.25}>
-      <Typography variant="caption" color="text.secondary">
+    <Box sx={{ minWidth: 0 }}>
+      <Typography
+        sx={{
+          fontSize: 10.5,
+          fontWeight: 700,
+          letterSpacing: '0.04em',
+          textTransform: 'uppercase',
+          color: CLIENT_TEXT.muted,
+          mb: 0.35,
+        }}
+      >
         {label}
       </Typography>
-      <Typography variant="subtitle2">{value}</Typography>
-    </Stack>
+      <Typography sx={{ fontSize: 13.5, fontWeight: 600, color: CLIENT_TEXT.primary, lineHeight: 1.4 }}>
+        {value == null || String(value).trim() === '' ? EMPTY : value}
+      </Typography>
+    </Box>
+  );
+}
+
+function ComplianceBlock({ title, badge, children, footer }) {
+  return (
+    <Box
+      sx={{
+        borderRadius: 2,
+        border: (t) => `1px solid ${t.vars.palette.divider}`,
+        overflow: 'hidden',
+        bgcolor: 'common.white',
+      }}
+    >
+      <Stack
+        direction="row"
+        alignItems="center"
+        justifyContent="space-between"
+        spacing={1}
+        sx={{
+          px: 1.75,
+          py: 1,
+          bgcolor: WORKSPACE_CHILD_BG,
+          borderBottom: (t) => `1px solid ${t.vars.palette.divider}`,
+        }}
+      >
+        <Typography
+          sx={{
+            fontFamily: CLIENT_FONT_STACK,
+            fontSize: 12,
+            fontWeight: 800,
+            letterSpacing: '0.06em',
+            textTransform: 'uppercase',
+            color: CLIENT_TEXT.primary,
+          }}
+        >
+          {title}
+        </Typography>
+        {badge}
+      </Stack>
+      <Box sx={{ p: 1.75 }}>
+        <Box
+          sx={{
+            display: 'grid',
+            gap: 1.75,
+            gridTemplateColumns: {
+              xs: '1fr',
+              sm: 'repeat(2, minmax(0, 1fr))',
+              md: 'repeat(4, minmax(0, 1fr))',
+            },
+          }}
+        >
+          {children}
+        </Box>
+        {footer ? (
+          <Typography sx={{ mt: 1.25, fontSize: 12.5, color: 'text.secondary' }}>{footer}</Typography>
+        ) : null}
+      </Box>
+    </Box>
   );
 }
 
@@ -47,6 +127,17 @@ export function StaffMemberVerificationForm() {
   const trustId = data?.trustId || {};
   const latestCheck = data?.latestCheck || {};
   const mode = resolveNurseVerificationMode({ trustId, latestCheck });
+  const rtw = trustId.rightToWork || {};
+  const dbs = trustId.dbs || {};
+  const trustBadge = (
+    <Chip
+      size="small"
+      label={trustId.cleared ? 'TrustID' : 'Pending'}
+      color={trustId.cleared ? 'success' : 'default'}
+      variant="soft"
+      sx={{ height: 22, fontWeight: 800, fontSize: 10 }}
+    />
+  );
 
   useEffect(() => {
     if (!user || !data?.trustId) return;
@@ -107,16 +198,14 @@ export function StaffMemberVerificationForm() {
   }
 
   return (
-    <Card sx={{ p: 3 }}>
-      <Stack spacing={2.5}>
-        <Stack spacing={0.5}>
-          <Typography variant="h6">Right to Work & DBS</Typography>
-          <Typography variant="body2" color="text.secondary">
-            You must pass Right to Work and an Enhanced DBS check before bidding on or being booked
-            for shifts.
-          </Typography>
-        </Stack>
+    <Box>
+      <StaffProfileSectionHeader
+        title="Verification"
+        description="Complete Right to Work and Enhanced DBS before bidding on shifts."
+        badge="Compliance"
+      />
 
+      <Stack spacing={2.25}>
         {mode === 'verified' ? (
           <Alert severity="success" icon={<Iconify icon="solar:verified-check-bold" width={22} />}>
             Verified ✓ — your Right to Work and DBS checks are clear.
@@ -130,33 +219,60 @@ export function StaffMemberVerificationForm() {
         ) : null}
 
         {mode === 'processing' ? (
-          <Alert severity="info">TrustID is checking your documents. This usually takes a short while.</Alert>
+          <Alert severity="info">
+            TrustID is checking your documents. This usually takes a short while.
+          </Alert>
         ) : null}
 
-        {mode === 'results' || mode === 'verified' ? (
-          <Stack
-            direction={{ xs: 'column', sm: 'row' }}
-            spacing={3}
+        <ComplianceBlock
+          title="Right to work"
+          badge={trustBadge}
+          footer={`Status: ${formatRightToWorkLabel(rtw)}${
+            rtw.decidedAt ? ` · checked ${formatTrustIdDate(rtw.decidedAt)}` : ''
+          }`}
+        >
+          <DetailCell label="Basis of right to work" value={formatRightToWorkLabel(rtw)} />
+          <DetailCell label="Share code" value={rtw.shareCode || rtw.code} />
+          <DetailCell label="Checked by" value={trustId.cleared ? 'TrustID' : EMPTY} />
+          <DetailCell label="Expiry" value={formatTrustIdDate(rtw.followUpDate) || EMPTY} />
+        </ComplianceBlock>
+
+        <ComplianceBlock
+          title="DBS"
+          badge={trustBadge}
+          footer={`Status: ${formatDbsLabel(dbs)}`}
+        >
+          <DetailCell label="Level" value={dbs.level || 'Enhanced'} />
+          <DetailCell label="Certificate number" value={dbs.certificateNumber} />
+          <DetailCell
+            label="Issue date"
+            value={formatTrustIdDate(dbs.completedAt || dbs.issueDate) || EMPTY}
+          />
+          <DetailCell
+            label="Update service"
+            value={dbs.updateServiceStatus || formatDbsLabel(dbs)}
+          />
+        </ComplianceBlock>
+
+        {(latestCheck?.sentAt || latestCheck?.expiresAt) && (
+          <Box
             sx={{
-              p: 2,
-              borderRadius: 1.5,
-              bgcolor: 'background.neutral',
+              p: 1.75,
+              borderRadius: 2,
+              bgcolor: WORKSPACE_CHILD_BG,
+              border: (t) => `1px solid ${t.vars.palette.divider}`,
             }}
           >
-            <ResultRow label="Right to Work" value={formatRightToWorkLabel(trustId.rightToWork)} />
-            <ResultRow label="DBS" value={formatDbsLabel(trustId.dbs)} />
-            {latestCheck?.sentAt || latestCheck?.expiresAt ? (
-              <ResultRow
-                label="Latest check"
-                value={
-                  latestCheck.expiresAt
-                    ? `Expires ${formatTrustIdDateTime(latestCheck.expiresAt)}`
-                    : `Sent ${formatTrustIdDateTime(latestCheck.sentAt)}`
-                }
-              />
-            ) : null}
-          </Stack>
-        ) : null}
+            <Typography sx={{ fontSize: 12, fontWeight: 800, mb: 0.75, color: CLIENT_TEXT.primary }}>
+              Latest check
+            </Typography>
+            <Typography sx={{ fontSize: 13, color: 'text.secondary' }}>
+              {latestCheck.expiresAt
+                ? `Expires ${formatTrustIdDateTime(latestCheck.expiresAt)}`
+                : `Sent ${formatTrustIdDateTime(latestCheck.sentAt)}`}
+            </Typography>
+          </Box>
+        )}
 
         {mode === 'verify' ? (
           <Stack spacing={1.5}>
@@ -190,7 +306,12 @@ export function StaffMemberVerificationForm() {
             Refresh status
           </Button>
         ) : null}
+
+        <StaffProfileNotice>
+          Verification unlocks bidding and bookings. Status updates after you finish the TrustID
+          flow on your phone.
+        </StaffProfileNotice>
       </Stack>
-    </Card>
+    </Box>
   );
 }

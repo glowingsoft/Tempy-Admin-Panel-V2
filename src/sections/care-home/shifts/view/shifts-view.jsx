@@ -1582,7 +1582,7 @@ function ShiftDetailsDialog({
         {canRateWorker ? (
           <Button
             variant="contained"
-            color="warning"
+            color="info"
             onClick={() => {
               onRateWorker?.(shift, member);
               onClose?.();
@@ -1594,7 +1594,7 @@ function ShiftDetailsDialog({
         {canIncreaseRate ? (
           <Button
             variant="outlined"
-            color="warning"
+            color="info"
             onClick={() => {
               onIncreaseRate?.(shift);
               onClose?.();

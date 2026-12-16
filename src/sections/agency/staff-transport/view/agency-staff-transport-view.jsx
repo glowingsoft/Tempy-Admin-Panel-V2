@@ -332,7 +332,7 @@ export function AgencyStaffTransportView() {
             icon="solar:routing-2-bold"
             label="Route distance"
             value={metrics.distanceLabel}
-            color="warning"
+            color="info"
           />
           <MetricCard
             icon="solar:clock-circle-bold"

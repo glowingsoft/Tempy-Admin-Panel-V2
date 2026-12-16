@@ -105,7 +105,7 @@ function CheckActions({
         key="cancel"
         size="small"
         variant="outlined"
-        color="warning"
+        color="info"
         loading={busyKey === `cancel:${id}`}
         disabled={Boolean(busyKey)}
         onClick={() => onCancel(check)}
@@ -386,7 +386,7 @@ export function AdminTrustIdCard({ userId }) {
                       true
                     </Label>
                   ) : (
-                    <Label variant="soft" color="warning">
+                    <Label variant="soft" color="info">
                       false
                     </Label>
                   )}

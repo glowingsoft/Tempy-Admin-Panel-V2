@@ -181,13 +181,13 @@ export function mapCustomerDashboardFromApi(response) {
         title: 'Total jobs',
         total: toCount(summary.totalJobs ?? jobs.total),
         icon: 'solar:case-round-bold-duotone',
-        color: 'secondary',
+        color: 'primary',
       },
       {
         title: 'Active jobs',
         total: toCount(summary.activeJobs ?? jobs.active),
         icon: 'solar:clipboard-list-bold-duotone',
-        color: 'warning',
+        color: 'primary',
       },
       {
         title: 'Total bookings',
@@ -199,13 +199,13 @@ export function mapCustomerDashboardFromApi(response) {
         title: 'Active staff',
         total: toCount(summary.activeStaff ?? staff.active),
         icon: 'solar:users-group-rounded-bold-duotone',
-        color: 'info',
+        color: 'primary',
       },
       {
         title: 'Locations',
         total: toCount(summary.totalBranches ?? branches.total),
         icon: 'solar:map-point-bold-duotone',
-        color: 'success',
+        color: 'primary',
       },
     ],
     sparklineSeries: [
@@ -224,7 +224,7 @@ export function mapCustomerDashboardFromApi(response) {
         ? [
             {
               title: 'Locations by status',
-              color: 'secondary',
+              color: 'primary',
               hint: 'Active = live sites · Pending = awaiting setup · Inactive = closed',
               series: statusSeries(branches, [
                 { key: 'active', label: 'Active', colorKey: 'info' },
@@ -247,7 +247,7 @@ export function mapCustomerDashboardFromApi(response) {
       },
       {
         title: 'Bookings by status',
-        color: 'info',
+        color: 'primary',
         hint: 'Scheduled = confirmed upcoming · In progress = live now',
         series: statusSeries(bookings, [
           { key: 'pending', label: 'Pending', colorKey: 'warning' },
@@ -259,7 +259,7 @@ export function mapCustomerDashboardFromApi(response) {
       },
       {
         title: 'Staff by status',
-        color: 'warning',
+        color: 'primary',
         hint: 'Active = available · Pending = awaiting acceptance',
         series: statusSeries(staff, [
           { key: 'active', label: 'Active', colorKey: 'info' },
@@ -269,7 +269,7 @@ export function mapCustomerDashboardFromApi(response) {
       },
       {
         title: 'Bids by status',
-        color: 'success',
+        color: 'primary',
         hint: 'Pending = waiting · Accepted = won · Rejected = declined',
         series: statusSeries(bids, [
           { key: 'pending', label: 'Pending', colorKey: 'warning' },
@@ -383,7 +383,7 @@ function mapOpenJobs(list = []) {
         label: [title, description].filter(Boolean).join(' · ') || 'Open job',
         time: item?.createdAt ? fToNow(item.createdAt) : String(item?.status || ''),
         icon: item?.icon || 'solar:case-round-bold',
-        color: 'secondary',
+        color: 'primary',
         entityId: id,
         clickable: Boolean(id),
       };
@@ -493,7 +493,7 @@ export function mapAgencyDashboardFromApi(response) {
         title: 'New jobs',
         total: toCount(summary.newJobs),
         icon: 'solar:case-round-bold-duotone',
-        color: 'secondary',
+        color: 'primary',
       },
       {
         title: 'Active bookings',
@@ -505,13 +505,13 @@ export function mapAgencyDashboardFromApi(response) {
         title: 'Total staff',
         total: toCount(summary.totalStaff),
         icon: 'solar:users-group-rounded-bold-duotone',
-        color: 'info',
+        color: 'primary',
       },
       {
         title: 'Active staff',
         total: toCount(summary.activeStaff),
         icon: 'solar:user-check-bold-duotone',
-        color: 'success',
+        color: 'primary',
       },
     ],
     moduleValues: {
@@ -558,7 +558,7 @@ export function mapNurseDashboardFromApi(response) {
         title: 'Jobs to bid on',
         total: toCount(summary.newJobs ?? jobs.open ?? jobs.total),
         icon: 'solar:case-round-bold-duotone',
-        color: 'secondary',
+        color: 'primary',
       },
       {
         title: 'Confirmed shifts',
@@ -570,13 +570,13 @@ export function mapNurseDashboardFromApi(response) {
         title: 'Pending bids',
         total: toCount(summary.pendingBids ?? bids.pending ?? bids.total),
         icon: 'solar:document-text-bold-duotone',
-        color: 'warning',
+        color: 'primary',
       },
       {
         title: 'Total bookings',
         total: toCount(summary.totalBookings ?? bookings.total ?? summary.activeBookings),
         icon: 'solar:checklist-bold-duotone',
-        color: 'info',
+        color: 'primary',
       },
     ],
     moduleValues: {

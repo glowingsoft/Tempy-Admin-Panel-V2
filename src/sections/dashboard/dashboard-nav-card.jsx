@@ -23,57 +23,57 @@ export function DashboardNavCard({
   rating = 0,
 }) {
   const theme = useTheme();
-  const paletteColor = theme.vars.palette[color] || theme.vars.palette.primary;
+  const paletteColor = theme.vars.palette.primary;
 
   return (
     <Card
       component={RouterLink}
       href={href}
       sx={{
-        px: 2.5,
-        py: 2.25,
+        px: 2,
+        py: 1.5,
         height: 1,
         width: 1,
-        minHeight: 96,
+        minHeight: 72,
         display: 'flex',
         alignItems: 'center',
-        gap: 2,
+        gap: 1.5,
         textDecoration: 'none',
         color: 'inherit',
         borderRadius: 3,
         bgcolor: varAlpha(paletteColor.mainChannel, 0.08),
         border: `1px solid ${varAlpha(paletteColor.mainChannel, 0.16)}`,
-        boxShadow: `0 8px 24px -8px ${varAlpha(paletteColor.mainChannel, 0.2)}`,
+        boxShadow: 'none',
         transition: theme.transitions.create(['transform', 'box-shadow'], { duration: 200 }),
         '&:hover': {
           transform: 'translateY(-3px)',
-          boxShadow: `0 14px 28px -10px ${varAlpha(paletteColor.mainChannel, 0.28)}`,
+          boxShadow: theme.customShadows?.z8 || theme.shadows[4],
         },
       }}
     >
       <Box
         sx={{
-          width: 52,
-          height: 52,
+          width: 40,
+          height: 40,
           flexShrink: 0,
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'center',
           borderRadius: '50%',
           bgcolor: varAlpha(paletteColor.mainChannel, 0.16),
-          color: `${color}.main`,
+          color: 'primary.main',
         }}
       >
-        <Iconify icon={icon} width={26} />
+        <Iconify icon={icon} width={20} />
       </Box>
 
       <Box sx={{ flexGrow: 1, minWidth: 0 }}>
         <Stack direction="row" alignItems="center" spacing={1}>
-          <Typography variant="subtitle1" sx={{ fontWeight: 700, lineHeight: 1.3, minWidth: 0 }}>
+          <Typography variant="subtitle2" sx={{ fontWeight: 700, lineHeight: 1.3, minWidth: 0 }}>
             {title}
           </Typography>
           {value != null && value !== '' && (
-            <Typography variant="subtitle2" sx={{ color: `${color}.main`, flexShrink: 0 }}>
+            <Typography variant="subtitle2" sx={{ color: 'primary.main', flexShrink: 0 }}>
               {value}
             </Typography>
           )}
@@ -86,7 +86,7 @@ export function DashboardNavCard({
               precision={1}
               value={Number(rating) || 0}
               readOnly
-              sx={{ color: 'warning.main' }}
+              sx={{ color: 'primary.main' }}
             />
             <Typography variant="caption" sx={{ color: 'text.secondary', minWidth: 0 }}>
               {description || '1–5 stars'}
@@ -94,8 +94,8 @@ export function DashboardNavCard({
           </Stack>
         ) : (
           <Typography
-            variant="body2"
-            sx={{ mt: 0.25, color: 'text.secondary', opacity: 0.85 }}
+            variant="caption"
+            sx={{ mt: 0.15, color: 'text.secondary', opacity: 0.85, display: 'block' }}
           >
             {description}
           </Typography>
@@ -104,8 +104,8 @@ export function DashboardNavCard({
 
       <Iconify
         icon="solar:arrow-right-up-linear"
-        width={20}
-        sx={{ color: `${color}.main`, flexShrink: 0 }}
+        width={16}
+        sx={{ color: 'primary.main', flexShrink: 0 }}
       />
     </Card>
   );

@@ -68,7 +68,7 @@ export function AdminRecruitmentOverview() {
             title="Hired"
             total={summary.hired}
             icon="solar:document-text-bold-duotone"
-            color="warning"
+            color="info"
             href={paths.adminDashboard.recruitment}
           />
         </Grid>

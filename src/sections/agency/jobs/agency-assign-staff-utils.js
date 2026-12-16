@@ -8,8 +8,8 @@ export const SHIFT_LEGEND = [
   { label: 'Completed successfully', color: 'success.main' },
   { label: 'Needs to be filled', color: 'grey.400', bordered: true },
   { label: 'Needs replacement', color: 'error.main' },
-  { label: 'Staff did not appear', color: 'warning.main' },
-  { label: 'Pending shift requests', color: 'warning.light', bordered: true },
+  { label: 'Staff did not appear', color: 'info.main' },
+  { label: 'Pending shift requests', color: 'primary.light', bordered: true },
 ];
 
 export function getAssignStaffDayCellSx(type, { readOnly = false } = {}) {
@@ -39,9 +39,9 @@ export function getAssignStaffDayCellSx(type, { readOnly = false } = {}) {
       cursor: 'default',
     },
     conflict: {
-      bgcolor: 'warning.lighter',
+      bgcolor: 'primary.lighter',
       border: '1px solid',
-      borderColor: 'warning.main',
+      bordercolor: 'info.main',
       cursor: 'default',
     },
     busy: {
@@ -82,14 +82,14 @@ export function getAssignCalendarCellSx(status) {
       borderColor: 'error.main',
     },
     noshow: {
-      bgcolor: 'warning.lighter',
+      bgcolor: 'primary.lighter',
       border: '2px solid',
-      borderColor: 'warning.main',
+      bordercolor: 'info.main',
     },
     pending: {
-      bgcolor: 'warning.lighter',
+      bgcolor: 'primary.lighter',
       border: '2px solid',
-      borderColor: 'warning.light',
+      borderColor: 'primary.light',
     },
   };
   return map[status] || map.empty;
@@ -196,9 +196,9 @@ export function getShiftStatusColor(statusLabel) {
     case 'Needs Replacement':
       return 'error.main';
     case 'Pending Request':
-      return 'warning.light';
+      return 'info.light';
     case 'Staff Did Not Appear':
-      return 'warning.main';
+      return 'info.main';
     case 'Upcoming Shift':
       return 'info.main';
     case 'Completed Shift':

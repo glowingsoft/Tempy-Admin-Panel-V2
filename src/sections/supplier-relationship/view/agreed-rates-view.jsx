@@ -333,7 +333,7 @@ export function SupplierAgreedRatesView() {
                               <RowActionButton
                                 title="Request review"
                                 icon="solar:chat-round-money-bold"
-                                color="warning"
+                                color="info"
                                 onClick={() => setReviewing(row)}
                               />
                             )}

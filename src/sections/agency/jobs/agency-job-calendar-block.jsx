@@ -79,7 +79,7 @@ function ShiftGridCell({ cell, staff, onClick, cellRef, readOnly }) {
       {cell?.status === 'pending' && (
         <Avatar
           src={staff?.avatarUrl}
-          sx={{ width: 28, height: 28, fontSize: 10, border: '2px solid', borderColor: 'warning.light' }}
+          sx={{ width: 28, height: 28, fontSize: 10, border: '2px solid', borderColor: 'primary.light' }}
         >
           {staff?.initials}
         </Avatar>

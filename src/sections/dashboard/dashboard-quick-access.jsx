@@ -9,15 +9,15 @@ export function DashboardQuickAccess({
   children,
 }) {
   return (
-    <Grid xs={12} sx={{ mt: 1 }}>
-      <Typography variant="h6" sx={{ mb: 0.5 }}>
+    <Grid xs={12} sx={{ mt: 0.5 }}>
+      <Typography variant="h6" sx={{ mb: 0.25 }}>
         {title}
       </Typography>
-      <Typography variant="body2" sx={{ color: 'text.secondary', mb: 2.5 }}>
+      <Typography variant="body2" sx={{ color: 'text.secondary', mb: 1.75 }}>
         {description}
       </Typography>
 
-      <Grid container spacing={3}>
+      <Grid container spacing={2}>
         {children}
       </Grid>
     </Grid>

@@ -7,6 +7,7 @@ import CardHeader from '@mui/material/CardHeader';
 import CardContent from '@mui/material/CardContent';
 
 import { Iconify } from 'src/components/iconify';
+import { WORKSPACE_CHILD_BG } from 'src/layouts/staff-page-eyebrows';
 import { visibleScrollY } from 'src/theme/styles';
 import { DashboardEmptyState } from 'src/sections/dashboard/dashboard-empty-state';
 
@@ -23,6 +24,9 @@ export function DashboardActivityList({ title, items = [], onItemClick }) {
         display: 'flex',
         flexDirection: 'column',
         overflow: 'hidden',
+        boxShadow: 'none',
+        bgcolor: WORKSPACE_CHILD_BG,
+        border: (t) => `1px solid ${t.vars.palette.divider}`,
       }}
     >
       <CardHeader
@@ -74,8 +78,9 @@ export function DashboardActivityList({ title, items = [], onItemClick }) {
                     alignItems: 'center',
                     justifyContent: 'center',
                     borderRadius: 1.5,
-                    bgcolor: item.color ? `${item.color}.lighter` : 'background.neutral',
-                    color: item.color ? `${item.color}.main` : 'text.secondary',
+                    bgcolor: 'common.white',
+                    color: 'primary.main',
+                    border: (t) => `1px solid ${t.vars.palette.divider}`,
                   }}
                 >
                   <Iconify icon={item.icon} width={22} />

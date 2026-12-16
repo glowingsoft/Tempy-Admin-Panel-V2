@@ -789,7 +789,7 @@ export function BranchesView() {
                               ) : (
                                 <Chip
                                   size="small"
-                                  color="warning"
+                                  color="info"
                                   variant="outlined"
                                   label="Not verified"
                                   sx={{ height: 22, fontSize: 11, fontWeight: 600 }}

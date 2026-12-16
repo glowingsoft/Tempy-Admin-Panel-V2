@@ -73,7 +73,7 @@ export function StaffRatingSnapshotCard() {
                     precision={0.1}
                     max={5}
                     readOnly
-                    sx={{ color: 'warning.main', flexShrink: 0 }}
+                    sx={{ color: 'info.main', flexShrink: 0 }}
                   />
                   <Typography variant="body2" color="text.secondary" sx={{ overflowWrap: 'break-word' }}>
                     {reviewSummary}
@@ -101,7 +101,7 @@ export function StaffRatingSnapshotCard() {
                         height: 6,
                         borderRadius: 1,
                         bgcolor: 'background.neutral',
-                        '& .MuiLinearProgress-bar': { bgcolor: 'warning.main' },
+                        '& .MuiLinearProgress-bar': { bgcolor: 'info.main' },
                       }}
                     />
                     <Typography variant="caption" sx={{ width: 24, textAlign: 'right', flexShrink: 0 }}>

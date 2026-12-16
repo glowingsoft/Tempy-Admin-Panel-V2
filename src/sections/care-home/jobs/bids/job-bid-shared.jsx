@@ -124,7 +124,7 @@ export function BidTags({ bid, sx }) {
         </Label>
       ) : null}
       {bid.loweredQuote ? (
-        <Label color="warning" variant="soft" startIcon={<Iconify icon="solar:sale-bold" />}>
+        <Label color="info" variant="soft" startIcon={<Iconify icon="solar:sale-bold" />}>
           Lower quote
         </Label>
       ) : null}

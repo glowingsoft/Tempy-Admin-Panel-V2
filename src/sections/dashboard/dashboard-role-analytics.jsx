@@ -87,8 +87,8 @@ export function DashboardRoleAnalytics({
                 colors: pie.colors || [
                   theme.palette.primary.main,
                   theme.palette.info.main,
-                  theme.palette.success.main,
-                  theme.palette.warning.main,
+                  theme.palette.primary.dark,
+                  theme.palette.grey[500],
                 ],
               }}
               sx={CARD_SX}
@@ -114,10 +114,10 @@ export function DashboardRoleAnalytics({
               subheader={donut.subheader}
               chart={{
                 colors: donut.colors || [
+                  theme.palette.primary.main,
                   theme.palette.info.main,
-                  theme.palette.success.main,
-                  theme.palette.warning.main,
-                  theme.palette.error.main,
+                  theme.palette.primary.dark,
+                  theme.palette.grey[500],
                 ],
                 series: donut.series,
               }}

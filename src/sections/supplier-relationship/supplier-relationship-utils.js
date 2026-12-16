@@ -51,7 +51,7 @@ export function getRelationshipSide(user) {
 
 export const CONTRACT_STATUS = {
   none: { label: 'No contract', color: 'default' },
-  awaitingCustomer: { label: 'Waiting for customer to sign', color: 'warning' },
+  awaitingCustomer: { label: 'Waiting for customer to sign', color: 'info' },
   awaitingSupplier: { label: 'Waiting for supplier to countersign', color: 'info' },
   signed: { label: 'Signed', color: 'success' },
 };
@@ -113,7 +113,7 @@ export function mapUserOption(item = {}) {
 
 
 export const RATE_STATUS = {
-  pending: { label: 'Waiting for customer', color: 'warning' },
+  pending: { label: 'Waiting for customer', color: 'info' },
   reviewRequested: { label: 'Review requested', color: 'info' },
   accepted: { label: 'Accepted', color: 'success' },
   rejected: { label: 'Rejected', color: 'error' },
@@ -381,7 +381,7 @@ export function mapAgreedRateFromApi(item = {}) {
 
 
 export const HIRE_STATUS = {
-  pending: { label: 'Waiting for supplier', color: 'warning' },
+  pending: { label: 'Waiting for supplier', color: 'info' },
   accepted: { label: 'Hired', color: 'success' },
   rejected: { label: 'Rejected', color: 'error' },
   cancelled: { label: 'Cancelled', color: 'default' },

@@ -13,7 +13,7 @@ import Typography from '@mui/material/Typography';
 
 const STATUS_COLOR = {
   active: 'success',
-  pending: 'warning',
+  pending: 'info',
   inactive: 'error',
 };
 

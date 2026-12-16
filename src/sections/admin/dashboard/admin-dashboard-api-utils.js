@@ -291,19 +291,19 @@ export function mapAdminDashboardFromApi(response) {
         title: 'Active users',
         total: toCount(summary.activeUsers ?? users.active),
         icon: 'solar:user-check-bold-duotone',
-        color: 'info',
+        color: 'primary',
       },
       {
         title: 'Active jobs',
         total: toCount(summary.activeJobs ?? jobs.active),
         icon: 'solar:case-round-bold-duotone',
-        color: 'secondary',
+        color: 'primary',
       },
       {
         title: 'Open bids',
         total: toCount(summary.openBids ?? bids.open),
         icon: 'solar:document-text-bold-duotone',
-        color: 'warning',
+        color: 'primary',
       },
     ],
     extraStats: [
@@ -320,37 +320,37 @@ export function mapAdminDashboardFromApi(response) {
             findTypeCount(usersByType, ['homecare', 'homecarecompany', 'homecareco'])
         ),
         icon: 'solar:home-smile-bold-duotone',
-        color: 'info',
+        color: 'primary',
       },
       {
         title: 'Total jobs',
         total: toCount(jobs.total),
         icon: 'solar:case-round-bold-duotone',
-        color: 'secondary',
+        color: 'primary',
       },
       {
         title: 'Total bookings',
         total: toCount(bookings.total),
         icon: 'solar:calendar-bold-duotone',
-        color: 'info',
+        color: 'primary',
       },
       {
         title: 'Total bids',
         total: toCount(bids.total),
         icon: 'solar:document-text-bold-duotone',
-        color: 'warning',
+        color: 'primary',
       },
       {
         title: 'Permanent hires',
         total: toCount(permanentHires.total),
         icon: 'solar:user-check-rounded-bold-duotone',
-        color: 'success',
+        color: 'primary',
       },
       {
         title: 'Open allegations',
         total: toCount(allegations.open),
         icon: 'solar:danger-triangle-bold-duotone',
-        color: 'error',
+        color: 'primary',
       },
     ],
     breakdowns: [
@@ -365,7 +365,7 @@ export function mapAdminDashboardFromApi(response) {
       },
       {
         title: 'Jobs',
-        color: 'secondary',
+        color: 'primary',
         total: toCount(jobs.total),
         series: statusSeries(jobs, [
           { key: 'active', label: 'Active', colorKey: 'info' },
@@ -375,7 +375,7 @@ export function mapAdminDashboardFromApi(response) {
       },
       {
         title: 'Bookings',
-        color: 'info',
+        color: 'primary',
         total: toCount(bookings.total),
         series: statusSeries(bookings, [
           { key: 'active', label: 'Scheduled', colorKey: 'info' },
@@ -386,7 +386,7 @@ export function mapAdminDashboardFromApi(response) {
       },
       {
         title: 'Staff',
-        color: 'success',
+        color: 'primary',
         total: toCount(staff.total),
         series: statusSeries(staff, [
           { key: 'active', label: 'Active', colorKey: 'info' },

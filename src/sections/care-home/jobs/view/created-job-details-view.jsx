@@ -643,7 +643,7 @@ export function CreatedJobDetailsView() {
                     variant="soft"
                   />
                   {startsInLabel ? (
-                    <Chip label={startsInLabel} color="warning" variant="soft" />
+                    <Chip label={startsInLabel} color="info" variant="soft" />
                   ) : null}
                   {showAttendance ? (
                     <Button

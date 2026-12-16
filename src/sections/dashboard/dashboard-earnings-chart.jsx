@@ -14,6 +14,7 @@ import { RouterLink } from 'src/routes/components';
 import { fNumber, fCurrency } from 'src/utils/format-number';
 
 import { Iconify } from 'src/components/iconify';
+import { WORKSPACE_CHILD_BG } from 'src/layouts/staff-page-eyebrows';
 import { varAlpha } from 'src/theme/styles';
 
 import { DashboardEmptyState, hasChartValues } from 'src/sections/dashboard/dashboard-empty-state';
@@ -45,9 +46,9 @@ function fullMonth(category, month) {
   return source || 'Month';
 }
 
-function SummaryTile({ label, value, hint, icon, color }) {
+function SummaryTile({ label, value, hint, icon }) {
   const theme = useTheme();
-  const paletteColor = theme.vars.palette[color] || theme.vars.palette.primary;
+  const paletteColor = theme.vars.palette.primary;
 
   return (
     <Box
@@ -55,8 +56,8 @@ function SummaryTile({ label, value, hint, icon, color }) {
         minWidth: 0,
         p: 1.75,
         borderRadius: 2,
-        bgcolor: varAlpha(paletteColor.mainChannel, 0.08),
-        border: `1px solid ${varAlpha(paletteColor.mainChannel, 0.16)}`,
+        bgcolor: 'common.white',
+        border: (t) => `1px solid ${t.vars.palette.divider}`,
       }}
     >
       <Stack direction="row" spacing={1.5} alignItems="center">
@@ -69,8 +70,8 @@ function SummaryTile({ label, value, hint, icon, color }) {
             alignItems: 'center',
             justifyContent: 'center',
             borderRadius: 1.5,
-            color: `${color}.darker`,
-            bgcolor: varAlpha(paletteColor.mainChannel, 0.16),
+            color: 'primary.darker',
+            bgcolor: varAlpha(paletteColor.mainChannel, 0.12),
           }}
         >
           <Iconify icon={icon} width={20} />
@@ -172,7 +173,7 @@ export function DashboardEarningsChart({
     : null;
 
   const completeColor = theme.palette.primary.main;
-  const currentColor = theme.palette.info.main;
+  const currentColor = theme.palette.primary.dark;
   const track = varAlpha(theme.vars.palette.grey['500Channel'], 0.16);
 
   const shiftHint = (point) => {
@@ -185,7 +186,16 @@ export function DashboardEarningsChart({
   return (
     <Card
       {...other}
-      sx={{ width: 1, height: 1, display: 'flex', flexDirection: 'column', ...other.sx }}
+      sx={{
+        width: 1,
+        height: 1,
+        display: 'flex',
+        flexDirection: 'column',
+        boxShadow: 'none',
+        bgcolor: WORKSPACE_CHILD_BG,
+        border: (t) => `1px solid ${t.vars.palette.divider}`,
+        ...other.sx,
+      }}
     >
       <CardHeader
         title={title}
@@ -231,21 +241,18 @@ export function DashboardEarningsChart({
                       : 'Completed shifts'
                   }
                   icon="solar:wallet-money-bold"
-                  color="primary"
                 />
                 <SummaryTile
                   label="This month so far"
                   value={money(thisMonth)}
                   hint={shiftHint(thisPoint) || 'In progress'}
                   icon="solar:calendar-bold"
-                  color="info"
                 />
                 <SummaryTile
                   label="Last month"
                   value={money(lastMonth)}
                   hint={shiftHint(lastPoint) || 'Previous month'}
                   icon="solar:history-bold"
-                  color="warning"
                 />
               </>
             ) : null}
@@ -255,7 +262,6 @@ export function DashboardEarningsChart({
                 value={totalBlock.formatted || money(totalBlock.amount)}
                 hint={shiftHint(totalBlock) || 'All time'}
                 icon="solar:wallet-money-bold"
-                color="primary"
               />
             ) : null}
             {showSummaryFromBlocks && thisMonthBlock ? (
@@ -264,7 +270,6 @@ export function DashboardEarningsChart({
                 value={thisMonthBlock.formatted || money(thisMonthBlock.amount)}
                 hint={thisMonthBlock.period || shiftHint(thisMonthBlock) || 'Current month'}
                 icon="solar:calendar-bold"
-                color="info"
               />
             ) : null}
             {thisWeek ? (
@@ -277,7 +282,6 @@ export function DashboardEarningsChart({
                     : shiftHint(thisWeek) || 'Current week'
                 }
                 icon="solar:calendar-date-bold"
-                color="secondary"
               />
             ) : null}
             {upcoming ? (
@@ -286,7 +290,6 @@ export function DashboardEarningsChart({
                 value={upcomingValue}
                 hint={shiftHint(upcoming) || 'Confirmed, not completed yet'}
                 icon="solar:calendar-mark-bold"
-                color="success"
               />
             ) : null}
           </Box>

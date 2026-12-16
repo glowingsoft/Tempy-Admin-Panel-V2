@@ -27,7 +27,15 @@ export function NavSectionVertical({
   };
 
   return (
-    <Stack component="nav" className={navSectionClasses.vertical.root} sx={{ ...cssVars, ...sx }}>
+    <Stack
+      component="nav"
+      className={navSectionClasses.vertical.root}
+      sx={{
+        ...cssVars,
+        fontFamily: theme.typography.fontFamily,
+        ...sx,
+      }}
+    >
       <NavUl sx={{ flex: '1 1 auto', gap: 'var(--nav-item-gap)' }}>
         {data.map((group) => (
           <Group
