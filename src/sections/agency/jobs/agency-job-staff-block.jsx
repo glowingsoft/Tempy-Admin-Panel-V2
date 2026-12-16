@@ -264,19 +264,15 @@ export function AgencyJobStaffBlock({
                 fontSize: '0.75rem',
                 borderRadius: 1,
                 border: '2px solid',
-                borderColor: isSelected ? 'success.main' : 'divider',
-                bgcolor: isSelected
-                  ? 'success.lighter'
-                  : hasData
-                    ? 'success.lighter'
-                    : 'background.paper',
+                borderColor: isSelected ? 'primary.main' : 'divider',
+                bgcolor: isSelected || hasData ? 'primary.lighter' : 'background.paper',
                 color: 'text.primary',
                 boxShadow: 'none',
                 textTransform: 'none',
                 py: 0.5,
                 opacity: isSelected ? 1 : hasData ? 0.85 : 1,
                 '&:hover': {
-                  bgcolor: isSelected ? 'success.light' : 'action.hover',
+                  bgcolor: isSelected ? 'primary.light' : 'action.hover',
                 },
               }}
             >
@@ -313,7 +309,7 @@ export function AgencyJobStaffBlock({
                 mb: 0.35,
                 py: 0.35,
                 borderRadius: 1,
-                bgcolor: index % 2 === 0 ? 'primary.lighter' : 'success.lighter',
+                bgcolor: index % 2 === 0 ? 'primary.lighter' : 'common.white',
               }}
             >
               <Box
@@ -333,7 +329,7 @@ export function AgencyJobStaffBlock({
                       {staff.name}
                     </Typography>
                     <Stack direction="row" alignItems="center" spacing={0.2}>
-                      <Iconify icon="material-symbols:star" width={11} sx={{ color: 'warning.main' }} />
+                      <Iconify icon="material-symbols:star" width={11} sx={{ color: 'info.main' }} />
                       <Typography variant="caption" sx={{ fontSize: '0.58rem', lineHeight: 1.2 }}>
                         {staff.rating} ({staff.reviews})
                       </Typography>

@@ -17,6 +17,7 @@ import { RouterLink } from 'src/routes/components';
 import { Label } from 'src/components/label';
 import { Iconify } from 'src/components/iconify';
 import { Scrollbar } from 'src/components/scrollbar';
+import { WORKSPACE_CHILD_BG } from 'src/layouts/staff-page-eyebrows';
 import { DashboardEmptyState } from 'src/sections/dashboard/dashboard-empty-state';
 
 
@@ -48,7 +49,9 @@ export function DashboardBranchesActivity({ title = 'Location Activity', items =
         width: 1,
         borderRadius: 2,
         overflow: 'hidden',
-        boxShadow: (theme) => theme.customShadows?.card || theme.shadows[1],
+        boxShadow: 'none',
+        bgcolor: WORKSPACE_CHILD_BG,
+        border: (t) => `1px solid ${t.vars.palette.divider}`,
       }}
     >
       <CardHeader

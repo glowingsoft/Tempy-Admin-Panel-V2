@@ -2,14 +2,19 @@ import { paths } from 'src/routes/paths';
 
 import { NAV_ICONS } from './nav-icons';
 
+// ----------------------------------------------------------------------
 
 export const navDataLocalAuthority = [
   {
+    subheader: 'Commission',
     items: [
-      { title: 'Book a shift', countKey: 'shifts', path: paths.dashboard.localAuthority.shifts, icon: NAV_ICONS.calendar },
       { title: 'Dashboard', path: paths.dashboard.localAuthority.root, icon: NAV_ICONS.dashboard },
-      { title: 'Locations', path: paths.dashboard.localAuthority.branches, icon: NAV_ICONS.branches, deep: true },
-      { title: 'Staff', path: paths.dashboard.localAuthority.staff, icon: NAV_ICONS.user },
+      {
+        title: 'Book a shift',
+        countKey: 'shifts',
+        path: paths.dashboard.localAuthority.shifts,
+        icon: NAV_ICONS.calendar,
+      },
       {
         title: 'Jobs',
         path: paths.dashboard.localAuthority.jobs.created,
@@ -20,13 +25,56 @@ export const navDataLocalAuthority = [
           { title: 'Job Bids', countKey: 'jobBids', path: paths.dashboard.localAuthority.jobs.bids },
         ],
       },
-      { title: 'Agreed rates', path: paths.dashboard.localAuthority.agreedRates, icon: NAV_ICONS.jobTypes },
-      { title: 'Contracts', path: paths.dashboard.localAuthority.contracts, icon: NAV_ICONS.contract },
-      { title: 'Chat', countKey: 'chat', path: paths.dashboard.localAuthority.messages, icon: NAV_ICONS.chat },
-      { title: 'Compliance', path: paths.dashboard.localAuthority.compliance, icon: NAV_ICONS.lock },
-      { title: 'Payments', path: paths.dashboard.localAuthority.payments, icon: NAV_ICONS.banking },
+      { title: 'Staff', path: paths.dashboard.localAuthority.staff, icon: NAV_ICONS.user },
       {
-        title: 'Help & Info',
+        title: 'Locations',
+        path: paths.dashboard.localAuthority.branches,
+        icon: NAV_ICONS.branches,
+        deep: true,
+      },
+    ],
+  },
+  {
+    subheader: 'Providers',
+    items: [
+      {
+        title: 'Compliance',
+        path: paths.dashboard.localAuthority.compliance,
+        icon: NAV_ICONS.lock,
+      },
+      {
+        title: 'Agreed rates',
+        path: paths.dashboard.localAuthority.agreedRates,
+        icon: NAV_ICONS.jobTypes,
+      },
+      {
+        title: 'Contracts',
+        path: paths.dashboard.localAuthority.contracts,
+        icon: NAV_ICONS.contract,
+      },
+    ],
+  },
+  {
+    subheader: 'Money and reports',
+    items: [
+      {
+        title: 'Messages',
+        countKey: 'chat',
+        path: paths.dashboard.localAuthority.messages,
+        icon: NAV_ICONS.chat,
+      },
+      {
+        title: 'Payments',
+        path: paths.dashboard.localAuthority.payments,
+        icon: NAV_ICONS.banking,
+      },
+    ],
+  },
+  {
+    subheader: 'Account',
+    items: [
+      {
+        title: 'Help & support',
         path: paths.dashboard.localAuthority.faqs,
         icon: NAV_ICONS.faqs,
         deep: true,

@@ -10,7 +10,7 @@ import { RouterLink } from 'src/routes/components';
 
 import { Chart, useChart } from 'src/components/chart';
 import { Iconify } from 'src/components/iconify';
-import { varAlpha, bgGradient } from 'src/theme/styles';
+import { WORKSPACE_CHILD_BG } from 'src/layouts/staff-page-eyebrows';
 
 import { resolveWorkflowStatusHex } from './dashboard-status-colors';
 
@@ -21,14 +21,14 @@ export function DashboardStatusBreakdown({
   hint,
   series = [],
   total: totalProp,
-  color = 'primary',
   href,
+  layout = 'stack',
   sx,
   ...other
 }) {
   const theme = useTheme();
-  const paletteColor = theme.vars.palette[color] || theme.vars.palette.primary;
   const isLink = Boolean(href);
+  const isWide = layout === 'wide';
 
   const rows = (Array.isArray(series) ? series : []).map((item) => ({
     label: item.label,
@@ -48,7 +48,7 @@ export function DashboardStatusBreakdown({
     chart: { sparkline: { enabled: true } },
     colors: chartColors,
     labels: chartLabels,
-    stroke: { width: 2, colors: [paletteColor.lighter] },
+    stroke: { width: 2, colors: [WORKSPACE_CHILD_BG] },
     legend: { show: false },
     tooltip: {
       enabled: sliceTotal > 0,
@@ -91,24 +91,69 @@ export function DashboardStatusBreakdown({
     },
   });
 
+  const legend = (
+    <Stack
+      spacing={1}
+      sx={{
+        width: 1,
+        minWidth: 0,
+        ...(isWide && {
+          display: 'grid',
+          gridTemplateColumns: { xs: '1fr', sm: 'repeat(2, minmax(0, 1fr))' },
+          gap: 1,
+        }),
+      }}
+    >
+      {rows.map((row) => (
+        <Stack
+          key={row.label}
+          direction="row"
+          alignItems="center"
+          spacing={1}
+          sx={{
+            px: 1.25,
+            py: 0.75,
+            width: 1,
+            borderRadius: 1,
+            bgcolor: 'common.white',
+          }}
+        >
+          <Box
+            sx={{
+              width: 10,
+              height: 10,
+              flexShrink: 0,
+              borderRadius: '50%',
+              bgcolor: row.color,
+            }}
+          />
+          <Typography variant="body2" sx={{ flexGrow: 1, minWidth: 0, fontWeight: 500, overflowWrap: 'break-word' }}>
+            {row.label}
+          </Typography>
+          <Typography variant="subtitle2" sx={{ flexShrink: 0, whiteSpace: 'nowrap' }}>
+            {fNumber(row.value)}
+          </Typography>
+        </Stack>
+      ))}
+    </Stack>
+  );
+
   return (
     <Card
       {...other}
       component={isLink ? RouterLink : 'div'}
       href={isLink ? href : undefined}
       sx={{
-        ...bgGradient({
-          color: `135deg, ${varAlpha(paletteColor.lighterChannel, 0.42)}, ${varAlpha(paletteColor.lightChannel, 0.28)}`,
-        }),
         p: 3,
         height: 1,
         width: 1,
-        minHeight: 280,
+        minHeight: isWide ? { xs: 220, md: 200 } : 280,
         boxShadow: 'none',
         display: 'flex',
         flexDirection: 'column',
-        color: `${color}.darker`,
-        backgroundColor: 'common.white',
+        color: 'text.primary',
+        bgcolor: WORKSPACE_CHILD_BG,
+        border: (t) => `1px solid ${t.vars.palette.divider}`,
         textDecoration: 'none',
         ...(isLink
           ? {
@@ -135,7 +180,7 @@ export function DashboardStatusBreakdown({
                 display: 'inline-flex',
                 alignItems: 'center',
                 gap: 0.25,
-                color: `${color}.dark`,
+                color: 'primary.main',
                 fontWeight: 700,
                 flexShrink: 0,
               }}
@@ -152,45 +197,35 @@ export function DashboardStatusBreakdown({
         ) : null}
       </Stack>
 
-      <Stack spacing={2.5} sx={{ flexGrow: 1, minWidth: 0 }}>
-        <Box sx={{ width: 168, height: 168, mx: 'auto', flexShrink: 0 }}>
-          <Chart type="donut" series={chartSeries} options={chartOptions} width={168} height={168} />
+      <Box
+        sx={{
+          flexGrow: 1,
+          minWidth: 0,
+          display: 'flex',
+          flexDirection: isWide ? { xs: 'column', sm: 'row' } : 'column',
+          alignItems: isWide ? { xs: 'stretch', sm: 'center' } : 'stretch',
+          gap: 2.5,
+        }}
+      >
+        <Box
+          sx={{
+            width: isWide ? { xs: 148, sm: 160 } : 168,
+            height: isWide ? { xs: 148, sm: 160 } : 168,
+            mx: isWide ? { xs: 'auto', sm: 0 } : 'auto',
+            flexShrink: 0,
+          }}
+        >
+          <Chart
+            type="donut"
+            series={chartSeries}
+            options={chartOptions}
+            width="100%"
+            height="100%"
+          />
         </Box>
 
-        <Stack spacing={1} sx={{ width: 1, minWidth: 0 }}>
-          {rows.map((row) => (
-            <Stack
-              key={row.label}
-              direction="row"
-              alignItems="center"
-              spacing={1}
-              sx={{
-                px: 1.25,
-                py: 0.75,
-                width: 1,
-                borderRadius: 1,
-                bgcolor: 'common.white',
-              }}
-            >
-              <Box
-                sx={{
-                  width: 10,
-                  height: 10,
-                  flexShrink: 0,
-                  borderRadius: '50%',
-                  bgcolor: row.color,
-                }}
-              />
-              <Typography variant="body2" sx={{ flexGrow: 1, minWidth: 0, fontWeight: 500, overflowWrap: 'break-word' }}>
-                {row.label}
-              </Typography>
-              <Typography variant="subtitle2" sx={{ flexShrink: 0, whiteSpace: 'nowrap' }}>
-                {fNumber(row.value)}
-              </Typography>
-            </Stack>
-          ))}
-        </Stack>
-      </Stack>
+        <Box sx={{ flexGrow: 1, minWidth: 0, width: 1 }}>{legend}</Box>
+      </Box>
     </Card>
   );
 }

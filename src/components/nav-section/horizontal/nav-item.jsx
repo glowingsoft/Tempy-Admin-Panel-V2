@@ -123,8 +123,11 @@ const StyledNavItem = styled(ButtonBase, {
     },
 
     title: {
-      ...theme.typography.body2,
-      fontWeight: active ? theme.typography.fontWeightSemiBold : theme.typography.fontWeightMedium,
+      fontFamily: theme.typography.fontFamily,
+      fontSize: 14,
+      lineHeight: '22px',
+      letterSpacing: '-0.01em',
+      fontWeight: 700,
     },
 
     caption: {

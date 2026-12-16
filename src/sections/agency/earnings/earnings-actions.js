@@ -160,7 +160,8 @@ export function printEarningsReport({
     <style>
       * { box-sizing: border-box; }
       body {
-        font-family: "Public Sans", Arial, Helvetica, sans-serif;
+        font-family: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+        color: #334155;
         color: #1c252e;
         margin: 24px;
         font-size: 12px;

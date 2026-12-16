@@ -61,7 +61,7 @@ import { fDateTime } from 'src/utils/format-time';
 
 export const STATUS_OPTIONS = [
   { value: 'pending', label: 'Pending', color: 'default' },
-  { value: 'open', label: 'Open', color: 'warning' },
+  { value: 'open', label: 'Open', color: 'info' },
   { value: 'closed', label: 'Closed', color: 'success' },
 ];
 

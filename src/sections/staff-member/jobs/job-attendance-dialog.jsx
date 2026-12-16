@@ -29,7 +29,7 @@ import { AttendanceRecord, getAttendanceSlides } from './staff-member-attendance
 
 const STATUS_CHIPS = {
   active: { label: 'Booked', color: 'info' },
-  inProgress: { label: 'On shift', color: 'warning' },
+  inProgress: { label: 'On shift', color: 'info' },
   completed: { label: 'Completed', color: 'success' },
 };
 

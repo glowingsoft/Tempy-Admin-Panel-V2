@@ -1,5 +1,5 @@
 import COLORS from './colors.json';
-import { varAlpha, createPaletteChannel } from '../styles';
+import { CLIENT_TEXT, varAlpha, createPaletteChannel } from '../styles';
 
 // ----------------------------------------------------------------------
 
@@ -27,12 +27,12 @@ export const error = createPaletteChannel(COLORS.error);
 // Common
 export const common = createPaletteChannel(COLORS.common);
 
-// Text
+// Text — client slate ink (whole product)
 export const text = {
   light: createPaletteChannel({
-    primary: grey[800],
-    secondary: grey[600],
-    disabled: grey[500],
+    primary: CLIENT_TEXT.primary,
+    secondary: CLIENT_TEXT.secondary,
+    disabled: CLIENT_TEXT.muted,
   }),
   dark: createPaletteChannel({
     primary: '#FFFFFF',

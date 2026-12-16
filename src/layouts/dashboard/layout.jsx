@@ -9,7 +9,7 @@ import { useViewOnly } from 'src/hooks/use-view-only';
 
 import { allLangs } from 'src/locales';
 import { _contacts } from 'src/_mock';
-import { varAlpha, stylesMode } from 'src/theme/styles';
+import { CLIENT_TEXT, varAlpha, stylesMode } from 'src/theme/styles';
 
 import { bulletColor } from 'src/components/nav-section';
 import { useSettingsContext } from 'src/components/settings';
@@ -40,12 +40,10 @@ import { TermsAcceptanceDialog } from 'src/sections/dashboard-settings/terms-acc
 import { getDashboardRootPath } from 'src/auth/utils/dashboard-path-utils';
 import { ActiveBranchProvider } from 'src/sections/branches/active-branch-context';
 
-// ----------------------------------------------------------------------
 
 const CREATE_ITEM_TITLE = /^(create|add|new)\b/i;
 
-/** The nav without its "Create …" / "Add …" / "New …" entries (at any depth). */
-// API prefix for each role's sidebar counts (admin and the fallback nav have none).
+
 const NAV_API_PREFIX = new Map([
   [navDataCareHome, '/web/care-home'],
   [navDataAgency, '/web/agency'],
@@ -91,7 +89,6 @@ export function DashboardLayout({ sx, children, data }) {
 
   const layoutQuery = 'lg';
 
-  // const navData = data?.nav ?? dashboardNavDataAdmin;
 
   const viewOnly = useViewOnly();
 
@@ -133,13 +130,11 @@ export function DashboardLayout({ sx, children, data }) {
     return data?.nav ?? dashboardNavData;
   }, [user, data?.nav]);
 
-  // Admin viewing an account gets no "Create …" / "Add …" entries — it cannot create anything.
   const scopedNavData = useMemo(
     () => (viewOnly ? withoutCreateItems(roleNavData) : roleNavData),
     [roleNavData, viewOnly]
   );
 
-  // "New since you last looked" badges, like notification counts.
   const navData = useNavCountBadges(scopedNavData, NAV_API_PREFIX.get(roleNavData));
 
   const logoHref = useMemo(
@@ -170,9 +165,6 @@ export function DashboardLayout({ sx, children, data }) {
         />
 
         <LayoutSection
-          /** **************************************
-           * Header
-           *************************************** */
           headerSection={
             <HeaderBase
               layoutQuery={layoutQuery}
@@ -191,7 +183,6 @@ export function DashboardLayout({ sx, children, data }) {
                 purchase: false,
                 helpLink: false,
                 settings: false,
-                // Customers + suppliers only (hide on admin)
                 notifications: Number(user?.permission) !== 1,
                 staffRequests:
                   user?.accountState?.accountType === 'staff_member' ||
@@ -259,9 +250,6 @@ export function DashboardLayout({ sx, children, data }) {
               }}
             />
           }
-          /** **************************************
-           * Sidebar
-           *************************************** */
           sidebarSection={
             isNavHorizontal ? null : (
               <NavVertical
@@ -274,13 +262,7 @@ export function DashboardLayout({ sx, children, data }) {
               />
             )
           }
-          /** **************************************
-           * Footer
-           *************************************** */
           footerSection={null}
-          /** **************************************
-           * Style
-           *************************************** */
           cssVars={{
             ...navColorVars.layout,
             '--layout-transition-easing': 'linear',
@@ -291,7 +273,6 @@ export function DashboardLayout({ sx, children, data }) {
             '--layout-dashboard-content-pt': theme.spacing(3),
             '--layout-dashboard-content-pb': theme.spacing(8),
             '--layout-dashboard-content-px': theme.spacing(5),
-            // Grey workspace; page data sits in white cards
             '--layout-main-bg': '#F4F8FB',
           }}
           sx={{
@@ -319,7 +300,6 @@ export function DashboardLayout({ sx, children, data }) {
   );
 }
 
-// ----------------------------------------------------------------------
 
 function useNavColorVars(theme, settings) {
   const {
@@ -334,8 +314,9 @@ function useNavColorVars(theme, settings) {
             '--layout-nav-bg': palette.common.white,
             '--layout-nav-horizontal-bg': palette.common.white,
             '--layout-nav-border-color': varAlpha(palette.grey['500Channel'], 0.12),
-            '--layout-nav-text-primary-color': '#203449',
-            '--layout-nav-text-secondary-color': '#203449',
+            // Client demo sidebar (Inter + slate ink)
+            '--layout-nav-text-primary-color': CLIENT_TEXT.primary,
+            '--layout-nav-text-secondary-color': CLIENT_TEXT.primary,
             '--layout-nav-text-disabled-color': palette.text.disabled,
             [stylesMode.dark]: {
               '--layout-nav-bg': palette.grey[900],
@@ -344,17 +325,17 @@ function useNavColorVars(theme, settings) {
             },
           },
           section: {
-            '--nav-item-color': '#203449',
+            '--nav-item-color': CLIENT_TEXT.primary,
             '--nav-item-root-active-color': palette.primary.main,
-            '--nav-item-root-open-color': '#203449',
+            '--nav-item-root-open-color': CLIENT_TEXT.primary,
             '--nav-item-sub-active-color': palette.primary.main,
-            '--nav-item-sub-open-color': '#203449',
-            '--nav-subheader-color': '#9aa6b3',
-            '--nav-subheader-hover-color': '#9aa6b3',
-            '--nav-item-root-active-bg': varAlpha(palette.primary.mainChannel, 0.12),
-            '--nav-item-root-active-hover-bg': varAlpha(palette.primary.mainChannel, 0.2),
-            '--nav-item-hover-bg': '#e9f2fb',
-            '--nav-item-sub-active-bg': varAlpha(palette.primary.mainChannel, 0.12),
+            '--nav-item-sub-open-color': CLIENT_TEXT.primary,
+            '--nav-subheader-color': CLIENT_TEXT.muted,
+            '--nav-subheader-hover-color': CLIENT_TEXT.muted,
+            '--nav-item-root-active-bg': CLIENT_TEXT.activeBg,
+            '--nav-item-root-active-hover-bg': '#E1ECF7',
+            '--nav-item-hover-bg': CLIENT_TEXT.hoverBg,
+            '--nav-item-sub-active-bg': CLIENT_TEXT.activeBg,
           },
         };
       case 'apparent':
@@ -372,18 +353,13 @@ function useNavColorVars(theme, settings) {
             },
           },
           section: {
-            // caption
             '--nav-item-caption-color': palette.grey[600],
-            // subheader
             '--nav-subheader-color': palette.grey[600],
             '--nav-subheader-hover-color': palette.common.white,
-            // item
             '--nav-item-color': palette.grey[500],
             '--nav-item-root-active-color': palette.primary.light,
             '--nav-item-root-open-color': palette.common.white,
-            // bullet
             '--nav-bullet-light-color': bulletColor.dark,
-            // sub
             ...(settings.navLayout === 'vertical' && {
               '--nav-item-sub-active-color': palette.common.white,
               '--nav-item-sub-open-color': palette.common.white,

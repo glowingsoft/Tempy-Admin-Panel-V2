@@ -33,7 +33,7 @@ export const HOSPITAL_DASHBOARD_MODULES = [
     description: 'Track payroll and payouts',
     value: '£12.4k',
     icon: 'solar:wallet-money-bold-duotone',
-    color: 'warning',
+    color: 'info',
   },
   {
     title: 'Add Job',
@@ -116,7 +116,7 @@ export const HOME_CARE_COMPANY_DASHBOARD_MODULES = [
     description: 'Invoices and payouts',
     value: '£8.2k',
     icon: 'solar:wallet-money-bold-duotone',
-    color: 'warning',
+    color: 'info',
   },
   {
     title: 'Jobs',
@@ -170,7 +170,7 @@ export const STAFF_MEMBER_DASHBOARD_MODULES = [
     description: 'Invoices and payouts',
     value: '£8.2k',
     icon: 'solar:wallet-money-bold-duotone',
-    color: 'warning',
+    color: 'info',
   },
   {
     title: 'Jobs',

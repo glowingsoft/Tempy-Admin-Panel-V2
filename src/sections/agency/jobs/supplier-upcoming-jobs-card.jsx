@@ -67,8 +67,8 @@ export function SupplierUpcomingJobsCard({
                     minWidth: 52,
                     py: 0.5,
                     borderRadius: 1,
-                    bgcolor: 'secondary.lighter',
-                    color: 'secondary.dark',
+                    bgcolor: 'primary.lighter',
+                    color: 'primary.dark',
                     textAlign: 'center',
                   }}
                 >

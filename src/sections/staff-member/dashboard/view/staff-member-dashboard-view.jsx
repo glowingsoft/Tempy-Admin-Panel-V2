@@ -20,7 +20,7 @@ import { DashboardEarningsChart } from 'src/sections/dashboard/dashboard-earning
 import { DashboardOverviewChart } from 'src/sections/dashboard/dashboard-overview-chart';
 import { DashboardOverviewHeader } from 'src/sections/dashboard/dashboard-overview-header';
 import { DashboardShiftsEarnings } from 'src/sections/dashboard/dashboard-shifts-earnings';
-import { DashboardStatusBreakdown } from 'src/sections/dashboard/dashboard-status-breakdown';
+import { DashboardBreakdownsGrid } from 'src/sections/dashboard/dashboard-breakdowns-grid';
 import { DashboardWinRateByRegion } from 'src/sections/dashboard/dashboard-win-rate-by-region';
 import {
   DASHBOARD_LINK_MAPS,
@@ -38,7 +38,7 @@ const MODULES = [
     title: 'Find shifts',
     description: 'Browse · Apply',
     icon: 'solar:case-round-bold-duotone',
-    color: 'secondary',
+    color: 'primary',
     href: paths.dashboard.staffMember.jobs,
   },
   {
@@ -52,14 +52,14 @@ const MODULES = [
     title: 'My bids',
     description: 'Submitted · Outcomes',
     icon: 'solar:document-text-bold-duotone',
-    color: 'error',
+    color: 'primary',
     href: paths.dashboard.staffMember.bids,
   },
   {
     title: 'Reviews',
     description: '1–5 stars',
     icon: 'solar:star-bold-duotone',
-    color: 'warning',
+    color: 'primary',
     href: paths.dashboard.staffMember.reviews,
   },
 ];
@@ -178,22 +178,7 @@ export function StaffMemberDashboardView() {
               <DashboardShiftsEarnings items={dashboard.shiftsAndEarnings || []} />
             </Grid>
 
-            {dashboard.breakdowns.map((item) => (
-              <Grid
-                key={item.title}
-                xs={12}
-                sm={6}
-                sx={{ display: 'flex', flexDirection: 'column' }}
-              >
-                <DashboardStatusBreakdown
-                  title={item.title}
-                  hint={item.hint}
-                  series={item.series}
-                  color={item.color}
-                  href={item.href}
-                />
-              </Grid>
-            ))}
+            <DashboardBreakdownsGrid items={dashboard.breakdowns} />
           </Grid>
         )}
       </WorkspaceContentCard>

@@ -21,6 +21,12 @@ import { toast } from 'src/components/snackbar';
 import { Form, Field } from 'src/components/hook-form';
 import { ConfirmDialog } from 'src/components/custom-dialog';
 import { ModuleLoading } from 'src/components/loading-screen';
+import {
+  StaffProfileNotice,
+  StaffProfileSaveRow,
+  StaffProfileSectionHeader,
+  STAFF_PROFILE_PANEL_SX,
+} from 'src/sections/staff-member/profile/staff-profile-section-chrome';
 
 import { useBoolean } from 'src/hooks/use-boolean';
 import { useMockedUser } from 'src/auth/hooks';
@@ -348,6 +354,186 @@ export function AccountGeneral() {
     return <ModuleLoading />;
   }
 
+  const errorBanner = isError ? (
+    <Alert
+      severity="error"
+      sx={{ mb: 2.5 }}
+      action={
+        <Button color="inherit" size="small" onClick={() => refetch()}>
+          Retry
+        </Button>
+      }
+    >
+      {handleApiError(error) || 'Could not load profile.'}
+    </Alert>
+  ) : null;
+
+  const deleteAccountLink = !viewOnly ? (
+    <Box
+      sx={{
+        mt: 2.5,
+        pt: 1.5,
+        borderTop: '1px dashed',
+        borderColor: 'divider',
+        textAlign: 'right',
+      }}
+    >
+      <Button
+        size="small"
+        color="inherit"
+        onClick={deleteConfirm.onTrue}
+        sx={{
+          color: 'text.disabled',
+          typography: 'caption',
+          '&:hover': { color: 'error.main', bgcolor: 'transparent' },
+        }}
+      >
+        Delete account
+      </Button>
+    </Box>
+  ) : null;
+
+  const confirmDelete = (
+    <ConfirmDialog
+      open={deleteConfirm.value}
+      onClose={deleting ? undefined : deleteConfirm.onFalse}
+      title="Delete account"
+      content="Are you sure you want to permanently delete your account?"
+      action={
+        <LoadingButton
+          variant="contained"
+          color="error"
+          loading={deleting}
+          onClick={handleDeleteAccount}
+        >
+          Delete
+        </LoadingButton>
+      }
+    />
+  );
+
+  // Staff profile shell — client Personal details layout (same fields / save logic)
+  if (staffProfile) {
+    return (
+      <>
+        <Form methods={methods} onSubmit={onSubmit}>
+          <StaffProfileSectionHeader
+            title="Personal details"
+            description="Contact and location details for your account."
+            badge="Account details"
+          />
+
+          {errorBanner}
+
+          <Box sx={STAFF_PROFILE_PANEL_SX.photoRow}>
+            <Box sx={{ flexShrink: 0 }} data-staff-photo-upload>
+              <Field.UploadAvatar
+                name="photoURL"
+                maxSize={3145728}
+                sx={{
+                  width: 64,
+                  height: 64,
+                  p: 0.5,
+                  m: 0,
+                  '& .upload-placeholder svg': { width: 18, height: 18 },
+                  '& .upload-placeholder .MuiTypography-root': { display: 'none' },
+                }}
+              />
+            </Box>
+            <Box sx={{ flexGrow: 1, minWidth: 0 }}>
+              <Typography sx={{ fontWeight: 800, fontSize: 14, color: 'text.primary' }}>
+                Profile photo
+              </Typography>
+              <Typography sx={{ mt: 0.35, color: 'text.secondary', fontSize: 12.5 }}>
+                Use a clear, professional photo. JPG or PNG, up to {fData(3145728)}.
+              </Typography>
+            </Box>
+            {!viewOnly ? (
+              <Button
+                size="small"
+                variant="outlined"
+                color="inherit"
+                sx={{
+                  flexShrink: 0,
+                  bgcolor: 'common.white',
+                  height: 34,
+                  fontWeight: 700,
+                  alignSelf: { xs: 'stretch', sm: 'center' },
+                }}
+                onClick={() => {
+                  const input = document.querySelector(
+                    '[data-staff-photo-upload] input[type="file"]'
+                  );
+                  input?.click();
+                }}
+              >
+                Upload photo
+              </Button>
+            ) : null}
+          </Box>
+
+          <Box
+            rowGap={2.25}
+            columnGap={2}
+            display="grid"
+            gridTemplateColumns={{ xs: '1fr', sm: 'repeat(2, minmax(0, 1fr))' }}
+          >
+            <Field.Text name="displayName" label="Full name" InputLabelProps={{ shrink: true }} />
+            <Box>
+              <Field.Text
+                name="email"
+                label="Email address"
+                disabled
+                InputLabelProps={{ shrink: true }}
+              />
+              <Typography sx={{ mt: 0.75, color: 'text.secondary', fontSize: 12 }}>
+                To change your email, contact support.
+              </Typography>
+            </Box>
+            <Field.Phone name="phoneNumber" label="Phone number" country="GB" />
+            <Field.Text name="country" label="Country" InputLabelProps={{ shrink: true }} />
+            <Field.GoogleAddress name="address" label="Address Line 1" />
+            <Field.Text
+              name="addressLine2"
+              label="Address Line 2 (optional)"
+              InputLabelProps={{ shrink: true }}
+            />
+            <Field.Text name="city" label="Town or city" InputLabelProps={{ shrink: true }} />
+            <Field.Text name="zipCode" label="Postcode" InputLabelProps={{ shrink: true }} />
+            <Field.Text
+              name="state"
+              label="County (optional)"
+              InputLabelProps={{ shrink: true }}
+            />
+            <StaffMemberPersonalSummaryField
+              value={personalSummary}
+              onChange={setPersonalSummary}
+            />
+          </Box>
+
+          <StaffProfileNotice>
+            Your contact details and full address are kept for account and matching purposes. They
+            aren&apos;t shown on your public worker profile.
+          </StaffProfileNotice>
+
+          {!viewOnly ? (
+            <StaffProfileSaveRow
+              action={
+                <LoadingButton type="submit" variant="contained" loading={isSubmitting || updating}>
+                  Save personal details
+                </LoadingButton>
+              }
+            />
+          ) : null}
+
+          {deleteAccountLink}
+        </Form>
+
+        {confirmDelete}
+      </>
+    );
+  }
+
   return (
     <>
       <Form methods={methods} onSubmit={onSubmit}>
@@ -380,19 +566,7 @@ export function AccountGeneral() {
 
           <Grid xs={12} md={8}>
             <Card sx={{ p: 3 }}>
-              {isError ? (
-                <Alert
-                  severity="error"
-                  sx={{ mb: 3 }}
-                  action={
-                    <Button color="inherit" size="small" onClick={() => refetch()}>
-                      Retry
-                    </Button>
-                  }
-                >
-                  {handleApiError(error) || 'Could not load profile.'}
-                </Alert>
-              ) : null}
+              {errorBanner}
 
               <Box
                 rowGap={3}
@@ -426,12 +600,6 @@ export function AccountGeneral() {
                   InputLabelProps={{ shrink: true }}
                 />
                 <Field.Text name="zipCode" label="Post Code" InputLabelProps={{ shrink: true }} />
-                {staffProfile ? (
-                  <StaffMemberPersonalSummaryField
-                    value={personalSummary}
-                    onChange={setPersonalSummary}
-                  />
-                ) : null}
               </Box>
 
               <Stack
@@ -473,50 +641,12 @@ export function AccountGeneral() {
               </Card>
             ) : null}
 
-            {!viewOnly ? (
-              <Box
-                sx={{
-                  mt: 3,
-                  pt: 2,
-                  borderTop: '1px dashed',
-                  borderColor: 'divider',
-                  textAlign: 'right',
-                }}
-              >
-                <Button
-                  size="small"
-                  color="inherit"
-                  onClick={deleteConfirm.onTrue}
-                  sx={{
-                    color: 'text.disabled',
-                    typography: 'caption',
-                    '&:hover': { color: 'error.main', bgcolor: 'transparent' },
-                  }}
-                >
-                  Delete account
-                </Button>
-              </Box>
-            ) : null}
+            {deleteAccountLink}
           </Grid>
         </Grid>
       </Form>
 
-      <ConfirmDialog
-        open={deleteConfirm.value}
-        onClose={deleting ? undefined : deleteConfirm.onFalse}
-        title="Delete account"
-        content="Are you sure you want to permanently delete your account?"
-        action={
-          <LoadingButton
-            variant="contained"
-            color="error"
-            loading={deleting}
-            onClick={handleDeleteAccount}
-          >
-            Delete
-          </LoadingButton>
-        }
-      />
+      {confirmDelete}
     </>
   );
 }

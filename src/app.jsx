@@ -48,7 +48,7 @@ export default function App() {
                 <CheckoutProvider>
                   <ImagePreviewProvider>
                     <Snackbar />
-                    <SettingsDrawer />
+                    <SettingsDrawer hideFont />
                     <Router />
                   </ImagePreviewProvider>
                 </CheckoutProvider>

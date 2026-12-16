@@ -23,11 +23,11 @@ import {
 
 
 const STATUS_CONFIG = {
-  pending: { label: 'Pending', color: 'warning' },
+  pending: { label: 'Pending', color: 'info' },
   accepted: { label: 'Accepted', color: 'success' },
   rejected: { label: 'Rejected', color: 'error' },
   deleted: { label: 'Deleted', color: 'default' },
-  withdraw: { label: 'Withdraw', color: 'warning' },
+  withdraw: { label: 'Withdraw', color: 'info' },
   cancelledByWorker: { label: 'Cancelled by worker', color: 'error' },
   cancelledByEmployer: { label: 'Cancelled by employer', color: 'error' },
   cancelledByUser: { label: 'Cancelled by user', color: 'error' },

@@ -54,8 +54,8 @@ function verticalVars(theme) {
     // sub
     '--nav-item-sub-height': '36px',
     // icon
-    '--nav-icon-size': '24px',
-    '--nav-icon-margin': spacing(0, 1.5, 0, 0),
+    '--nav-icon-size': '20px',
+    '--nav-icon-margin': spacing(0, 1.25, 0, 0),
     // bullet
     '--nav-bullet-size': '12px',
     '--nav-bullet-light-color': bulletColor.light,

@@ -1,6 +1,6 @@
 export const ADMIN_ENTITY_STATUS_OPTIONS = [
   { value: 'active', label: 'Active', color: 'success' },
-  { value: 'pending', label: 'Pending', color: 'warning' },
+  { value: 'pending', label: 'Pending', color: 'info' },
   { value: 'inactive', label: 'Inactive', color: 'error' },
   { value: 'suspended', label: 'Suspended', color: 'error' },
 ];

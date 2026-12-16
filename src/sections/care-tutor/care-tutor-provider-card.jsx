@@ -21,7 +21,7 @@ export function CareTutorProviderCard({ settings, onSync }) {
         p: 2.5,
         borderRadius: 2,
         border: (theme) => `1px solid ${theme.vars.palette.success.main}`,
-        bgcolor: (theme) => theme.vars.palette.success.lighter,
+        bgcolor: (theme) => theme.vars.palette.primary.lighter,
       }}
     >
       <Stack

@@ -17,6 +17,7 @@ import { DashboardStatCard } from 'src/sections/dashboard/dashboard-stat-card';
 import { DashboardActivityList } from 'src/sections/dashboard/dashboard-activity-list';
 import { DashboardOverviewChart } from 'src/sections/dashboard/dashboard-overview-chart';
 import { DashboardOverviewHeader } from 'src/sections/dashboard/dashboard-overview-header';
+import { DashboardBreakdownsGrid } from 'src/sections/dashboard/dashboard-breakdowns-grid';
 import { DashboardStatusBreakdown } from 'src/sections/dashboard/dashboard-status-breakdown';
 import {
   DASHBOARD_LINK_MAPS,
@@ -216,28 +217,12 @@ export function AdminDashboardView() {
               title="Allegation sources"
               series={dashboard.allegationFeeds.series}
               total={dashboard.allegationFeeds.total}
-              color="warning"
+              color="info"
               href={paths.adminDashboard.allegations}
             />
           </Grid>
 
-          {dashboard.breakdowns.map((item) => (
-            <Grid
-              key={item.title}
-              xs={12}
-              sm={6}
-              md={3}
-              sx={{ display: 'flex', flexDirection: 'column', minWidth: 0 }}
-            >
-              <DashboardStatusBreakdown
-                title={item.title}
-                series={item.series}
-                total={item.total}
-                color={item.color}
-                href={item.href}
-              />
-            </Grid>
-          ))}
+          <DashboardBreakdownsGrid items={dashboard.breakdowns} columns={4} />
 
           <Grid xs={12} sx={{ display: 'flex', flexDirection: 'column', minWidth: 0 }}>
             <AdminRegionalFillRates

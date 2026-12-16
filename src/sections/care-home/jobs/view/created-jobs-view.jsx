@@ -191,7 +191,7 @@ function CreatedJobHeading({ job, startsInLabel }) {
           <Chip
             label="Rating required"
             size="small"
-            color="warning"
+            color="info"
             variant="filled"
             icon={<Iconify icon="eva:star-fill" width={14} />}
           />
@@ -211,7 +211,7 @@ function CreatedJobHeading({ job, startsInLabel }) {
           <Chip
             label="Increase rate"
             size="small"
-            color="warning"
+            color="info"
             variant="outlined"
             icon={<Iconify icon="solar:tag-price-bold" width={14} />}
           />
@@ -229,7 +229,7 @@ function CreatedJobHeading({ job, startsInLabel }) {
           <Chip
             label="Tap to rate"
             size="small"
-            color="warning"
+            color="info"
             variant="outlined"
             icon={<Iconify icon="eva:star-outline" width={14} />}
           />
@@ -237,7 +237,7 @@ function CreatedJobHeading({ job, startsInLabel }) {
       </Stack>
       {startsInLabel ? (
         <Box>
-          <Chip label={startsInLabel} size="small" color="warning" variant="soft" />
+          <Chip label={startsInLabel} size="small" color="info" variant="soft" />
         </Box>
       ) : null}
     </Stack>

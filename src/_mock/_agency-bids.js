@@ -2,11 +2,11 @@
 
 export const AGENCY_BID_TABS = [
   { value: 'all', label: 'All', color: 'info' },
-  { value: 'pending', label: 'Pending', color: 'warning' },
+  { value: 'pending', label: 'Pending', color: 'info' },
   { value: 'accepted', label: 'Accepted', color: 'success' },
   { value: 'rejected', label: 'Rejected', color: 'error' },
   { value: 'deleted', label: 'Deleted', color: 'default' },
-  { value: 'withdraw', label: 'Withdraw', color: 'warning' },
+  { value: 'withdraw', label: 'Withdraw', color: 'info' },
   { value: 'cancelledByWorker', label: 'Cancelled by worker', color: 'error' },
   { value: 'cancelledByEmployer', label: 'Cancelled by employer', color: 'error' },
   { value: 'cancelledByUser', label: 'Cancelled by user', color: 'error' },

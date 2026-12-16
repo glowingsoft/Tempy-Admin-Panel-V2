@@ -142,7 +142,7 @@ function formatBusinessType(value) {
   return BUSINESS_TYPE_LABELS[text] || text;
 }
 
-const BRANCH_STATUS_COLORS = { active: 'success', pending: 'warning', inactive: 'error' };
+const BRANCH_STATUS_COLORS = { active: 'success', pending: 'info', inactive: 'error' };
 
 function getAccountDetails(record, { isStaffMember, isPerson, isSupplier }) {
   if (!record) return [];
@@ -398,7 +398,7 @@ export function AdminOrgProfileView() {
                     </Label>
                   ) : null}
                   {Number(record?.totalReviews) > 0 ? (
-                    <Label variant="soft" color="warning" startIcon={<Iconify icon="material-symbols:star" />}>
+                    <Label variant="soft" color="info" startIcon={<Iconify icon="material-symbols:star" />}>
                       {Number(record.rating || 0).toFixed(1)} ({record.totalReviews}{' '}
                       {Number(record.totalReviews) === 1 ? 'review' : 'reviews'})
                     </Label>

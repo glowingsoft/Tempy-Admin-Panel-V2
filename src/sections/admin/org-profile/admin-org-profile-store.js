@@ -43,7 +43,7 @@ export const ADMIN_ORG_PROFILE_KINDS = {
 
 export const CONTRACT_STATUSES = [
   { value: 'draft', label: 'Draft', color: 'default' },
-  { value: 'pending', label: 'Awaiting confirmation', color: 'warning' },
+  { value: 'pending', label: 'Awaiting confirmation', color: 'info' },
   { value: 'agreed', label: 'Agreed', color: 'success' },
 ];
 

@@ -58,7 +58,7 @@ export const INITIAL_CARE_BILLS = [
 ];
 
 export const BILL_STATUS_CONFIG = {
-  awaiting_payment: { label: 'Awaiting payment', color: 'warning' },
+  awaiting_payment: { label: 'Awaiting payment', color: 'info' },
   paid_online: { label: 'Paid online', color: 'info' },
   paid_bank: { label: 'Paid (bank)', color: 'info' },
   paid_out: { label: 'Paid to provider', color: 'success' },

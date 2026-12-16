@@ -1,3 +1,5 @@
+import { CLIENT_FONT_FAMILY, CLIENT_FONT_STACK } from './fonts';
+
 // ----------------------------------------------------------------------
 
 export const stylesMode = {
@@ -14,10 +16,13 @@ export const mediaQueries = {
 };
 
 /**
- * Set font family
+ * Set font family — Inter is the product default (client brand stack).
  */
-export function setFont(fontName) {
-  return `"${fontName}",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif,"Apple Color Emoji","Segoe UI Emoji","Segoe UI Symbol"`;
+export function setFont(fontName = CLIENT_FONT_FAMILY) {
+  if (!fontName || fontName === CLIENT_FONT_FAMILY || fontName === 'Inter') {
+    return CLIENT_FONT_STACK;
+  }
+  return `"${fontName}", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif`;
 }
 
 /**

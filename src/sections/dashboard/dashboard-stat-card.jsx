@@ -21,7 +21,8 @@ function formatStatTotal(total) {
 
 export function DashboardStatCard({ title, total, icon, color = 'primary', href, sx, ...other }) {
   const theme = useTheme();
-  const paletteColor = theme.vars.palette[color] || theme.vars.palette.primary;
+  // Decorative accents stay on theme primary (no yellow / multi-colour card chrome)
+  const paletteColor = theme.vars.palette.primary;
   const isLink = Boolean(href);
 
   return (
@@ -29,13 +30,14 @@ export function DashboardStatCard({ title, total, icon, color = 'primary', href,
       component={isLink ? RouterLink : 'div'}
       href={isLink ? href : undefined}
       sx={{
-        p: 2.5,
+        px: 2,
+        py: 1.5,
         height: 1,
         width: 1,
-        minHeight: 124,
+        minHeight: 88,
         overflow: 'hidden',
         position: 'relative',
-        borderRadius: 3,
+        borderRadius: 2,
         bgcolor: WORKSPACE_CHILD_BG,
         boxShadow: 'none',
         border: (t) => `1px solid ${t.vars.palette.divider}`,
@@ -59,10 +61,10 @@ export function DashboardStatCard({ title, total, icon, color = 'primary', href,
       <Box
         sx={{
           position: 'absolute',
-          top: -28,
-          right: -24,
-          width: 108,
-          height: 108,
+          top: -20,
+          right: -18,
+          width: 72,
+          height: 72,
           borderRadius: '50%',
           bgcolor: varAlpha(paletteColor.mainChannel, 0.1),
         }}
@@ -71,43 +73,50 @@ export function DashboardStatCard({ title, total, icon, color = 'primary', href,
         <Box
           sx={{
             position: 'absolute',
-            top: 18,
-            right: 18,
-            width: 44,
-            height: 44,
+            top: 12,
+            right: 12,
+            width: 34,
+            height: 34,
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'center',
             borderRadius: '50%',
             bgcolor: varAlpha(paletteColor.mainChannel, 0.14),
-            color: `${color}.main`,
+            color: 'primary.main',
             zIndex: 1,
           }}
         >
-          <Iconify icon={icon} width={22} />
+          <Iconify icon={icon} width={18} />
         </Box>
       ) : null}
 
-      <Typography variant="body2" sx={{ color: 'text.secondary', pr: 7, fontWeight: 500 }}>
+      <Typography
+        variant="caption"
+        sx={{ color: 'text.secondary', pr: 5.5, fontWeight: 600, display: 'block', lineHeight: 1.3 }}
+      >
         {title}
       </Typography>
-      <Typography variant="h3" sx={{ mt: 2, fontWeight: 800, letterSpacing: -0.5 }}>
+      <Typography
+        variant="h4"
+        sx={{ mt: 0.75, fontWeight: 800, letterSpacing: -0.4, fontSize: { xs: '1.35rem', md: '1.5rem' } }}
+      >
         {formatStatTotal(total)}
       </Typography>
       {isLink ? (
         <Typography
           variant="caption"
           sx={{
-            mt: 1,
+            mt: 0.5,
             display: 'inline-flex',
             alignItems: 'center',
-            gap: 0.5,
-            color: `${color}.main`,
+            gap: 0.25,
+            color: 'primary.main',
             fontWeight: 600,
+            fontSize: 11,
           }}
         >
           View
-          <Iconify icon="eva:arrow-ios-forward-fill" width={14} />
+          <Iconify icon="eva:arrow-ios-forward-fill" width={12} />
         </Typography>
       ) : null}
     </Card>

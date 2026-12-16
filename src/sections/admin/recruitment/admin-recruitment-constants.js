@@ -16,7 +16,7 @@ export const RECRUITMENT_STATUS_OPTIONS = [
   {
     value: RECRUITMENT_STATUS.OFFER_MADE,
     label: 'Offer made',
-    color: 'warning',
+    color: 'info',
     description: 'Employer has sent a permanent role offer',
   },
   {
@@ -37,7 +37,7 @@ export const RECRUITMENT_STATUS_OPTIONS = [
     color: 'default',
     description: 'Offer declined or process cancelled',
   },
-  { value: 'pending', label: 'Pending', color: 'warning', description: '' },
+  { value: 'pending', label: 'Pending', color: 'info', description: '' },
   { value: 'accepted', label: 'Accepted', color: 'primary', description: '' },
   { value: 'rejected', label: 'Rejected', color: 'error', description: '' },
   { value: 'cancelled', label: 'Cancelled', color: 'default', description: '' },

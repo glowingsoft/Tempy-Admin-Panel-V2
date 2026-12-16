@@ -1,6 +1,6 @@
 import { experimental_extendTheme as extendTheme } from '@mui/material/styles';
 
-import { setFont } from './styles/utils';
+import { CLIENT_FONT_STACK } from './styles/fonts';
 import { overridesTheme } from './overrides-theme';
 import { shadows, typography, components, colorSchemes, customShadows } from './core';
 import { updateCoreWithSettings, updateComponentsWithSettings } from './with-settings/update-theme';
@@ -17,7 +17,9 @@ export function createTheme(localeComponents, settings) {
     components,
     typography: {
       ...typography,
-      fontFamily: setFont(settings.fontFamily),
+      // Product-wide: always Inter (client brand), ignore settings picker
+      fontFamily: CLIENT_FONT_STACK,
+      fontSecondaryFamily: CLIENT_FONT_STACK,
     },
     cssVarPrefix: '',
     shouldSkipGeneratingVar,

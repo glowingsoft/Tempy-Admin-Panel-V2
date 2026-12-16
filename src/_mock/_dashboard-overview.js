@@ -40,7 +40,7 @@ export const CARE_HOME_DASHBOARD_MODULES = [
     description: 'Track payroll and payouts',
     value: '£12.4k',
     icon: 'solar:wallet-money-bold-duotone',
-    color: 'warning',
+    color: 'info',
   },
   {
     title: 'Add Job',
@@ -115,7 +115,7 @@ export const AGENCY_DASHBOARD_MODULES = [
     description: 'Invoices and payouts',
     value: '£8.2k',
     icon: 'solar:wallet-money-bold-duotone',
-    color: 'warning',
+    color: 'info',
   },
   {
     title: 'Jobs',
@@ -171,7 +171,7 @@ export const CUSTOMER_DASHBOARD_ANALYTICS = {
       title: 'Pending bids',
       total: 23,
       percent: 12.1,
-      color: 'warning',
+      color: 'info',
       series: [10, 14, 12, 18, 16, 20, 19, 23],
     },
     {
@@ -259,7 +259,7 @@ export const SUPPLIER_DASHBOARD_ANALYTICS = {
       title: 'Bids won',
       total: 18,
       percent: 11.4,
-      color: 'warning',
+      color: 'info',
       series: [4, 6, 8, 7, 10, 12, 14, 16],
     },
     {
@@ -359,7 +359,7 @@ export const ADMIN_DASHBOARD_MODULES = [
     description: 'Platform-wide bid activity',
     value: '89',
     icon: 'solar:document-text-bold-duotone',
-    color: 'warning',
+    color: 'info',
   },
   {
     title: 'Staff',

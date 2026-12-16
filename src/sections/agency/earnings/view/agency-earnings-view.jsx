@@ -63,9 +63,9 @@ const PERIOD_OPTIONS = [
 const STATUS_META = {
   paid: { label: 'Paid', color: 'success', icon: 'solar:check-circle-bold' },
   processing: { label: 'Processing', color: 'info', icon: 'solar:clock-circle-bold' },
-  pending: { label: 'Pending', color: 'warning', icon: 'solar:wallet-money-bold' },
+  pending: { label: 'Pending', color: 'info', icon: 'solar:wallet-money-bold' },
   refunded: { label: 'Refunded', color: 'default', icon: 'solar:restart-bold' },
-  refund_pending: { label: 'Refund pending', color: 'warning', icon: 'solar:restart-bold' },
+  refund_pending: { label: 'Refund pending', color: 'info', icon: 'solar:restart-bold' },
   failed: { label: 'Failed', color: 'error', icon: 'solar:close-circle-bold' },
 };
 

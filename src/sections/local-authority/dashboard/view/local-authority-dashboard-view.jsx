@@ -19,7 +19,7 @@ import { DashboardActivityList } from 'src/sections/dashboard/dashboard-activity
 import { DashboardBranchesActivity } from 'src/sections/dashboard/dashboard-branches-activity';
 import { DashboardOverviewChart } from 'src/sections/dashboard/dashboard-overview-chart';
 import { DashboardOverviewHeader } from 'src/sections/dashboard/dashboard-overview-header';
-import { DashboardStatusBreakdown } from 'src/sections/dashboard/dashboard-status-breakdown';
+import { DashboardBreakdownsGrid } from 'src/sections/dashboard/dashboard-breakdowns-grid';
 import {
   DASHBOARD_LINK_MAPS,
   withDashboardLinks,
@@ -41,35 +41,35 @@ const MODULES = [
     title: 'Staff',
     description: 'Team · Status',
     icon: 'solar:users-group-rounded-bold-duotone',
-    color: 'info',
+    color: 'primary',
     href: paths.dashboard.localAuthority.staff,
   },
   {
     title: 'Locations',
     description: 'Sites · Branches',
     icon: 'solar:map-point-bold-duotone',
-    color: 'success',
+    color: 'primary',
     href: paths.dashboard.localAuthority.branches,
   },
   {
     title: 'Add Job',
     description: 'Post · Open shifts',
     icon: 'solar:case-round-bold-duotone',
-    color: 'secondary',
+    color: 'primary',
     href: paths.dashboard.localAuthority.jobs.post,
   },
   {
     title: 'Created Jobs',
     description: 'Posted · Active',
     icon: 'solar:clipboard-list-bold-duotone',
-    color: 'warning',
+    color: 'primary',
     href: paths.dashboard.localAuthority.jobs.created,
   },
   {
     title: 'Job Bids',
     description: 'Review · Outcomes',
     icon: 'solar:document-text-bold-duotone',
-    color: 'error',
+    color: 'primary',
     href: paths.dashboard.localAuthority.jobs.bids,
   },
 ];
@@ -158,22 +158,7 @@ export function LocalAuthorityDashboardView() {
             />
           </Grid>
 
-          {dashboard.breakdowns.map((item) => (
-            <Grid
-              key={item.title}
-              xs={12}
-              sm={6}
-              sx={{ display: 'flex', flexDirection: 'column' }}
-            >
-              <DashboardStatusBreakdown
-                title={item.title}
-                hint={item.hint}
-                series={item.series}
-                color={item.color}
-                href={item.href}
-              />
-            </Grid>
-          ))}
+          <DashboardBreakdownsGrid items={dashboard.breakdowns} />
 
         </Grid>
       )}

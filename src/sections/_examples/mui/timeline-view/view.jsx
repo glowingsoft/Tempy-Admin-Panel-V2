@@ -64,7 +64,7 @@ const TIMELINES = [
     title: 'Warning',
     des: 'Morbi mattis ullamcorper',
     time: '11:30 am',
-    color: 'warning',
+    color: 'info',
     icon: <Iconify icon="eva:cube-fill" width={24} />,
   },
   {

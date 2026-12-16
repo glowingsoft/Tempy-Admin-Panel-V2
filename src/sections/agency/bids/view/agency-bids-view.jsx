@@ -87,11 +87,11 @@ const TABLE_HEAD = [
 ];
 
 const STATUS_COLOR = {
-  pending: 'warning',
+  pending: 'info',
   accepted: 'success',
   rejected: 'error',
   deleted: 'default',
-  withdraw: 'warning',
+  withdraw: 'info',
   cancelledByWorker: 'error',
   cancelledByEmployer: 'error',
   cancelledByUser: 'error',
@@ -612,7 +612,7 @@ export function AgencyBidsView({ mode = 'agency' }) {
                                 {(bid.reofferCount || 0) > 0 && (
                                   <Chip
                                     size="small"
-                                    color="warning"
+                                    color="info"
                                     label="Lowered quote"
                                     sx={{ height: 20, fontSize: 10 }}
                                   />
@@ -670,7 +670,7 @@ export function AgencyBidsView({ mode = 'agency' }) {
                               variant="caption"
                               display="block"
                               sx={{ mt: 0.35 }}
-                              color={canReofferBid(bid) ? 'warning.main' : 'text.disabled'}
+                              color={canReofferBid(bid) ? 'info.main' : 'text.disabled'}
                             >
                               {formatBidDeadlineLabel(bid)}
                             </Typography>

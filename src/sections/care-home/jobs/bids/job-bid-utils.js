@@ -18,7 +18,7 @@ export const DATE_FILTERS = [
 
 /** Display metadata per backend bid status. `closed` = no further employer action. */
 export const BID_STATUS_META = {
-  pending: { label: 'Pending', color: 'warning', icon: 'solar:clock-circle-bold', closed: false },
+  pending: { label: 'Pending', color: 'info', icon: 'solar:clock-circle-bold', closed: false },
   accepted: { label: 'Accepted', color: 'success', icon: 'solar:check-circle-bold', closed: false },
   rejected: { label: 'Rejected', color: 'error', icon: 'solar:close-circle-bold', closed: true },
   deleted: { label: 'Deleted', color: 'default', icon: 'solar:trash-bin-trash-bold', closed: true },
@@ -48,7 +48,7 @@ export const BID_STATUS_FILTERS = [{ value: 'all', label: 'All statuses' }, ...O
 /** Summary tiles above the list — each one doubles as a quick status filter. */
 export const BID_SUMMARY_TILES = [
   { value: 'all', label: 'Total bids', color: 'primary', icon: 'solar:hand-money-bold' },
-  { value: 'pending', label: 'Pending', color: 'warning', icon: 'solar:clock-circle-bold' },
+  { value: 'pending', label: 'Pending', color: 'info', icon: 'solar:clock-circle-bold' },
   { value: 'accepted', label: 'Accepted', color: 'success', icon: 'solar:check-circle-bold' },
   { value: 'rejected', label: 'Rejected', color: 'error', icon: 'solar:close-circle-bold' },
 ];

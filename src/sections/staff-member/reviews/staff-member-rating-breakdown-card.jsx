@@ -33,7 +33,7 @@ export function StaffMemberRatingBreakdownCard({
                     precision={0.1}
                     value={item.average}
                     readOnly
-                    sx={{ color: 'warning.main' }}
+                    sx={{ color: 'info.main' }}
                   />
                   <Typography variant="caption" sx={{ color: 'text.secondary', minWidth: 28 }}>
                     {item.average ? item.average.toFixed(1) : '—'}
@@ -47,7 +47,7 @@ export function StaffMemberRatingBreakdownCard({
                   height: compact ? 6 : 8,
                   borderRadius: 1,
                   bgcolor: 'background.neutral',
-                  '& .MuiLinearProgress-bar': { bgcolor: 'warning.main' },
+                  '& .MuiLinearProgress-bar': { bgcolor: 'info.main' },
                 }}
               />
             </Stack>

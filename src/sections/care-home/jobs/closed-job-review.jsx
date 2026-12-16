@@ -90,7 +90,7 @@ export function ClosedJobReview({ job, onLeaveReview, sx }) {
             <Button
               variant="contained"
               size="small"
-              color="warning"
+              color="info"
               startIcon={<Iconify icon="eva:star-fill" width={16} />}
               onClick={(event) => {
                 event.stopPropagation();

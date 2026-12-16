@@ -16,7 +16,7 @@ export const STAFF_STATUS_COLOR = {
   accepted: 'info',
   inactive: 'error',
   suspended: 'error',
-  pending: 'warning',
+  pending: 'info',
   left: 'info',
   deleted: 'error',
 };
@@ -54,7 +54,7 @@ export function getStaffStatusHint(status) {
 
 export const AGENCY_STAFF_STATUS_TABS = [
   { value: 'all', label: 'All', color: 'default' },
-  { value: 'pending', label: 'Pending', color: 'warning' },
+  { value: 'pending', label: 'Pending', color: 'info' },
   { value: 'inactive', label: 'Inactive', color: 'error' },
   { value: 'active', label: 'Active', color: 'info' },
   { value: 'deleted', label: 'Deleted', color: 'default' },

@@ -1,11 +1,9 @@
 
-
-import '@fontsource/manrope/700.css';
-import '@fontsource/manrope/800.css';
+import { CLIENT_FONT_STACK } from 'src/theme/styles/fonts';
 
 export const LANDING_FONTS = {
-  heading: '"Manrope", ui-sans-serif, system-ui, sans-serif',
-  body: 'ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif',
+  heading: CLIENT_FONT_STACK,
+  body: CLIENT_FONT_STACK,
 };
 
 export const LANDING_COLORS = {

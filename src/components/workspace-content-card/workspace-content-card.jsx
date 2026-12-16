@@ -1,12 +1,14 @@
 import Box from '@mui/material/Box';
 
+import { WORKSPACE_CHILD_BG } from 'src/layouts/staff-page-eyebrows';
+
 // ----------------------------------------------------------------------
 
 /**
- * Client theme shell: page title stays outside; page data sits in this white box
- * on the grey workspace background.
+ * White page shell on grey workspace bg. Nested Cards get a soft child tint
+ * so they don't read as white-on-white.
  */
-export function WorkspaceContentCard({ children, sx, ...other }) {
+export function WorkspaceContentCard({ children, sx, tintNestedCards = true, ...other }) {
   return (
     <Box
       sx={{
@@ -15,6 +17,13 @@ export function WorkspaceContentCard({ children, sx, ...other }) {
         border: (theme) => `1px solid ${theme.vars.palette.divider}`,
         boxShadow: (theme) => theme.customShadows?.z1 || 'none',
         p: { xs: 2, md: 3 },
+        ...(tintNestedCards && {
+          '& .MuiCard-root': {
+            bgcolor: WORKSPACE_CHILD_BG,
+            boxShadow: 'none',
+            border: (theme) => `1px solid ${theme.vars.palette.divider}`,
+          },
+        }),
         ...sx,
       }}
       {...other}

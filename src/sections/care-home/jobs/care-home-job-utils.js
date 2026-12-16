@@ -22,7 +22,7 @@ export const JOB_API_STATUSES = ['active', 'inactive', 'deleted', 'completed'];
 
 export const JOB_STATUS_CONFIG = {
   active: { label: 'Active', color: 'success' },
-  inactive: { label: 'Inactive', color: 'warning' },
+  inactive: { label: 'Inactive', color: 'info' },
   deleted: { label: 'Deleted', color: 'default' },
   completed: { label: 'Completed', color: 'success' },
 };

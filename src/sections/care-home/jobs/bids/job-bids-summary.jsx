@@ -34,8 +34,10 @@ export function JobBidsSummary({ counts = {}, activeStatus, onSelectStatus, load
             key={tile.value}
             sx={{
               borderRadius: 2,
-              outline: (theme) => (selected ? `2px solid ${theme.vars.palette[tile.color].main}` : 'none'),
-              outlineOffset: -2,
+              boxShadow: 'none',
+              bgcolor: 'common.white',
+              border: (theme) =>
+                `1px solid ${selected ? theme.vars.palette.primary.main : theme.vars.palette.divider}`,
             }}
           >
             <CardActionArea
@@ -53,8 +55,8 @@ export function JobBidsSummary({ counts = {}, activeStatus, onSelectStatus, load
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'center',
-                  color: `${tile.color}.main`,
-                  bgcolor: `${tile.color}.lighter`,
+                  color: 'primary.main',
+                  bgcolor: 'primary.lighter',
                 }}
               >
                 <Iconify icon={tile.icon} width={22} />

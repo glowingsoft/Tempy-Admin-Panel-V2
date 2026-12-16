@@ -203,7 +203,7 @@ export function AttendanceRecord({ attendance, loading = false, onOpen }) {
           {attendance?.autoCheckedOut ? (
             <Chip
               size="small"
-              color="warning"
+              color="info"
               variant="soft"
               label="Auto checked out"
               sx={{ alignSelf: 'flex-start', height: 22, fontSize: 11, fontWeight: 600 }}
