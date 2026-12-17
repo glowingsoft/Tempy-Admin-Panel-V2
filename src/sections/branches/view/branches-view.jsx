@@ -2,7 +2,6 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useSelector } from 'react-redux';
 
 import Box from '@mui/material/Box';
-import Card from '@mui/material/Card';
 import Chip from '@mui/material/Chip';
 import Stack from '@mui/material/Stack';
 import Avatar from '@mui/material/Avatar';
@@ -18,7 +17,6 @@ import { useBoolean } from 'src/hooks/use-boolean';
 import { useSetState } from 'src/hooks/use-set-state';
 import { useViewOnly } from 'src/hooks/use-view-only';
 
-import { getDashboardRootPath } from 'src/auth/utils/dashboard-path-utils';
 import { usePathname, useRouter } from 'src/routes/hooks';
 
 import { DashboardContent } from 'src/layouts/dashboard';
@@ -29,7 +27,8 @@ import { toast } from 'src/components/snackbar';
 import { Iconify } from 'src/components/iconify';
 import { Scrollbar } from 'src/components/scrollbar';
 import { ConfirmDialog } from 'src/components/custom-dialog';
-import { CustomBreadcrumbs } from 'src/components/custom-breadcrumbs';
+import { WorkspaceContentCard } from 'src/components/workspace-content-card';
+import { WorkspacePageHeader } from 'src/components/workspace-page-header';
 import {
   TableHeadCustom,
   TableNoData,
@@ -251,9 +250,6 @@ export function BranchesView() {
   const pathname = usePathname();
   const { user } = useSelector((state) => state.user);
   const { setActiveBranchId } = useActiveBranch();
-  const accountType = user?.accountState?.accountType;
-  const permission = user?.permission;
-  const dashboardHref = getDashboardRootPath(permission, accountType);
   const branchesNav = useMemo(() => getBranchesNav(pathname), [pathname]);
   const agencyMode = isAgencyUser(user);
   const careHomeMode = isCareHomeUser(user);
@@ -677,10 +673,11 @@ export function BranchesView() {
 
   return (
     <>
-      <DashboardContent maxWidth={false}>
-        <CustomBreadcrumbs
-          heading={entityLabelPlural}
-          links={[{ name: 'Dashboard', href: dashboardHref }, { name: entityLabelPlural }]}
+      <DashboardContent maxWidth="xl">
+        <WorkspacePageHeader
+          eyebrow="My care company"
+          title={entityLabelPlural}
+          description={`Manage ${String(entityLabelPlural || 'locations').toLowerCase()} linked to your account.`}
           action={
             viewOnly ? null : (
               <Button
@@ -692,10 +689,9 @@ export function BranchesView() {
               </Button>
             )
           }
-          sx={{ mb: { xs: 2, md: 3 } }}
         />
 
-        <Card sx={{ position: 'relative',  width: 1 }}>
+        <WorkspaceContentCard sx={{ p: 0, overflow: 'hidden', width: 1 }} tintNestedCards={false}>
           <BranchTableToolbar
             filters={filters}
             onResetPage={table.onResetPage}
@@ -913,7 +909,7 @@ export function BranchesView() {
               rowsPerPageOptions={API_BRANCH_ROWS_PER_PAGE_OPTIONS}
             />
           ) : null}
-        </Card>
+        </WorkspaceContentCard>
       </DashboardContent>
 
       <BranchFormDialog

@@ -9,14 +9,12 @@ import Button from '@mui/material/Button';
 import Stack from '@mui/material/Stack';
 import Typography from '@mui/material/Typography';
 
-import { paths } from 'src/routes/paths';
-
-import { getDashboardRootPath } from 'src/auth/utils/dashboard-path-utils';
-
-import { CustomBreadcrumbs } from 'src/components/custom-breadcrumbs';
 import { Iconify } from 'src/components/iconify';
 import { ModuleLoading } from 'src/components/loading-screen';
 import { TablePaginationCustom } from 'src/components/table';
+import { WorkspaceContentCard } from 'src/components/workspace-content-card';
+import { WorkspacePageHeader } from 'src/components/workspace-page-header';
+import { DashboardContent } from 'src/layouts/dashboard';
 import { STAFF_PAGE_EYEBROW } from 'src/layouts/staff-page-eyebrows';
 import { isStaffMemberAccount } from 'src/sections/staff-member/profile/staff-member-profile-store';
 
@@ -30,7 +28,6 @@ import { getFaqTypeLabel } from '../faq-store';
 export function DashboardFaqsView() {
   const { user } = useSelector((state) => state.user);
   const accountType = user?.accountState?.accountType;
-  const permission = user?.permission;
   const accountKey = useMemo(() => resolveFaqAccountKey(user), [user]);
   const [page, setPage] = useState(0);
   const [rowsPerPage, setRowsPerPage] = useState(10);
@@ -58,7 +55,6 @@ export function DashboardFaqsView() {
     setExpanded(faqs[0]?.id || false);
   }, [faqs[0]?.id]);
 
-  const dashboardRoot = getDashboardRootPath(permission, accountType);
   const listLoading = isLoading;
   const listErrorMessage = error?.data?.message || error?.error || 'Something went wrong while fetching FAQs.';
 
@@ -70,20 +66,14 @@ export function DashboardFaqsView() {
   );
 
   return (
-    <Box sx={{ px: { xs: 2, md: 6 }, pb: 5, pt: 3 }}>
-      <CustomBreadcrumbs
-        eyebrow={isStaffMemberAccount(user) ? STAFF_PAGE_EYEBROW.help : undefined}
-        heading="FAQs"
-        links={[{ name: 'Dashboard', href: dashboardRoot || paths.dashboard.root }, { name: 'FAQs' }]}
-        sx={{ mb: { xs: 3, md: 5 } }}
+    <DashboardContent maxWidth="xl">
+      <WorkspacePageHeader
+        eyebrow={isStaffMemberAccount(user) ? STAFF_PAGE_EYEBROW.help : 'Support'}
+        title="FAQs"
+        description={`Answers for ${getFaqTypeLabel(accountType) || 'your'} accounts.`}
       />
 
-      <Stack spacing={1.5} sx={{ mb: 3 }}>
-        <Typography variant="h5">Frequently asked questions</Typography>
-        <Typography variant="body2" sx={{ color: 'text.secondary' }}>
-          Answers for {getFaqTypeLabel(accountType) || 'your'} accounts.
-        </Typography>
-      </Stack>
+      <WorkspaceContentCard>
 
       {!accountKey ? (
         <Stack spacing={1} alignItems="center" justifyContent="center" sx={{ py: 8, borderRadius: 2, bgcolor: 'background.neutral' }}>
@@ -148,6 +138,7 @@ export function DashboardFaqsView() {
           />
         </Stack>
       )}
-    </Box>
+      </WorkspaceContentCard>
+    </DashboardContent>
   );
 }

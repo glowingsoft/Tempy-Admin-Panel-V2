@@ -23,12 +23,12 @@ import DialogContent from '@mui/material/DialogContent';
 import { fDate } from 'src/utils/format-time';
 
 import { DashboardContent } from 'src/layouts/dashboard';
-import { getDashboardRootPath } from 'src/auth/utils/dashboard-path-utils';
 
 import { toast } from 'src/components/snackbar';
 import { Iconify } from 'src/components/iconify';
 import { Scrollbar } from 'src/components/scrollbar';
-import { CustomBreadcrumbs } from 'src/components/custom-breadcrumbs';
+import { WorkspaceContentCard } from 'src/components/workspace-content-card';
+import { WorkspacePageHeader } from 'src/components/workspace-page-header';
 import { TablePaginationCustom, useTable } from 'src/components/table';
 import { STAFF_PAGE_EYEBROW } from 'src/layouts/staff-page-eyebrows';
 import { isStaffMemberAccount } from 'src/sections/staff-member/profile/staff-member-profile-store';
@@ -80,24 +80,17 @@ export function PermanentHiresView() {
   };
 
   return (
-    <DashboardContent maxWidth={false}>
-      <CustomBreadcrumbs
-        eyebrow={isStaffMemberAccount(user) ? STAFF_PAGE_EYEBROW.hiring : undefined}
-        heading="Hiring and Onboarding"
+    <DashboardContent maxWidth="xl">
+      <WorkspacePageHeader
+        eyebrow={isStaffMemberAccount(user) ? STAFF_PAGE_EYEBROW.hiring : 'Account'}
+        title="Hiring and Onboarding"
         description={
           isStaffMemberAccount(user)
             ? 'Permanent hire requests and onboarding status.'
-            : undefined
+            : 'Request and track permanent hire and onboarding.'
         }
-        links={[
-          {
-            name: 'Dashboard',
-            href: getDashboardRootPath(user?.permission, user?.accountState?.accountType),
-          },
-          { name: 'Hiring and Onboarding' },
-        ]}
         action={
-          isCareHome && !viewOnly && (
+          isCareHome && !viewOnly ? (
             <Button
               variant="contained"
               startIcon={<Iconify icon="mingcute:add-line" />}
@@ -105,11 +98,11 @@ export function PermanentHiresView() {
             >
               Request staff member
             </Button>
-          )
+          ) : null
         }
-        sx={{ mb: { xs: 2, md: 3 } }}
       />
 
+      <WorkspaceContentCard sx={{ p: { xs: 2, md: 2.5 } }}>
       <Alert severity="info" sx={{ mb: 2.5 }}>
         {isCareHome ? (
           <>
@@ -238,6 +231,7 @@ export function PermanentHiresView() {
           onRowsPerPageChange={table.onChangeRowsPerPage}
         />
       </Card>
+      </WorkspaceContentCard>
 
       {isCareHome && hireOpen && (
         <HireDialog base={base} settings={settings} onClose={() => setHireOpen(false)} />

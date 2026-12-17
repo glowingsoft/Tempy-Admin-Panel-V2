@@ -1,339 +1,33 @@
-import Box from '@mui/material/Box';
-import Chip from '@mui/material/Chip';
-import Stack from '@mui/material/Stack';
-import Table from '@mui/material/Table';
-import Avatar from '@mui/material/Avatar';
-import TableRow from '@mui/material/TableRow';
-import TableBody from '@mui/material/TableBody';
-import TableCell from '@mui/material/TableCell';
-import TableHead from '@mui/material/TableHead';
-import Typography from '@mui/material/Typography';
-import TableContainer from '@mui/material/TableContainer';
+import { useMemo } from 'react';
 
-import { HEALTH_CARE_LOGO } from 'src/components/logo';
-import { WORKSPACE_CHILD_BG } from 'src/layouts/staff-page-eyebrows';
-import { CLIENT_FONT_STACK, CLIENT_TEXT } from 'src/theme/styles/fonts';
+import Box from '@mui/material/Box';
+
+import {
+  getProfileUserId,
+  isBlueTickActive,
+} from 'src/sections/account/account-profile-utils';
+import { getStaffSpecialtyLabel } from 'src/_mock/_staff';
+import { StaffProfilePreviewSheet } from 'src/sections/staff/staff-profile-preview-sheet';
+import { mapStaffToProfilePreview } from 'src/sections/staff/staff-profile-preview-map';
 
 import { StaffProfileSectionHeader } from './staff-profile-section-chrome';
 
 // ----------------------------------------------------------------------
-// Sample staff profile sheet — exact reference data.
 
-const PREVIEW = {
-  name: 'Alice Morgan',
-  subtitle: 'Registered Nurse (RGN) | Ideal Care Group',
-  details: [
-    { label: 'Full name', value: 'Alice Morgan' },
-    { label: 'Date of birth', value: '18 April 1992' },
-    { label: 'Email', value: 'alice.morgan@example.com' },
-    { label: 'Mobile', value: '07700 900001' },
-    { label: 'Base postcode', value: 'NW1 6XE' },
-    { label: 'Hourly rate', value: '24.50' },
-    { label: 'Role band', value: 'Registered Nurse (RGN)' },
-    { label: 'Agency', value: 'Ideal Care Group' },
-  ],
-  rightToWork: {
-    basis: 'British or Irish passport.',
-    statusNote: 'Current, checked 2 December 2026',
-    shareCode: 'Not applicable for this basis.',
-    checkedBy: 'Sara Bell, Ideal Care Group, on the system.',
-    expiry: 'Not time limited.',
-  },
-  dbs: {
-    level: 'Enhanced with adults barred list.',
-    statusNote: 'Current, checked 2 December 2026',
-    certificateNumber: '1234567890',
-    issueDate: '14 June 2025',
-    updateService: 'No new information since issue.',
-  },
-  mandatoryTraining: [
-    {
-      course: 'Safeguarding adults',
-      completed: '12 Jan 2025',
-      refreshDue: '12 Jan 2026',
-      provider: 'Care Tutor',
-      verified: 'VERIFIED',
-      status: 'VALID',
-    },
-    {
-      course: 'Infection prevention and control',
-      completed: '12 Jan 2025',
-      refreshDue: '12 Jan 2026',
-      provider: 'Care Tutor',
-      verified: 'VERIFIED',
-      status: 'VALID',
-    },
-    {
-      course: 'Moving and handling',
-      completed: '12 Jan 2025',
-      refreshDue: '12 Jan 2026',
-      provider: 'Care Tutor',
-      verified: 'VERIFIED',
-      status: 'VALID',
-    },
-    {
-      course: 'Basic life support',
-      completed: '03 Mar 2025',
-      refreshDue: '03 Mar 2026',
-      provider: 'Care Tutor',
-      verified: 'MANUAL',
-      status: 'VALID',
-    },
-    {
-      course: 'Fire safety',
-      completed: '12 Jan 2025',
-      refreshDue: '12 Jan 2026',
-      provider: 'Care Tutor',
-      verified: 'VERIFIED',
-      status: 'VALID',
-    },
-    {
-      course: 'Health and safety',
-      completed: '12 Jan 2025',
-      refreshDue: '12 Jan 2026',
-      provider: 'Care Tutor',
-      verified: 'VERIFIED',
-      status: 'VALID',
-    },
-    {
-      course: 'Food hygiene',
-      completed: '12 Jan 2025',
-      refreshDue: '12 Jan 2026',
-      provider: 'Care Tutor',
-      verified: 'VERIFIED',
-      status: 'VALID',
-    },
-    {
-      course: 'Oliver McGowan, tier 2',
-      completed: '20 Feb 2025',
-      refreshDue: '20 Feb 2028',
-      provider: 'Care Tutor',
-      verified: 'VERIFIED',
-      status: 'GREEN',
-    },
-    {
-      course: 'Medication and safe handling',
-      completed: '—',
-      refreshDue: '—',
-      provider: '—',
-      verified: '—',
-      status: 'NOT HELD',
-    },
-  ],
-  additionalTraining: [
-    {
-      title: 'IV therapy and cannulation',
-      awardingBody: 'RCN accredited',
-      date: '08 May 2024',
-      expiry: '08 May 2027',
-      evidence: 'On file',
-    },
-    {
-      title: 'Syringe driver',
-      awardingBody: 'Local hospice',
-      date: '14 Sep 2024',
-      expiry: '14 Sep 2026',
-      evidence: 'On file',
-    },
-    {
-      title: 'Wound care',
-      awardingBody: 'Tissue Viability',
-      date: '22 Nov 2024',
-      expiry: '22 Nov 2026',
-      evidence: 'On file',
-    },
-  ],
-  checkLog: [
-    {
-      date: '2 December 2026',
-      check: 'Right to work',
-      checkedBy: 'Sara Bell',
-      method: 'Ideal Care Group · TrustID',
-    },
-    {
-      date: '2 December 2026',
-      check: 'DBS status',
-      checkedBy: 'Sara Bell',
-      method: 'Ideal Care Group · TrustID',
-    },
-    {
-      date: '14 June 2025',
-      check: 'DBS certificate',
-      checkedBy: 'James Whitfield',
-      method: 'Ideal Care Group · Manual upload',
-    },
-  ],
-};
-
-function DocBadge({ label, tone = 'success', onDark = false }) {
-  if (label === '—') return '—';
-
-  const solid =
-    onDark || label === 'TRUSTID'
-      ? {
-          bgcolor: tone === 'danger' ? '#EF4444' : tone === 'muted' ? '#94A3B8' : '#22C55E',
-          color: tone === 'muted' ? '#0F172A' : '#FFFFFF',
-          '& .MuiChip-label': { color: 'inherit' },
-        }
-      : {};
-
-  return (
-    <Chip
-      size="small"
-      label={label}
-      color={tone === 'danger' ? 'error' : tone === 'muted' ? 'default' : 'success'}
-      variant={onDark || label === 'TRUSTID' ? 'filled' : 'soft'}
-      sx={{
-        height: 22,
-        fontWeight: 800,
-        fontSize: 10,
-        letterSpacing: '0.04em',
-        ...solid,
-      }}
-    />
-  );
+function asObject(value) {
+  return value && typeof value === 'object' && !Array.isArray(value) ? value : {};
 }
 
-function badgeTone(label) {
-  const key = String(label || '').toUpperCase();
-  if (key === 'NOT HELD') return 'danger';
-  if (key === 'MANUAL' || key === '—') return 'muted';
-  return 'success';
-}
-
-function SectionBar({ title, end }) {
-  return (
-    <Stack
-      direction="row"
-      alignItems="center"
-      justifyContent="space-between"
-      spacing={1}
-      flexWrap="wrap"
-      useFlexGap
-      sx={{
-        px: 1.5,
-        py: 0.9,
-        borderRadius: 1,
-        bgcolor: 'primary.dark',
-        color: 'common.white',
-      }}
-    >
-      <Typography
-        sx={{
-          fontFamily: CLIENT_FONT_STACK,
-          fontSize: 11,
-          fontWeight: 800,
-          letterSpacing: '0.08em',
-          textTransform: 'uppercase',
-        }}
-      >
-        {title}
-      </Typography>
-      {end}
-    </Stack>
-  );
-}
-
-function DetailCell({ label, value }) {
-  return (
-    <Box sx={{ minWidth: 0 }}>
-      <Typography
-        sx={{
-          fontSize: 10.5,
-          fontWeight: 700,
-          letterSpacing: '0.04em',
-          textTransform: 'uppercase',
-          color: CLIENT_TEXT.muted,
-          mb: 0.4,
-        }}
-      >
-        {label}
-      </Typography>
-      <Typography sx={{ fontSize: 13.5, fontWeight: 600, color: CLIENT_TEXT.primary, lineHeight: 1.4 }}>
-        {value}
-      </Typography>
-    </Box>
-  );
-}
-
-function SheetTable({ columns, rows }) {
-  return (
-    <TableContainer
-      sx={{
-        borderRadius: 1.5,
-        border: (t) => `1px solid ${t.vars.palette.divider}`,
-        bgcolor: 'common.white',
-      }}
-    >
-      <Table size="small">
-        <TableHead>
-          <TableRow
-            sx={{
-              bgcolor: WORKSPACE_CHILD_BG,
-              '& th': {
-                color: CLIENT_TEXT.secondary,
-                fontSize: 11,
-                fontWeight: 800,
-                whiteSpace: 'nowrap',
-                py: 1,
-                borderBottom: (t) => `1px solid ${t.vars.palette.divider}`,
-              },
-            }}
-          >
-            {columns.map((col) => (
-              <TableCell key={col.key}>{col.label}</TableCell>
-            ))}
-          </TableRow>
-        </TableHead>
-        <TableBody>
-          {rows.map((row, index) => (
-            <TableRow
-              key={row.id || index}
-              sx={{
-                '& td': {
-                  color: CLIENT_TEXT.primary,
-                  fontSize: 12.5,
-                  py: 1,
-                  borderBottom: (t) => `1px solid ${t.vars.palette.divider}`,
-                },
-              }}
-            >
-              {columns.map((col) => (
-                <TableCell key={col.key}>{col.render ? col.render(row) : row[col.key]}</TableCell>
-              ))}
-            </TableRow>
-          ))}
-        </TableBody>
-      </Table>
-    </TableContainer>
-  );
-}
-
-// ----------------------------------------------------------------------
-
-function pickProfileSubtitle(profile, user) {
-  const raw = profile?.raw || profile || {};
-  const basic = raw.basicInfo || {};
-  const role =
-    raw.roleTitle ||
-    raw.jobTitle ||
-    raw.roleBand ||
-    basic.roleTitle ||
-    basic.jobTitle ||
-    (Array.isArray(raw.jobRoles) && (raw.jobRoles[0]?.title || raw.jobRoles[0]?.label)) ||
-    user?.roleTitle ||
-    user?.jobTitle ||
-    '';
-  const agency =
-    raw.agencyName ||
-    raw.companyName ||
-    basic.agencyName ||
-    raw.organisationName ||
-    raw.organizationName ||
-    user?.agencyName ||
-    user?.companyName ||
-    '';
-  return [role, agency].filter(Boolean).join(' | ');
+function pickText(...values) {
+  for (const value of values) {
+    if (value == null) continue;
+    if (typeof value === 'string') {
+      const text = value.trim();
+      if (text) return text;
+    }
+    if (typeof value === 'number' && Number.isFinite(value)) return String(value);
+  }
+  return '';
 }
 
 function formatPhoneValue(phone) {
@@ -345,276 +39,186 @@ function formatPhoneValue(phone) {
   return '';
 }
 
-export function StaffMemberProfilePreview({ name, photoURL, profile, user }) {
-  const data = PREVIEW;
-  const displayName = String(name || '').trim() || data.name;
-  const subtitle = pickProfileSubtitle(profile, user) || data.subtitle;
-  const hasPhoto = Boolean(photoURL);
+function specialtyFromSource(source = {}) {
+  const values = []
+    .concat(source.specialities, source.specialties, source.speciality, source.specialty)
+    .flat()
+    .filter(Boolean);
+  const labels = values
+    .map((value) => {
+      if (typeof value === 'object') {
+        return pickText(value.label, value.title, value.name, getStaffSpecialtyLabel(value.value || value.id));
+      }
+      return getStaffSpecialtyLabel(value) || String(value);
+    })
+    .filter(Boolean);
+  return labels[0] || '';
+}
 
-  const raw = profile?.raw || profile || {};
-  const basic = raw.basicInfo || {};
-  const location = profile?.location || raw.location || basic.location || {};
-  const realEmail = profile?.email || raw.email || basic.email || user?.email || '';
-  const realMobile =
-    formatPhoneValue(profile?.phoneNumber || raw.phoneNumber || basic.phoneNumber || user?.phoneNumber) ||
-    '';
-  const realPostcode =
-    profile?.postalCode || profile?.zipCode || location.postalCode || '';
-  const [rolePart, agencyPart] = subtitle.split(' | ');
+/**
+ * Shape nurse self-profile (GET /users/:id) like supplier staff detail
+ * so mapStaffToProfilePreview can read details.roleBand / details.agency.
+ */
+function buildNursePreviewStaff({ profile, user, name, photoURL }) {
+  const mapped = asObject(profile);
+  const raw = asObject(mapped.raw || profile);
+  const data = asObject(raw.data || raw);
+  const basic = asObject(data.basicInfo || mapped.basicInfo || user?.basicInfo || raw.basicInfo);
+  const details = asObject(
+    data.details ||
+      mapped.details ||
+      raw.details ||
+      data.profileDetails ||
+      mapped.profileDetails
+  );
+  const staffDetails = asObject(data.staffDetails || raw.staffDetails);
 
-  const details = data.details.map((item) => {
-    if (item.label === 'Full name') return { ...item, value: displayName };
-    if (item.label === 'Email' && realEmail) return { ...item, value: realEmail };
-    if (item.label === 'Mobile' && realMobile) return { ...item, value: realMobile };
-    if (item.label === 'Base postcode' && realPostcode) return { ...item, value: realPostcode };
-    if (item.label === 'Role band' && rolePart) return { ...item, value: rolePart };
-    if (item.label === 'Agency' && agencyPart) return { ...item, value: agencyPart };
-    return item;
-  });
+  const roleBand = pickText(
+    details.roleBand,
+    details.role_band,
+    details.jobTitle,
+    details.roleTitle,
+    staffDetails.roleBand,
+    mapped.roleBand,
+    raw.roleBand,
+    specialtyFromSource(details),
+    specialtyFromSource(staffDetails),
+    specialtyFromSource(data),
+    specialtyFromSource(mapped),
+    specialtyFromSource(raw),
+    specialtyFromSource(user)
+  );
+
+  const agency = pickText(
+    details.agency,
+    details.agencyName,
+    details.companyName,
+    details.organisationName,
+    details.organizationName,
+    staffDetails.agency,
+    mapped.agencyName,
+    mapped.companyName,
+    raw.agencyName,
+    raw.companyName,
+    user?.agencyName,
+    user?.companyName
+  );
+
+  const fullName = pickText(
+    name,
+    details.fullName,
+    mapped.displayName,
+    mapped.name,
+    basic.name,
+    user?.displayName,
+    user?.name
+  );
+
+  return {
+    name: fullName,
+    email: pickText(details.email, mapped.email, basic.email, user?.email),
+    phone: formatPhoneValue(
+      details.mobile || mapped.phoneNumber || basic.phoneNumber || user?.phoneNumber
+    ),
+    phoneNumber: mapped.phoneNumber || basic.phoneNumber || user?.phoneNumber,
+    dob: pickText(details.dob, mapped.dob, basic.dob, user?.dob),
+    postalCode: pickText(
+      details.postcode,
+      mapped.postalCode,
+      mapped.zipCode,
+      mapped.location?.postalCode,
+      basic.location?.postalCode
+    ),
+    ratePerHour: pickText(details.hourlyRate, mapped.ratePerHour, staffDetails.ratePerHour),
+    gender: pickText(mapped.gender, basic.gender, user?.gender),
+    status: pickText(staffDetails.status, mapped.status, user?.accountState?.status),
+    taxNumber: pickText(mapped.taxNumber, basic.taxNumber, user?.taxNumber),
+    addedOn: pickText(mapped.addedOn, mapped.joinedOn, staffDetails.joinedAt),
+    avatarUrl: photoURL || mapped.photoURL || '',
+    specialty: roleBand || specialtyFromSource(data) || specialtyFromSource(user) || '',
+    specialities: [roleBand || specialtyFromSource(data) || specialtyFromSource(user)].filter(Boolean),
+    details: {
+      ...details,
+      fullName: details.fullName || fullName,
+      roleBand: details.roleBand || roleBand,
+      agency: details.agency || agency,
+      email: details.email || pickText(mapped.email, basic.email, user?.email),
+      mobile: details.mobile || formatPhoneValue(mapped.phoneNumber || basic.phoneNumber),
+      dob: details.dob || pickText(mapped.dob, basic.dob),
+      postcode: details.postcode || pickText(mapped.postalCode, mapped.zipCode),
+      hourlyRate: details.hourlyRate ?? mapped.ratePerHour,
+    },
+    profileDetails: {
+      ...details,
+      fullName: details.fullName || fullName,
+      roleBand: details.roleBand || roleBand,
+      agency: details.agency || agency,
+    },
+    roleBand,
+    agencyName: agency,
+    rightToWork: data.rightToWork ?? mapped.rightToWork ?? raw.rightToWork ?? null,
+    dbs: data.dbs ?? mapped.dbs ?? raw.dbs ?? null,
+    training: Array.isArray(data.training)
+      ? data.training
+      : Array.isArray(mapped.training)
+        ? mapped.training
+        : [],
+    extraTraining: Array.isArray(data.extraTraining)
+      ? data.extraTraining
+      : Array.isArray(mapped.extraTraining)
+        ? mapped.extraTraining
+        : [],
+    additionalTraining: Array.isArray(data.additionalTraining)
+      ? data.additionalTraining
+      : Array.isArray(mapped.additionalTraining)
+        ? mapped.additionalTraining
+        : [],
+    checkLog: Array.isArray(data.checkLog)
+      ? data.checkLog
+      : Array.isArray(mapped.checkLog)
+        ? mapped.checkLog
+        : [],
+    pdfUrl: pickText(mapped.pdfUrl, data.pdfUrl, raw.pdfUrl),
+  };
+}
+
+export function StaffMemberProfilePreview({ name, photoURL, profile, user, pdfUrl = '' }) {
+  const preview = useMemo(() => {
+    const staff = buildNursePreviewStaff({ profile, user, name, photoURL });
+    return mapStaffToProfilePreview(staff);
+  }, [profile, user, name, photoURL]);
+
+  const displayName = String(name || preview.name || '').trim() || 'Staff member';
+  const verified = isBlueTickActive(profile || user);
+  const profileId = getProfileUserId(profile) || getProfileUserId(user) || '';
+  const resolvedPdfUrl = String(pdfUrl || preview.pdfUrl || '').trim();
+
+  // Never fall back to mock Ideal Care / RGN copy — show API parts or empty.
+  const subtitle = String(preview.subtitle || '').trim();
 
   return (
     <Box>
       <StaffProfileSectionHeader
         title="Profile preview"
-        description="Staff profile sheet layout — sample document view for care homes."
-        badge="Care-home view"
+        description="How care homes see your profile sheet."
       />
 
-      <Box
-        sx={{
-          borderRadius: 2,
-          overflow: 'hidden',
-          bgcolor: 'common.white',
-          border: (t) => `1px solid ${t.vars.palette.divider}`,
-        }}
-      >
-        {/* Header */}
-        <Box
-          sx={{
-            p: { xs: 2, md: 2.5 },
-            bgcolor: WORKSPACE_CHILD_BG,
-            borderBottom: (t) => `1px solid ${t.vars.palette.divider}`,
-          }}
-        >
-          <Stack direction="row" spacing={2} alignItems="flex-start" justifyContent="space-between">
-            <Box sx={{ minWidth: 0, flex: 1, textAlign: 'left' }}>
-              <Box
-                component="img"
-                src={HEALTH_CARE_LOGO}
-                alt="Tempy"
-                sx={{
-                  display: 'block',
-                  width: 110,
-                  height: 40,
-                  objectFit: 'contain',
-                  objectPosition: 'left center',
-                  mb: 1.25,
-                  ml: 0,
-                  mr: 'auto',
-                }}
-              />
-              <Typography
-                sx={{
-                  fontFamily: CLIENT_FONT_STACK,
-                  fontSize: { xs: 22, md: 26 },
-                  fontWeight: 800,
-                  lineHeight: 1.2,
-                  color: CLIENT_TEXT.primary,
-                  textAlign: 'left',
-                }}
-              >
-                {displayName}
-              </Typography>
-              <Typography
-                sx={{ mt: 0.35, fontSize: 13.5, color: 'text.secondary', textAlign: 'left' }}
-              >
-                {subtitle}
-              </Typography>
-            </Box>
-
-            <Box
-              sx={{
-                width: 72,
-                height: 72,
-                flexShrink: 0,
-                borderRadius: 1.25,
-                border: (t) =>
-                  hasPhoto
-                    ? `1px solid ${t.vars.palette.divider}`
-                    : `1px dashed ${t.vars.palette.divider}`,
-                bgcolor: 'common.white',
-                overflow: 'hidden',
-                display: 'grid',
-                placeItems: 'center',
-              }}
-            >
-              {hasPhoto ? (
-                <Avatar
-                  src={photoURL}
-                  alt={displayName}
-                  variant="square"
-                  sx={{ width: 1, height: 1, borderRadius: 0 }}
-                />
-              ) : (
-                <Typography
-                  sx={{
-                    color: CLIENT_TEXT.muted,
-                    fontSize: 11,
-                    fontWeight: 800,
-                    letterSpacing: '0.08em',
-                  }}
-                >
-                  PHOTO
-                </Typography>
-              )}
-            </Box>
-          </Stack>
-        </Box>
-
-        <Stack spacing={2.25} sx={{ p: { xs: 1.75, md: 2.25 } }}>
-          <Box>
-            <SectionBar title="Details" />
-            <Box
-              sx={{
-                mt: 1.25,
-                display: 'grid',
-                gap: 1.75,
-                gridTemplateColumns: {
-                  xs: '1fr',
-                  sm: 'repeat(2, minmax(0, 1fr))',
-                  md: 'repeat(4, minmax(0, 1fr))',
-                },
-              }}
-            >
-              {details.map((item) => (
-                <DetailCell key={item.label} label={item.label} value={item.value} />
-              ))}
-            </Box>
-          </Box>
-
-          <Box>
-            <SectionBar
-              title="Right to work"
-              end={
-                <Stack direction="row" spacing={1} alignItems="center" flexWrap="wrap" useFlexGap>
-                  <DocBadge label="TRUSTID" onDark />
-                  <Typography sx={{ fontSize: 12, color: 'common.white' }}>
-                    {data.rightToWork.statusNote}
-                  </Typography>
-                </Stack>
-              }
-            />
-            <Box
-              sx={{
-                mt: 1.25,
-                display: 'grid',
-                gap: 1.75,
-                gridTemplateColumns: {
-                  xs: '1fr',
-                  sm: 'repeat(2, minmax(0, 1fr))',
-                  md: 'repeat(4, minmax(0, 1fr))',
-                },
-              }}
-            >
-              <DetailCell label="Basis of right to work" value={data.rightToWork.basis} />
-              <DetailCell label="Share code" value={data.rightToWork.shareCode} />
-              <DetailCell label="Checked by" value={data.rightToWork.checkedBy} />
-              <DetailCell label="Expiry or re-check due" value={data.rightToWork.expiry} />
-            </Box>
-          </Box>
-
-          <Box>
-            <SectionBar
-              title="DBS"
-              end={
-                <Stack direction="row" spacing={1} alignItems="center" flexWrap="wrap" useFlexGap>
-                  <DocBadge label="TRUSTID" onDark />
-                  <Typography sx={{ fontSize: 12, color: 'common.white' }}>
-                    {data.dbs.statusNote}
-                  </Typography>
-                </Stack>
-              }
-            />
-            <Box
-              sx={{
-                mt: 1.25,
-                display: 'grid',
-                gap: 1.75,
-                gridTemplateColumns: {
-                  xs: '1fr',
-                  sm: 'repeat(2, minmax(0, 1fr))',
-                  md: 'repeat(4, minmax(0, 1fr))',
-                },
-              }}
-            >
-              <DetailCell label="Level" value={data.dbs.level} />
-              <DetailCell label="Certificate number" value={data.dbs.certificateNumber} />
-              <DetailCell label="Issue date" value={data.dbs.issueDate} />
-              <DetailCell label="Update service status" value={data.dbs.updateService} />
-            </Box>
-          </Box>
-
-          <Box>
-            <SectionBar title="Training, as required for this role band" />
-            <Box sx={{ mt: 1.25 }}>
-              <SheetTable
-                columns={[
-                  { key: 'course', label: 'Course' },
-                  { key: 'completed', label: 'Completed' },
-                  { key: 'refreshDue', label: 'Refresh due' },
-                  { key: 'provider', label: 'Provider' },
-                  {
-                    key: 'verified',
-                    label: 'Verified',
-                    render: (row) => <DocBadge label={row.verified} tone={badgeTone(row.verified)} />,
-                  },
-                  {
-                    key: 'status',
-                    label: 'Status',
-                    render: (row) => <DocBadge label={row.status} tone={badgeTone(row.status)} />,
-                  },
-                ]}
-                rows={data.mandatoryTraining}
-              />
-            </Box>
-          </Box>
-
-          <Box>
-            <SectionBar title="Additional training this worker has chosen to share" />
-            <Box sx={{ mt: 1.25 }}>
-              <SheetTable
-                columns={[
-                  { key: 'title', label: 'Additional training' },
-                  { key: 'awardingBody', label: 'Awarding body' },
-                  { key: 'date', label: 'Date' },
-                  { key: 'expiry', label: 'Expiry' },
-                  { key: 'evidence', label: 'Evidence' },
-                ]}
-                rows={data.additionalTraining}
-              />
-            </Box>
-          </Box>
-
-          <Box>
-            <SectionBar title="Check log" />
-            <Box sx={{ mt: 1.25 }}>
-              <SheetTable
-                columns={[
-                  { key: 'date', label: 'Date' },
-                  { key: 'check', label: 'Check' },
-                  { key: 'checkedBy', label: 'Checked by' },
-                  { key: 'method', label: 'Organisation and method' },
-                ]}
-                rows={data.checkLog}
-              />
-            </Box>
-            <Typography sx={{ mt: 1.25, fontSize: 11.5, color: 'text.secondary', lineHeight: 1.5 }}>
-              TrustID / Manual badges show how a check was completed. Document files stay private —
-              care homes see compliance status, not original scans.
-            </Typography>
-          </Box>
-        </Stack>
-      </Box>
+      <StaffProfilePreviewSheet
+        name={displayName}
+        photoURL={photoURL || preview.photoURL}
+        subtitle={subtitle}
+        details={preview.details}
+        rightToWork={preview.rightToWork}
+        dbs={preview.dbs}
+        mandatoryTraining={preview.mandatoryTraining}
+        additionalTraining={preview.additionalTraining}
+        checkLog={preview.checkLog}
+        pdfUrl={resolvedPdfUrl}
+        profileId={profileId}
+        verified={verified}
+        canAddTraining
+        showDownloadPdf={false}
+      />
     </Box>
   );
 }

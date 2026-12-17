@@ -11,6 +11,11 @@ import { Label } from 'src/components/label';
 import { usePopover, CustomPopover } from 'src/components/custom-popover';
 
 import { useMockedUser } from 'src/auth/hooks';
+import { useGetUserByIdQuery } from 'src/store/Reducer/users-api';
+import {
+  getProfileUserId,
+  isBlueTickActive,
+} from 'src/sections/account/account-profile-utils';
 
 import { AccountButton } from './account-button';
 import { SignOutButton } from './sign-out-button';
@@ -25,9 +30,12 @@ export function AccountPopover({ data = [], sx, ...other }) {
   const pathname = usePathname();
 
   const { user } = useMockedUser();
+  const userId = getProfileUserId(user);
+  const { data: apiProfile } = useGetUserByIdQuery(userId, { skip: !userId });
 
   const displayName = user?.displayName || user?.basicInfo?.name || user?.name || '';
   const photoURL = user?.photoURL || user?.profileIcon || user?.basicInfo?.profileIcon || '';
+  const verified = isBlueTickActive(apiProfile || user);
 
   const handleClickItem = (path) => {
     popover.onClose();
@@ -41,6 +49,7 @@ export function AccountPopover({ data = [], sx, ...other }) {
         onClick={popover.onOpen}
         photoURL={photoURL}
         displayName={displayName}
+        verified={verified}
         sx={sx}
         {...other}
       />

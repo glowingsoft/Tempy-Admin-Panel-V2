@@ -16,7 +16,25 @@ export const usersApi = createApi({
         url: API_ROUTES.USERS_BY_ID(id),
         method: 'GET',
       }),
-      transformResponse: (response) => mapUserProfileFromApi(response?.data ?? response),
+      transformResponse: (response) => {
+        const mapped = mapUserProfileFromApi(response?.data ?? response);
+        const pdfUrl =
+          mapped.pdfUrl ||
+          (typeof response?.pdfUrl === 'string' && response.pdfUrl) ||
+          (typeof response?.data?.pdfUrl === 'string' && response.data.pdfUrl) ||
+          '';
+        const isVerified =
+          mapped.isVerified ||
+          response?.data?.verificationStatus?.isVerified === true ||
+          response?.verificationStatus?.isVerified === true ||
+          response?.data?.isVerified === true ||
+          response?.isVerified === true;
+        return {
+          ...mapped,
+          ...(pdfUrl ? { pdfUrl } : null),
+          isVerified: Boolean(isVerified),
+        };
+      },
       providesTags: (_result, _error, id) => [{ type: 'UserProfile', id }],
     }),
 
@@ -27,7 +45,25 @@ export const usersApi = createApi({
         method: 'PUT',
         body,
       }),
-      transformResponse: (response) => mapUserProfileFromApi(response?.data ?? response),
+      transformResponse: (response) => {
+        const mapped = mapUserProfileFromApi(response?.data ?? response);
+        const pdfUrl =
+          mapped.pdfUrl ||
+          (typeof response?.pdfUrl === 'string' && response.pdfUrl) ||
+          (typeof response?.data?.pdfUrl === 'string' && response.data.pdfUrl) ||
+          '';
+        const isVerified =
+          mapped.isVerified ||
+          response?.data?.verificationStatus?.isVerified === true ||
+          response?.verificationStatus?.isVerified === true ||
+          response?.data?.isVerified === true ||
+          response?.isVerified === true;
+        return {
+          ...mapped,
+          ...(pdfUrl ? { pdfUrl } : null),
+          isVerified: Boolean(isVerified),
+        };
+      },
       invalidatesTags: (_result, _error, { id }) => [{ type: 'UserProfile', id }],
     }),
   }),

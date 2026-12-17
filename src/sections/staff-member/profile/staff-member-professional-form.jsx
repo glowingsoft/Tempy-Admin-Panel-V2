@@ -31,7 +31,6 @@ import {
   RTW_STATUS_OPTIONS,
   TRAINING_STATUS_OPTIONS,
   DEFAULT_STAFF_PROFESSIONAL_PROFILE,
-  getVisibleQualifications,
 } from './staff-member-profile-store';
 import {
   buildStaffProfessionalUpdatePayload,
@@ -85,8 +84,6 @@ export function StaffMemberProfessionalForm() {
     ],
     [profile]
   );
-
-  const visibleQualifications = useMemo(() => getVisibleQualifications(profile), [profile]);
 
   const handleSave = async () => {
     if (!userId) {
@@ -179,34 +176,6 @@ export function StaffMemberProfessionalForm() {
           value={profile.bio}
           onChange={(next) => setProfile((prev) => ({ ...prev, bio: next }))}
         />
-      </Card>
-
-      <Card sx={{ p: 2.5 }}>
-        <Typography variant="subtitle1" sx={{ mb: 0.75, fontWeight: 800 }}>
-          Qualifications
-        </Typography>
-        <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
-          Shown after a certificate is uploaded. Original documents stay on file and are not
-          displayed here.
-        </Typography>
-        {visibleQualifications.length ? (
-          <Stack direction="row" flexWrap="wrap" gap={1}>
-            {visibleQualifications.map((item) => (
-              <Chip
-                key={item.id}
-                color="success"
-                variant="soft"
-                icon={<Iconify icon="solar:check-circle-bold" width={16} />}
-                label={item.title}
-              />
-            ))}
-          </Stack>
-        ) : (
-          <Typography variant="body2" color="text.secondary">
-            No qualifications listed yet. Upload a certificate on the Certificates tab to make one
-            visible.
-          </Typography>
-        )}
       </Card>
 
       <Card sx={{ p: 2.5 }}>

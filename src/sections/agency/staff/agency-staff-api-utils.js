@@ -628,30 +628,48 @@ export function mapAgencyStaffDetailFromApi(raw = {}, staffId = '') {
   const branchName = primaryAddress?.name || primaryAddress?.branchName || primaryAddress?.fullAddress || (typeof primaryAddress === 'string' ? primaryAddress : '') || '';
 
   const id = String(staffId || basic._id || details._id || data._id || '');
+  const profileDetails = data.details && typeof data.details === 'object' ? data.details : null;
+  const specialities = normalizeSpecialities(
+    details.speciality,
+    details.specialty,
+    details.specialities,
+    details.specialties,
+    'generalNurse'
+  );
 
   return {
     id,
     _id: id,
     membershipId: id,
     staffId: String(basic._id || details.staffId || ''),
-    name: basic.name || '',
-    email: basic.email || '',
-    phone,
+    name: basic.name || profileDetails?.fullName || '',
+    email: basic.email || profileDetails?.email || '',
+    phone: phone || formatPhoneLabel(profileDetails?.mobile) || '',
     phoneNumber: basic.phoneNumber || null,
     gender: basic.gender || '',
-    dob: basic.dob || details.dob || '',
+    dob: profileDetails?.dob || basic.dob || details.dob || '',
     taxNumber: pickTaxNumber(basic.taxNumber, details.taxNumber, data.taxNumber, basic.nationalInsurance, basic.niNumber),
     location,
     city: (typeof locationSource === 'object' && locationSource?.city) || '',
     state: (typeof locationSource === 'object' && locationSource?.state) || '',
     country: (typeof locationSource === 'object' && locationSource?.country) || '',
-    postalCode: typeof locationSource === 'object' && locationSource?.postalCode != null ? String(locationSource.postalCode) : '',
+    postalCode:
+      (profileDetails?.postcode != null ? String(profileDetails.postcode) : '') ||
+      (typeof locationSource === 'object' && locationSource?.postalCode != null
+        ? String(locationSource.postalCode)
+        : ''),
     longitude: parseCoordinates(coords)?.longitude || Number(readApiLong(locationSource)) || 0,
     latitude: parseCoordinates(coords)?.latitude || Number(readApiLate(locationSource)) || 0,
     avatarUrl: resolveProfileIconUrl(basic.profileIcon, details.profileIcon, data.profileIcon),
     isFavorite: Boolean(basic.isFavorite),
-    specialty: details.speciality || details.specialty || 'generalNurse',
-    ratePerHour: Number(details.ratePerHour ?? 0) || 0,
+    specialty: specialities[0] || 'generalNurse',
+    specialities,
+    ratePerHour:
+      Number(
+        details.ratePerHour ??
+          profileDetails?.hourlyRate ??
+          0
+      ) || 0,
     platformPercent: details.platformPercent == null ? null : Number(details.platformPercent),
     status: String(details.status || accountState.status || 'pending').toLowerCase(),
     joinedOn,
@@ -673,5 +691,20 @@ export function mapAgencyStaffDetailFromApi(raw = {}, staffId = '') {
     branch: String(pickMongoId(details.branch, details.branchId, basic.branch, basic.branchId) || ''),
     branchName,
     addresses: addressList,
+    // Profile sheet payload from API
+    profileDetails,
+    rightToWork: data.rightToWork ?? null,
+    dbs: data.dbs ?? null,
+    training: Array.isArray(data.training) ? data.training : [],
+    extraTraining: Array.isArray(data.extraTraining) ? data.extraTraining : [],
+    additionalTraining: Array.isArray(data.extraTraining)
+      ? data.extraTraining
+      : Array.isArray(data.additionalTraining)
+        ? data.additionalTraining
+        : [],
+    checkLog: Array.isArray(data.checkLog) ? data.checkLog : [],
+    pdfUrl: typeof data.pdfUrl === 'string' ? data.pdfUrl : '',
+    roleBand: profileDetails?.roleBand || '',
+    agencyName: profileDetails?.agency || '',
   };
 }

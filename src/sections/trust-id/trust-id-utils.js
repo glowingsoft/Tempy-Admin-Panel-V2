@@ -17,12 +17,58 @@ export function pickTrustIdFromUser(user) {
   return asTrustIdObject(verification.trustId || accountState.trustId || user?.trustId);
 }
 
-export function isTrustIdCleared(trustIdOrUser) {
+/**
+ * Nurse can bid/work when TrustID is verified.
+ * Prefer `trustId.isVerified`; fall back to legacy `cleared`.
+ */
+export function isTrustIdVerified(trustIdOrUser) {
   if (!trustIdOrUser) return false;
-  if (typeof trustIdOrUser === 'object' && 'cleared' in trustIdOrUser) {
-    return Boolean(trustIdOrUser.cleared);
-  }
-  return Boolean(pickTrustIdFromUser(trustIdOrUser).cleared);
+
+  const looksLikeTrustId =
+    typeof trustIdOrUser === 'object' &&
+    ('isVerified' in trustIdOrUser ||
+      'cleared' in trustIdOrUser ||
+      'checkStatus' in trustIdOrUser ||
+      'rightToWork' in trustIdOrUser ||
+      'dbs' in trustIdOrUser);
+
+  const trustId = looksLikeTrustId
+    ? asTrustIdObject(trustIdOrUser)
+    : pickTrustIdFromUser(trustIdOrUser);
+
+  if (typeof trustId.isVerified === 'boolean') return trustId.isVerified;
+  return Boolean(trustId.cleared);
+}
+
+/** @deprecated Prefer `isTrustIdVerified` — kept as alias for existing call sites. */
+export function isTrustIdCleared(trustIdOrUser) {
+  return isTrustIdVerified(trustIdOrUser);
+}
+
+export function pickTrustIdTranslationKey(error) {
+  const data = error?.data ?? error?.cause?.data ?? {};
+  const nested = data?.data && typeof data.data === 'object' ? data.data : {};
+  return String(
+    data?.translationKey || nested?.translationKey || data?.error || nested?.error || ''
+  )
+    .trim()
+    .toLowerCase();
+}
+
+export function messageForTrustIdError(error, fallback = '') {
+  const key = pickTrustIdTranslationKey(error);
+  const messages = {
+    direct_debit_mandate_required: 'Set up Direct Debit before starting TrustID verification.',
+    payment_failed: 'Payment failed. Check your bank details and try again.',
+    trustid_check_in_progress: 'A TrustID check is already in progress.',
+    trustid_manual_review_pending: 'Your documents are already under review.',
+    trustid_already_verified: 'You are already verified.',
+    trustid_link_failed:
+      'Could not send the TrustID link. Please try again later. Any fee has been refunded.',
+    manual_rtw_documents_required: 'Upload at least one Right to Work document.',
+    manual_dbs_certificate_required: 'Upload your DBS certificate.',
+  };
+  return messages[key] || fallback;
 }
 
 export function formatTrustIdDate(value) {
@@ -84,21 +130,26 @@ export function formatCheckStatusLabel(status = '') {
 }
 
 /**
- * Nurse verification page mode from `trustId` + `latestCheck`.
- * Prefers `latestCheck.status`, falls back to `trustId.checkStatus` (e.g. when latestCheck is null).
- * @returns {'verified'|'verify'|'link_sent'|'processing'|'results'}
+ * Nurse verification page mode from status payload.
+ * @returns {'verified'|'verify'|'link_sent'|'processing'|'manual_review'|'results'}
  */
-export function resolveNurseVerificationMode({ trustId, latestCheck } = {}) {
-  const cleared = Boolean(trustId?.cleared);
+export function resolveNurseVerificationMode({
+  trustId,
+  latestCheck,
+  manualReviewPending,
+} = {}) {
+  if (isTrustIdVerified(trustId)) return 'verified';
+  if (manualReviewPending) return 'manual_review';
+
   const status = String(latestCheck?.status || trustId?.checkStatus || '')
     .trim()
     .toLowerCase();
 
-  if (cleared) return 'verified';
-  if (!status || status === 'none' || TRUST_ID_RETRY_STATUSES.includes(status)) return 'verify';
   if (status === 'link_sent') return 'link_sent';
-  if (status === 'processing' || status === 'in_review') return 'processing';
+  if (status === 'processing') return 'processing';
+  if (status === 'in_review') return 'manual_review';
   if (status === 'completed') return 'results';
+  if (!status || status === 'none' || TRUST_ID_RETRY_STATUSES.includes(status)) return 'verify';
   return 'verify';
 }
 
@@ -153,6 +204,19 @@ export function mapTrustIdCheckFromApi(check = {}) {
     },
     manual,
     guestLink,
+    payment: asTrustIdObject(source.payment),
+  };
+}
+
+function normalizeTrustIdSummary(raw = {}) {
+  const trustId = asTrustIdObject(raw);
+  const isVerified =
+    typeof trustId.isVerified === 'boolean' ? trustId.isVerified : Boolean(trustId.cleared);
+
+  return {
+    ...trustId,
+    isVerified,
+    cleared: typeof trustId.cleared === 'boolean' ? trustId.cleared : isVerified,
   };
 }
 
@@ -177,12 +241,31 @@ export function mapTrustIdStatusPayload(response) {
 
   const latestRaw = payload.latestCheck || (verification._id ? verification : null) || checks[0] || null;
   const latestCheck = mapTrustIdCheckFromApi(latestRaw);
+  const feeRaw = payload.fee;
+  const feeAmount =
+    feeRaw && typeof feeRaw === 'object'
+      ? Number(feeRaw.amount ?? feeRaw.fee ?? 0)
+      : Number(feeRaw ?? 0);
 
   return {
-    trustId: asTrustIdObject(payload.trustId),
+    trustId: normalizeTrustIdSummary(payload.trustId),
     latestCheck,
     checks,
     verification: verification._id ? verification : null,
+    fee: Number.isFinite(feeAmount) ? feeAmount : 0,
+    isDirectDebitSetup: Boolean(payload.isDirectDebitSetup),
+    manualReviewPending: Boolean(payload.manualReviewPending),
+    message: String(response?.message || payload.message || '').trim(),
+  };
+}
+
+export function mapTrustIdFeePayload(response) {
+  const payload = response?.data && typeof response.data === 'object' ? response.data : response || {};
+  const fee = asTrustIdObject(payload.fee);
+  const amount = Number(fee.amount ?? payload.amount ?? payload.fee ?? 0);
+  return {
+    amount: Number.isFinite(amount) ? amount : 0,
+    source: String(fee.source || payload.source || '').trim(),
     message: String(response?.message || payload.message || '').trim(),
   };
 }
@@ -195,6 +278,16 @@ export function isManualTrustIdCheck(check) {
   return String(check?.provider || '')
     .trim()
     .toLowerCase() === 'manual';
+}
+
+export function canAdminReviewManualCheck(check) {
+  if (!check) return false;
+  const status = String(check.status || '')
+    .trim()
+    .toLowerCase();
+  if (check.needsAdminReview) return true;
+  if (status !== 'in_review') return false;
+  return isManualTrustIdCheck(check) || Boolean(check?.manual?.rightToWork || check?.manual?.dbs);
 }
 
 export function canAdminRefreshCheck(check) {

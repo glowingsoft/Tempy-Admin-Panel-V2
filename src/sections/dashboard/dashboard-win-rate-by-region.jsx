@@ -8,15 +8,26 @@ import CardContent from '@mui/material/CardContent';
 
 import { fNumber, fPercent } from 'src/utils/format-number';
 
+import {
+  workspaceDataRowSx,
+  workspacePanelSx,
+} from 'src/components/workspace-content-card/workspace-surfaces';
 import { DashboardEmptyState } from 'src/sections/dashboard/dashboard-empty-state';
-
 
 export function DashboardWinRateByRegion({
   title = 'Win rate by region',
   items = [],
 }) {
   return (
-    <Card sx={{ width: 1, height: 1, display: 'flex', flexDirection: 'column' }}>
+    <Card
+      sx={{
+        width: 1,
+        height: 1,
+        display: 'flex',
+        flexDirection: 'column',
+        ...workspacePanelSx,
+      }}
+    >
       <CardHeader
         title={title}
         subheader={
@@ -27,9 +38,9 @@ export function DashboardWinRateByRegion({
       />
       <CardContent sx={{ pt: 0, flexGrow: 1 }}>
         {items.length ? (
-          <Stack spacing={2.5}>
+          <Stack spacing={1.25}>
             {items.map((item) => (
-              <Box key={item.id || item.country}>
+              <Box key={item.id || item.country} sx={workspaceDataRowSx}>
                 <Stack direction="row" alignItems="baseline" justifyContent="space-between" spacing={1}>
                   <Typography variant="subtitle2" noWrap>
                     {item.country}

@@ -2,7 +2,6 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useSelector } from 'react-redux';
 
 import Box from '@mui/material/Box';
-import Card from '@mui/material/Card';
 import Alert from '@mui/material/Alert';
 import Stack from '@mui/material/Stack';
 import Table from '@mui/material/Table';
@@ -13,15 +12,14 @@ import { useBoolean } from 'src/hooks/use-boolean';
 import { useSetState } from 'src/hooks/use-set-state';
 import { useViewOnly } from 'src/hooks/use-view-only';
 
-import { getDashboardRootPath } from 'src/auth/utils/dashboard-path-utils';
-
 import { DashboardContent } from 'src/layouts/dashboard';
 
 import { toast } from 'src/components/snackbar';
 import { mergeStatusCounts } from 'src/utils/status-counts';
 import { Iconify } from 'src/components/iconify';
 import { Scrollbar } from 'src/components/scrollbar';
-import { CustomBreadcrumbs } from 'src/components/custom-breadcrumbs';
+import { WorkspaceContentCard } from 'src/components/workspace-content-card';
+import { WorkspacePageHeader } from 'src/components/workspace-page-header';
 import {
   useTable,
   emptyRows,
@@ -54,10 +52,6 @@ export function StaffListView() {
   const viewDialog = useBoolean();
   const { user } = useSelector((state) => state.user);
   const accountKey = useMemo(() => resolveStaffAccountKey(user), [user]);
-  const dashboardHref = getDashboardRootPath(
-    user?.permission,
-    user?.accountState?.accountType || user?.accountType
-  );
 
   const [selectedStaff, setSelectedStaff] = useState(null);
   const [errorToastShown, setErrorToastShown] = useState(false);
@@ -149,14 +143,14 @@ export function StaffListView() {
 
   return (
     <>
-      <DashboardContent maxWidth={false}>
-        <CustomBreadcrumbs
-          heading="Staff"
-          links={[{ name: 'Dashboard', href: dashboardHref }, { name: 'Staff' }]}
-          sx={{ mb: { xs: 2, md: 3 } }}
+      <DashboardContent maxWidth="xl">
+        <WorkspacePageHeader
+          eyebrow="My care company"
+          title="Staff"
+          description="View and manage workers linked to your organisation."
         />
 
-        <Card sx={{ position: 'relative' }}>
+        <WorkspaceContentCard sx={{ p: 0, overflow: 'hidden' }} tintNestedCards={false}>
           <StaffTableToolbar
             filters={filters}
             staffList={staffList}
@@ -230,7 +224,7 @@ export function StaffListView() {
             onRowsPerPageChange={table.onChangeRowsPerPage}
             rowsPerPageOptions={ROWS_PER_PAGE_OPTIONS}
           />
-        </Card>
+        </WorkspaceContentCard>
       </DashboardContent>
 
       <StaffDetailsDialog

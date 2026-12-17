@@ -5,15 +5,12 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { useDispatch } from 'react-redux';
 
 import Box from '@mui/material/Box';
-import Card from '@mui/material/Card';
-import Stack from '@mui/material/Stack';
 import Alert from '@mui/material/Alert';
 import Button from '@mui/material/Button';
 import Switch from '@mui/material/Switch';
 import Typography from '@mui/material/Typography';
 import FormControlLabel from '@mui/material/FormControlLabel';
 import LoadingButton from '@mui/lab/LoadingButton';
-import Grid from '@mui/material/Unstable_Grid2';
 
 import { fData } from 'src/utils/format-number';
 
@@ -47,6 +44,7 @@ import {
   buildLogoutPayload,
   buildUpdateProfilePayload,
   getProfileUserId,
+  isBlueTickActive,
 } from './account-profile-utils';
 import { isStaffMemberAccount } from 'src/sections/staff-member/profile/staff-member-profile-store';
 import { StaffMemberPersonalSummaryField } from 'src/sections/staff-member/profile/staff-member-personal-summary-field';
@@ -56,7 +54,6 @@ import {
   useUploadAwsFileMutation,
 } from 'src/store/Reducer/upload-api';
 import { flushPendingUpload, toUploadedUrlString } from 'src/utils/deferred-upload';
-import { getDashboardRootPath } from 'src/auth/utils/dashboard-path-utils';
 import { isValidLngLat } from 'src/sections/branches/geo-coordinates';
 import { geocodeAddress } from 'src/sections/tempy-home/standalone-address-input';
 import { useCompanyPaysBreaks } from 'src/sections/care-home/jobs/company-break-settings';
@@ -169,6 +166,7 @@ export function AccountGeneral() {
   const [logoutApi] = useLogoutMutation();
 
   const defaultValues = useMemo(() => buildDefaults(profile, user), [profile, user]);
+  const profileVerified = isBlueTickActive(profile || user);
 
   const methods = useForm({
     mode: 'onSubmit',
@@ -262,7 +260,6 @@ export function AccountGeneral() {
           };
         }
 
-        // Upload queued avatar only on Save — keep form values if upload fails.
         const flushedPhoto = await flushPendingUpload(profileData.photoURL, uploadAwsFile);
         const photoForApi = flushedPhoto;
         if (flushedPhoto !== profileData.photoURL) {
@@ -315,12 +312,6 @@ export function AccountGeneral() {
 
         toast.success('Profile updated successfully');
         refetch();
-
-        const homePath = getDashboardRootPath(
-          user?.permission,
-          user?.accountState?.accountType || user?.accountType
-        );
-        router.replace(homePath || '/');
       } catch (err) {
         toast.error(handleApiError(err));
       }
@@ -412,238 +403,153 @@ export function AccountGeneral() {
     />
   );
 
-  // Staff profile shell — client Personal details layout (same fields / save logic)
-  if (staffProfile) {
-    return (
-      <>
-        <Form methods={methods} onSubmit={onSubmit}>
-          <StaffProfileSectionHeader
-            title="Personal details"
-            description="Contact and location details for your account."
-            badge="Account details"
-          />
+  return (
+    <>
+      <Form methods={methods} onSubmit={onSubmit}>
+        <StaffProfileSectionHeader
+          title="Personal details"
+          description="Contact and location details for your account."
+          badge="Account details"
+        />
 
-          {errorBanner}
+        {errorBanner}
 
-          <Box sx={STAFF_PROFILE_PANEL_SX.photoRow}>
-            <Box sx={{ flexShrink: 0 }} data-staff-photo-upload>
-              <Field.UploadAvatar
-                name="photoURL"
-                maxSize={3145728}
-                sx={{
-                  width: 64,
-                  height: 64,
-                  p: 0.5,
-                  m: 0,
-                  '& .upload-placeholder svg': { width: 18, height: 18 },
-                  '& .upload-placeholder .MuiTypography-root': { display: 'none' },
-                }}
-              />
-            </Box>
-            <Box sx={{ flexGrow: 1, minWidth: 0 }}>
-              <Typography sx={{ fontWeight: 800, fontSize: 14, color: 'text.primary' }}>
-                Profile photo
-              </Typography>
-              <Typography sx={{ mt: 0.35, color: 'text.secondary', fontSize: 12.5 }}>
-                Use a clear, professional photo. JPG or PNG, up to {fData(3145728)}.
-              </Typography>
-            </Box>
-            {!viewOnly ? (
-              <Button
-                size="small"
-                variant="outlined"
-                color="inherit"
-                sx={{
-                  flexShrink: 0,
-                  bgcolor: 'common.white',
-                  height: 34,
-                  fontWeight: 700,
-                  alignSelf: { xs: 'stretch', sm: 'center' },
-                }}
-                onClick={() => {
-                  const input = document.querySelector(
-                    '[data-staff-photo-upload] input[type="file"]'
-                  );
-                  input?.click();
-                }}
-              >
-                Upload photo
-              </Button>
-            ) : null}
+        <Box sx={STAFF_PROFILE_PANEL_SX.photoRow}>
+          <Box sx={{ flexShrink: 0 }} data-account-photo-upload>
+            <Field.UploadAvatar
+              name="photoURL"
+              verified={profileVerified}
+              maxSize={3145728}
+              sx={{
+                width: 64,
+                height: 64,
+                p: 0.5,
+                m: 0,
+                '& .upload-placeholder svg': { width: 18, height: 18 },
+                '& .upload-placeholder .MuiTypography-root': { display: 'none' },
+              }}
+            />
           </Box>
+          <Box sx={{ flexGrow: 1, minWidth: 0 }}>
+            <Typography sx={{ fontWeight: 800, fontSize: 14, color: 'text.primary' }}>
+              Profile photo
+            </Typography>
+            <Typography sx={{ mt: 0.35, color: 'text.secondary', fontSize: 12.5 }}>
+              Use a clear, professional photo. JPG or PNG, up to {fData(3145728)}.
+            </Typography>
+          </Box>
+          {!viewOnly ? (
+            <Button
+              size="small"
+              variant="outlined"
+              color="inherit"
+              sx={{
+                flexShrink: 0,
+                bgcolor: 'common.white',
+                height: 34,
+                fontWeight: 700,
+                alignSelf: { xs: 'stretch', sm: 'center' },
+              }}
+              onClick={() => {
+                const input = document.querySelector(
+                  '[data-account-photo-upload] input[type="file"]'
+                );
+                input?.click();
+              }}
+            >
+              Upload photo
+            </Button>
+          ) : null}
+        </Box>
 
-          <Box
-            rowGap={2.25}
-            columnGap={2}
-            display="grid"
-            gridTemplateColumns={{ xs: '1fr', sm: 'repeat(2, minmax(0, 1fr))' }}
-          >
-            <Field.Text name="displayName" label="Full name" InputLabelProps={{ shrink: true }} />
-            <Box>
-              <Field.Text
-                name="email"
-                label="Email address"
-                disabled
-                InputLabelProps={{ shrink: true }}
-              />
-              <Typography sx={{ mt: 0.75, color: 'text.secondary', fontSize: 12 }}>
-                To change your email, contact support.
-              </Typography>
-            </Box>
-            <Field.Phone name="phoneNumber" label="Phone number" country="GB" />
-            <Field.Text name="country" label="Country" InputLabelProps={{ shrink: true }} />
-            <Field.GoogleAddress name="address" label="Address Line 1" />
+        <Box
+          rowGap={2.25}
+          columnGap={2}
+          display="grid"
+          gridTemplateColumns={{ xs: '1fr', sm: 'repeat(2, minmax(0, 1fr))' }}
+        >
+          <Field.Text name="displayName" label="Full name" InputLabelProps={{ shrink: true }} />
+          <Box>
             <Field.Text
-              name="addressLine2"
-              label="Address Line 2 (optional)"
+              name="email"
+              label="Email address"
+              disabled
               InputLabelProps={{ shrink: true }}
             />
-            <Field.Text name="city" label="Town or city" InputLabelProps={{ shrink: true }} />
-            <Field.Text name="zipCode" label="Postcode" InputLabelProps={{ shrink: true }} />
-            <Field.Text
-              name="state"
-              label="County (optional)"
-              InputLabelProps={{ shrink: true }}
-            />
+            <Typography sx={{ mt: 0.75, color: 'text.secondary', fontSize: 12 }}>
+              To change your email, contact support.
+            </Typography>
+          </Box>
+          <Field.Phone name="phoneNumber" label="Phone number" country="GB" />
+          <Field.Text name="country" label="Country" InputLabelProps={{ shrink: true }} />
+          <Field.GoogleAddress name="address" label="Address Line 1" />
+          <Field.Text
+            name="addressLine2"
+            label="Address Line 2 (optional)"
+            InputLabelProps={{ shrink: true }}
+          />
+          <Field.Text name="city" label="Town or city" InputLabelProps={{ shrink: true }} />
+          <Field.Text name="zipCode" label="Postcode" InputLabelProps={{ shrink: true }} />
+          <Field.Text name="state" label="County (optional)" InputLabelProps={{ shrink: true }} />
+          {staffProfile ? (
             <StaffMemberPersonalSummaryField
               value={personalSummary}
               onChange={setPersonalSummary}
             />
-          </Box>
-
-          <StaffProfileNotice>
-            Your contact details and full address are kept for account and matching purposes. They
-            aren&apos;t shown on your public worker profile.
-          </StaffProfileNotice>
-
-          {!viewOnly ? (
-            <StaffProfileSaveRow
-              action={
-                <LoadingButton type="submit" variant="contained" loading={isSubmitting || updating}>
-                  Save personal details
-                </LoadingButton>
-              }
-            />
           ) : null}
+        </Box>
 
-          {deleteAccountLink}
-        </Form>
-
-        {confirmDelete}
-      </>
-    );
-  }
-
-  return (
-    <>
-      <Form methods={methods} onSubmit={onSubmit}>
-        <Grid container spacing={3}>
-          <Grid xs={12} md={4}>
-            <Card sx={{ pt: 5, pb: 5, px: 3, textAlign: 'center' }}>
-              <Field.UploadAvatar
-                name="photoURL"
-                maxSize={3145728}
-                helperText={
-                  <Typography
-                    variant="caption"
-                    sx={{
-                      mt: 3,
-                      mx: 'auto',
-                      display: 'block',
-                      textAlign: 'center',
-                      color: 'text.disabled',
-                    }}
-                  >
-                    Allowed *.jpeg, *.jpg, *.png, *.gif
-                    <br /> max size of {fData(3145728)}
-                    <br />
-                    Upload photo, then click Save changes
-                  </Typography>
-                }
-              />
-            </Card>
-          </Grid>
-
-          <Grid xs={12} md={8}>
-            <Card sx={{ p: 3 }}>
-              {errorBanner}
-
-              <Box
-                rowGap={3}
-                columnGap={2}
-                display="grid"
-                gridTemplateColumns={{ xs: 'repeat(1, 1fr)', sm: 'repeat(2, 1fr)' }}
-              >
-                <Field.Text name="displayName" label="Name" InputLabelProps={{ shrink: true }} />
-                <Field.Text
-                  name="email"
-                  label="Email address"
-                  disabled
-                  InputLabelProps={{ shrink: true }}
+        {canConfigureBreaks && !viewOnly ? (
+          <Box
+            sx={{
+              mt: 2.5,
+              p: 2,
+              borderRadius: 2,
+              bgcolor: STAFF_PROFILE_PANEL_SX.photoRow.bgcolor,
+              border: (t) => `1px solid ${t.vars.palette.divider}`,
+            }}
+          >
+            <Typography sx={{ fontWeight: 800, fontSize: 14, mb: 0.35 }}>Breaks</Typography>
+            <Typography sx={{ color: 'text.secondary', fontSize: 12.5, mb: 1.25 }}>
+              Saved on your profile and used to pre-fill new shift requests. You can still change
+              paid / unpaid / no break on each shift.
+            </Typography>
+            <FormControlLabel
+              control={
+                <Switch
+                  checked={paysBreaks}
+                  onChange={(event) => {
+                    setPaysBreaks(event.target.checked);
+                    toast.success(
+                      event.target.checked
+                        ? 'New shifts default to paid break'
+                        : 'New shifts default to unpaid break'
+                    );
+                  }}
                 />
-                <Field.Phone name="phoneNumber" label="Phone number (optional)" country="GB" />
-                <Field.GoogleAddress name="address" label="Address Line 1" />
-                <Field.Text
-                  name="addressLine2"
-                  label="Address Line 2 (optional)"
-                  InputLabelProps={{ shrink: true }}
-                />
-                <Field.Text name="country" label="Country" InputLabelProps={{ shrink: true }} />
-                <Field.Text
-                  name="state"
-                  label="County (optional)"
-                  InputLabelProps={{ shrink: true }}
-                />
-                <Field.Text
-                  name="city"
-                  label="Postal Town / City"
-                  InputLabelProps={{ shrink: true }}
-                />
-                <Field.Text name="zipCode" label="Post Code" InputLabelProps={{ shrink: true }} />
-              </Box>
+              }
+              label="We pay breaks"
+            />
+          </Box>
+        ) : null}
 
-              <Stack
-                spacing={3}
-                alignItems="flex-end"
-                sx={{ mt: 3, display: viewOnly ? 'none' : 'flex' }}
-              >
-                <LoadingButton type="submit" variant="contained" loading={isSubmitting || updating}>
-                  Save changes
-                </LoadingButton>
-              </Stack>
-            </Card>
+        <StaffProfileNotice>
+          {staffProfile
+            ? "Your contact details and full address are kept for account and matching purposes. They aren't shown on your public worker profile."
+            : 'Your contact and organisation details are kept for account and matching purposes on Tempy.'}
+        </StaffProfileNotice>
 
-            {canConfigureBreaks && !viewOnly ? (
-              <Card sx={{ p: 3, mt: 3 }}>
-                <Typography variant="h6" sx={{ mb: 0.5 }}>
-                  Breaks
-                </Typography>
-                <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
-                  Saved on your profile and used to pre-fill new shift requests. You can still change
-                  paid / unpaid / no break on each shift.
-                </Typography>
-                <FormControlLabel
-                  control={
-                    <Switch
-                      checked={paysBreaks}
-                      onChange={(event) => {
-                        setPaysBreaks(event.target.checked);
-                        toast.success(
-                          event.target.checked
-                            ? 'New shifts default to paid break'
-                            : 'New shifts default to unpaid break'
-                        );
-                      }}
-                    />
-                  }
-                  label="We pay breaks"
-                />
-              </Card>
-            ) : null}
+        {!viewOnly ? (
+          <StaffProfileSaveRow
+            action={
+              <LoadingButton type="submit" variant="contained" loading={isSubmitting || updating}>
+                Save personal details
+              </LoadingButton>
+            }
+          />
+        ) : null}
 
-            {deleteAccountLink}
-          </Grid>
-        </Grid>
+        {deleteAccountLink}
       </Form>
 
       {confirmDelete}

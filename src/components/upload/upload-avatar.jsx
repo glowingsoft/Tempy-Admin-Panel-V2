@@ -10,11 +10,20 @@ import { resolveProfileAssetUrl } from 'src/store/Reducer/upload-api';
 
 import { Image } from '../image';
 import { Iconify } from '../iconify';
+import { VerifiedProfileTick } from '../verified-profile-tick';
 import { RejectionFiles } from './components/rejection-files';
 
 // ----------------------------------------------------------------------
 
-export function UploadAvatar({ sx, error, value, disabled, helperText, ...other }) {
+export function UploadAvatar({
+  sx,
+  error,
+  value,
+  disabled,
+  helperText,
+  verified = false,
+  ...other
+}) {
   const { getRootProps, getInputProps, isDragActive, isDragReject, fileRejections } = useDropzone({
     multiple: false,
     disabled,
@@ -107,32 +116,42 @@ export function UploadAvatar({ sx, error, value, disabled, helperText, ...other 
   return (
     <>
       <Box
-        {...getRootProps()}
-        data-no-preview
         sx={{
-          p: 1,
+          position: 'relative',
+          width: 'fit-content',
           m: 'auto',
-          width: 144,
-          height: 144,
-          cursor: 'pointer',
-          overflow: 'hidden',
-          borderRadius: '50%',
-          border: (theme) => `1px dashed ${varAlpha(theme.vars.palette.grey['500Channel'], 0.2)}`,
-          ...(isDragActive && { opacity: 0.72 }),
-          ...(disabled && { opacity: 0.48, pointerEvents: 'none' }),
-          ...(hasError && { borderColor: 'error.main' }),
-          ...(hasFile && {
-            ...(hasError && {
-              bgcolor: (theme) => varAlpha(theme.vars.palette.error.mainChannel, 0.08),
-            }),
-            '&:hover .upload-placeholder': { opacity: 1 },
-          }),
-          ...sx,
+          pb: verified ? 1 : 0,
         }}
       >
-        <input {...getInputProps()} />
+        <Box
+          {...getRootProps()}
+          data-no-preview
+          sx={{
+            p: 1,
+            m: 0,
+            width: 144,
+            height: 144,
+            cursor: 'pointer',
+            overflow: 'hidden',
+            borderRadius: '50%',
+            border: (theme) => `1px dashed ${varAlpha(theme.vars.palette.grey['500Channel'], 0.2)}`,
+            ...(isDragActive && { opacity: 0.72 }),
+            ...(disabled && { opacity: 0.48, pointerEvents: 'none' }),
+            ...(hasError && { borderColor: 'error.main' }),
+            ...(hasFile && {
+              ...(hasError && {
+                bgcolor: (theme) => varAlpha(theme.vars.palette.error.mainChannel, 0.08),
+              }),
+              '&:hover .upload-placeholder': { opacity: 1 },
+            }),
+            ...sx,
+          }}
+        >
+          <input {...getInputProps()} />
 
-        {renderContent}
+          {renderContent}
+        </Box>
+        {verified ? <VerifiedProfileTick size={22} sx={{ bottom: 0 }} /> : null}
       </Box>
 
       {helperText && helperText}

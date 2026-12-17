@@ -80,37 +80,19 @@ export function AgencyPaymentsView() {
   return (
     <DashboardContent maxWidth="xl">
       <Stack spacing={3}>
-        {role === 'nurse' ? (
-          <WorkspacePageHeader
-            eyebrow={STAFF_PAGE_EYEBROW.payments}
-            title="Payments"
-            description={paymentDescription}
-            sx={{ mb: 0 }}
-          />
-        ) : (
-          <Box>
-            <Typography variant="h4" sx={{ fontWeight: 800, color: '#203449' }}>
-              Payments
-            </Typography>
-            <Typography variant="body2" color="text.secondary" sx={{ mt: 0.75 }}>
-              {paymentDescription}
-            </Typography>
-          </Box>
-        )}
+        <WorkspacePageHeader
+          eyebrow={role === 'nurse' ? STAFF_PAGE_EYEBROW.payments : 'Account'}
+          title="Payments"
+          description={paymentDescription}
+          sx={{ mb: 0 }}
+        />
 
-        {role === 'nurse' ? (
-          <WorkspaceContentCard sx={{ p: { xs: 2, md: 2.5 } }}>
-            <Stack spacing={3}>
-              <SupplierBankCard userId={userId} />
-              <BookingPaymentsList role={apiRole} isCustomer={isCustomer} />
-            </Stack>
-          </WorkspaceContentCard>
-        ) : (
-          <>
+        <WorkspaceContentCard sx={{ p: { xs: 2, md: 2.5 } }}>
+          <Stack spacing={3}>
             {isCustomer ? <CustomerMandateCard userId={userId} /> : <SupplierBankCard userId={userId} />}
             <BookingPaymentsList role={apiRole} isCustomer={isCustomer} />
-          </>
-        )}
+          </Stack>
+        </WorkspaceContentCard>
       </Stack>
     </DashboardContent>
   );

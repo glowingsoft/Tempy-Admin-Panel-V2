@@ -247,9 +247,15 @@ export const API_ROUTES = {
   NURSE_STAFF_REQUESTS: '/web/nurse/staff/requests',
   NURSE_STAFF_REQUESTS_BY_ID: (id) => `/web/nurse/staff/requests/${id}`,
 
-  /** TrustID — Right to Work + Enhanced DBS (nurse web + admin). */
   NURSE_TRUST_ID_STATUS: '/web/nurse/trust-id/status',
   NURSE_TRUST_ID_CHECK: '/web/nurse/trust-id/check',
+  NURSE_TRUST_ID_CHECK_CANCEL: '/web/nurse/trust-id/check/cancel',
+  NURSE_TRUST_ID_MANUAL: '/web/nurse/trust-id/manual',
+
+  /** GET profile-sheet/:id/pdf — nurse: userId, agency/HCC: staff (nurse) id */
+  PROFILE_SHEET_PDF: (id) => `/profile-sheet/${id}/pdf`,
+
+  ADMIN_TRUST_ID_FEE: '/admin/trust-id/fee',
   ADMIN_TRUST_ID_USER: (userId) => `/admin/trust-id/users/${userId}`,
   ADMIN_TRUST_ID_USER_CHECK: (userId) => `/admin/trust-id/users/${userId}/check`,
   ADMIN_TRUST_ID_USER_MANUAL: (userId) => `/admin/trust-id/users/${userId}/manual`,
@@ -257,6 +263,7 @@ export const API_ROUTES = {
   ADMIN_TRUST_ID_CHECK_CANCEL: (id) => `/admin/trust-id/checks/${id}/cancel`,
   ADMIN_TRUST_ID_CHECK_REPORT: (id) => `/admin/trust-id/checks/${id}/report`,
   ADMIN_TRUST_ID_CHECK_DBS: (id) => `/admin/trust-id/checks/${id}/dbs`,
+  ADMIN_TRUST_ID_CHECK_REVIEW: (id) => `/admin/trust-id/checks/${id}/review`,
 
   AGENCY_BIDS: '/web/agency/bids',
   AGENCY_BIDS_BY_ID: (id) => `/web/agency/bids/${id}`,

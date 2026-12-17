@@ -14,7 +14,6 @@ import { CLIENT_FONT_STACK, CLIENT_TEXT } from 'src/theme/styles/fonts';
 import { STAFF_PROFILE_NAV } from './staff-member-profile-nav';
 import { StaffMemberProfileBanner } from './staff-member-profile-banner';
 
-// ----------------------------------------------------------------------
 
 const NAV_ITEM_SX = {
   borderRadius: 1.25,
@@ -36,22 +35,36 @@ const NAV_ITEM_SX = {
   },
 };
 
+const DEFAULT_HEADER = {
+  eyebrow: STAFF_PAGE_EYEBROW.profile,
+  title: 'My profile',
+  description: 'Keep your details current and show care homes the experience and roles you bring.',
+};
+
 export function StaffMemberProfileShell({
   activeTab,
   onTabChange,
   onPreview,
+  onDownloadPdf,
+  downloadingPdf = false,
   onSave,
   saving = false,
   canSave = true,
+  showPreview = true,
+  showDownloadPdf = false,
+  navItems = STAFF_PROFILE_NAV,
+  header = DEFAULT_HEADER,
   banner,
   children,
 }) {
+  const pageHeader = { ...DEFAULT_HEADER, ...header };
+
   return (
     <Box>
       <WorkspacePageHeader
-        eyebrow={STAFF_PAGE_EYEBROW.profile}
-        title="My profile"
-        description="Keep your details current and show care homes the experience and roles you bring."
+        eyebrow={pageHeader.eyebrow}
+        title={pageHeader.title}
+        description={pageHeader.description}
         sx={{ mb: 2, pt: 0.5 }}
         slotProps={{
           title: { fontSize: { xs: '1.35rem', md: '1.5rem' }, fontWeight: 800 },
@@ -59,16 +72,31 @@ export function StaffMemberProfileShell({
         }}
         action={
           <Stack direction="row" spacing={1} flexWrap="wrap" useFlexGap>
-            <Button
-              size="small"
-              variant="outlined"
-              color="inherit"
-              onClick={onPreview}
-              startIcon={<Iconify icon="solar:eye-linear" width={16} />}
-              sx={{ bgcolor: 'common.white', height: 34 }}
-            >
-              Preview profile
-            </Button>
+            {showPreview && onPreview ? (
+              <Button
+                size="small"
+                variant="outlined"
+                color="inherit"
+                onClick={onPreview}
+                startIcon={<Iconify icon="solar:eye-linear" width={16} />}
+                sx={{ bgcolor: 'common.white', height: 34 }}
+              >
+                Preview profile
+              </Button>
+            ) : null}
+            {showDownloadPdf && onDownloadPdf ? (
+              <Button
+                size="small"
+                variant="outlined"
+                color="inherit"
+                onClick={onDownloadPdf}
+                disabled={downloadingPdf}
+                startIcon={<Iconify icon="solar:download-minimalistic-bold" width={16} />}
+                sx={{ bgcolor: 'common.white', height: 34 }}
+              >
+                {downloadingPdf ? 'Downloading…' : 'Download PDF'}
+              </Button>
+            ) : null}
             {canSave ? (
               <Button
                 size="small"
@@ -107,8 +135,9 @@ export function StaffMemberProfileShell({
           }}
         >
           <Stack spacing={0.35}>
-            {STAFF_PROFILE_NAV.map((item) => {
+            {navItems.map((item) => {
               const selected = activeTab === item.value;
+              const icon = typeof item.icon === 'string' ? item.icon : null;
 
               return (
                 <ListItemButton
@@ -118,7 +147,7 @@ export function StaffMemberProfileShell({
                   sx={NAV_ITEM_SX}
                 >
                   <ListItemIcon sx={{ minWidth: 28, color: 'inherit' }}>
-                    <Iconify icon={item.icon} width={16} />
+                    {icon ? <Iconify icon={icon} width={16} /> : item.icon}
                   </ListItemIcon>
                   <ListItemText
                     primary={item.label}
@@ -148,7 +177,6 @@ export function StaffMemberProfileShell({
             boxShadow: 'none',
             border: (t) => `1px solid ${t.vars.palette.divider}`,
             bgcolor: 'common.white',
-            // Flatten nested form cards so the right panel reads as one clean card
             '& .MuiCard-root': {
               boxShadow: 'none',
               border: (t) => `1px solid ${t.vars.palette.divider}`,

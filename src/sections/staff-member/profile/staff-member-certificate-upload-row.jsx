@@ -114,9 +114,18 @@ export function StaffMemberCertificateUploadRow({
         </Box>
 
         <Box sx={{ flex: 1, minWidth: 0 }}>
-          <Typography variant="subtitle2" noWrap>
-            {label}
-          </Typography>
+          <Stack direction="row" alignItems="center" spacing={1} flexWrap="wrap" useFlexGap>
+            <Typography variant="subtitle2" noWrap>
+              {label}
+            </Typography>
+            <Chip
+              size="small"
+              label={files.length ? `${files.length} on file` : 'Not held'}
+              color={files.length ? 'success' : 'default'}
+              variant="soft"
+              sx={{ height: 22, fontWeight: 700, fontSize: 11 }}
+            />
+          </Stack>
           <Typography variant="caption" color="text.secondary">
             {helperText}
           </Typography>

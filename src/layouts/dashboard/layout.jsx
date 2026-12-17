@@ -314,7 +314,6 @@ function useNavColorVars(theme, settings) {
             '--layout-nav-bg': palette.common.white,
             '--layout-nav-horizontal-bg': palette.common.white,
             '--layout-nav-border-color': varAlpha(palette.grey['500Channel'], 0.12),
-            // Client demo sidebar (Inter + slate ink)
             '--layout-nav-text-primary-color': CLIENT_TEXT.primary,
             '--layout-nav-text-secondary-color': CLIENT_TEXT.primary,
             '--layout-nav-text-disabled-color': palette.text.disabled,

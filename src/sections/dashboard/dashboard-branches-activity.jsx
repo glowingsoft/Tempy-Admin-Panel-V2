@@ -17,7 +17,10 @@ import { RouterLink } from 'src/routes/components';
 import { Label } from 'src/components/label';
 import { Iconify } from 'src/components/iconify';
 import { Scrollbar } from 'src/components/scrollbar';
-import { WORKSPACE_CHILD_BG } from 'src/layouts/staff-page-eyebrows';
+import {
+  workspaceDataSurfaceSx,
+  workspacePanelSx,
+} from 'src/components/workspace-content-card/workspace-surfaces';
 import { DashboardEmptyState } from 'src/sections/dashboard/dashboard-empty-state';
 
 
@@ -47,11 +50,8 @@ export function DashboardBranchesActivity({ title = 'Location Activity', items =
     <Card
       sx={{
         width: 1,
-        borderRadius: 2,
         overflow: 'hidden',
-        boxShadow: 'none',
-        bgcolor: WORKSPACE_CHILD_BG,
-        border: (t) => `1px solid ${t.vars.palette.divider}`,
+        ...workspacePanelSx,
       }}
     >
       <CardHeader
@@ -82,15 +82,16 @@ export function DashboardBranchesActivity({ title = 'Location Activity', items =
         }}
       />
 
-      <CardContent sx={{ pt: 0, px: 0, pb: 0, '&:last-child': { pb: 0 } }}>
+      <CardContent sx={{ pt: 0, px: 2, pb: 2, '&:last-child': { pb: 2 } }}>
         {items.length ? (
+          <Box sx={workspaceDataSurfaceSx}>
           <Scrollbar>
             <TableContainer sx={{ minWidth: 720 }}>
               <Table size="medium">
                 <TableHead>
                   <TableRow
                     sx={{
-                      bgcolor: 'background.neutral',
+                      bgcolor: 'grey.50',
                       '& .MuiTableCell-head': {
                         typography: 'caption',
                         fontWeight: 700,
@@ -115,13 +116,13 @@ export function DashboardBranchesActivity({ title = 'Location Activity', items =
                 </TableHead>
 
                 <TableBody>
-                  {items.map((item, index) => (
+                  {items.map((item) => (
                     <TableRow
                       key={item.id || item.name}
                       hover
                       sx={{
+                        bgcolor: 'common.white',
                         '&:last-of-type td': { borderBottom: 0 },
-                        bgcolor: index % 2 === 1 ? 'action.hover' : 'transparent',
                       }}
                     >
                       <TableCell sx={{ px: 3, py: 2 }}>
@@ -198,8 +199,9 @@ export function DashboardBranchesActivity({ title = 'Location Activity', items =
               </Table>
             </TableContainer>
           </Scrollbar>
+          </Box>
         ) : (
-          <Box sx={{ px: 3, pb: 3 }}>
+          <Box sx={{ px: 1, pb: 1 }}>
             <DashboardEmptyState message="No locations yet" />
           </Box>
         )}

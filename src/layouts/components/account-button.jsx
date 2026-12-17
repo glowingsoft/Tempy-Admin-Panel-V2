@@ -1,5 +1,6 @@
 import { m } from 'framer-motion';
 
+import Box from '@mui/material/Box';
 import NoSsr from '@mui/material/NoSsr';
 import Avatar from '@mui/material/Avatar';
 import SvgIcon from '@mui/material/SvgIcon';
@@ -7,10 +8,11 @@ import { useTheme } from '@mui/material/styles';
 import IconButton from '@mui/material/IconButton';
 
 import { varHover, AnimateAvatar } from 'src/components/animate';
+import { VerifiedProfileTick } from 'src/components/verified-profile-tick';
 
 // ----------------------------------------------------------------------
 
-export function AccountButton({ open, photoURL, displayName, sx, ...other }) {
+export function AccountButton({ open, photoURL, displayName, verified = false, sx, ...other }) {
   const theme = useTheme();
 
   const renderFallback = (
@@ -38,23 +40,26 @@ export function AccountButton({ open, photoURL, displayName, sx, ...other }) {
       whileTap="tap"
       whileHover="hover"
       variants={varHover(1.05)}
-      sx={{ p: 0, ...sx }}
+      sx={{ p: 0, position: 'relative', overflow: 'visible', ...sx }}
       {...other}
     >
-      <NoSsr fallback={renderFallback}>
-        <AnimateAvatar
-          slotProps={{
-            avatar: { src: photoURL, alt: displayName },
-            overlay: {
-              border: 1,
-              spacing: 2,
-              color: `conic-gradient(${theme.vars.palette.primary.main}, ${theme.vars.palette.warning.main}, ${theme.vars.palette.primary.main})`,
-            },
-          }}
-        >
-          {displayName?.charAt(0).toUpperCase()}
-        </AnimateAvatar>
-      </NoSsr>
+      <Box sx={{ position: 'relative', width: 40, height: 40 }}>
+        <NoSsr fallback={renderFallback}>
+          <AnimateAvatar
+            slotProps={{
+              avatar: { src: photoURL, alt: displayName },
+              overlay: {
+                border: 1,
+                spacing: 2,
+                color: `conic-gradient(${theme.vars.palette.primary.main}, ${theme.vars.palette.warning.main}, ${theme.vars.palette.primary.main})`,
+              },
+            }}
+          >
+            {displayName?.charAt(0).toUpperCase()}
+          </AnimateAvatar>
+        </NoSsr>
+        {verified ? <VerifiedProfileTick size={16} iconSize={9} sx={{ bottom: -4 }} /> : null}
+      </Box>
     </IconButton>
   );
 }

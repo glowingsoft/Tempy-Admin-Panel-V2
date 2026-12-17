@@ -30,12 +30,12 @@ import { fCurrency } from 'src/utils/format-number';
 
 import { DashboardContent } from 'src/layouts/dashboard';
 import { resolveDashboardRole } from 'src/auth/utils/role-module-redirect';
-import { getDashboardRootPath } from 'src/auth/utils/dashboard-path-utils';
 
 import { toast } from 'src/components/snackbar';
 import { Iconify } from 'src/components/iconify';
 import { Scrollbar } from 'src/components/scrollbar';
-import { CustomBreadcrumbs } from 'src/components/custom-breadcrumbs';
+import { WorkspaceContentCard } from 'src/components/workspace-content-card';
+import { WorkspacePageHeader } from 'src/components/workspace-page-header';
 import { STAFF_PAGE_EYEBROW } from 'src/layouts/staff-page-eyebrows';
 import { isStaffMemberAccount } from 'src/sections/staff-member/profile/staff-member-profile-store';
 import { TablePaginationCustom, useTable } from 'src/components/table';
@@ -173,24 +173,17 @@ export function SupplierAgreedRatesView() {
   };
 
   return (
-    <DashboardContent maxWidth={false}>
-      <CustomBreadcrumbs
-        eyebrow={isStaffMemberAccount(user) ? STAFF_PAGE_EYEBROW.agreedRates : undefined}
-        heading="Agreed rates"
+    <DashboardContent maxWidth="xl">
+      <WorkspacePageHeader
+        eyebrow={isStaffMemberAccount(user) ? STAFF_PAGE_EYEBROW.agreedRates : 'Account'}
+        title="Agreed rates"
         description={
           isStaffMemberAccount(user)
             ? 'Rates agreed with customers for your roles.'
-            : undefined
+            : 'Manage hourly rates agreed between suppliers and customers.'
         }
-        links={[
-          {
-            name: 'Dashboard',
-            href: getDashboardRootPath(user?.permission, user?.accountState?.accountType),
-          },
-          { name: 'Agreed rates' },
-        ]}
         action={
-          isSupplier && !viewOnly && (
+          isSupplier && !viewOnly ? (
             <Button
               variant="contained"
               startIcon={<Iconify icon="mingcute:add-line" />}
@@ -198,24 +191,11 @@ export function SupplierAgreedRatesView() {
             >
               New rate
             </Button>
-          )
+          ) : null
         }
-        sx={{ mb: { xs: 2, md: 3 } }}
       />
 
-      <Box
-        sx={
-          isStaffMemberAccount(user)
-            ? {
-                bgcolor: 'common.white',
-                borderRadius: 2,
-                border: (theme) => `1px solid ${theme.vars.palette.divider}`,
-                boxShadow: (theme) => theme.customShadows?.z1 || 'none',
-                p: { xs: 2, md: 2.5 },
-              }
-            : undefined
-        }
-      >
+      <WorkspaceContentCard sx={{ p: { xs: 2, md: 2.5 } }}>
       <Alert severity="info" sx={{ mb: 2.5 }}>
         {isSupplier
           ? 'Set your hourly rates for each customer and role. The customer accepts, rejects or asks for a review. To change an accepted rate, propose a new one with a start date (usually 1 April). It applies once the customer agrees. You can withdraw an open offer at any time.'
@@ -363,7 +343,7 @@ export function SupplierAgreedRatesView() {
           onRowsPerPageChange={table.onChangeRowsPerPage}
         />
       </Card>
-      </Box>
+      </WorkspaceContentCard>
 
       {isSupplier && form && (
         <RateFormDialog base={base} user={user} form={form} onClose={() => setForm(null)} />

@@ -45,6 +45,7 @@ import { userDashboardApi } from './Reducer/user-dashboard-api';
 import { userJobsApi } from './Reducer/user-jobs-api';
 import { walletsApi } from './Reducer/wallets-api';
 import { gocardlessApi } from './Reducer/gocardless-api';
+import { trustIdApi } from './Reducer/trustid-api';
 
 const ROLE_APIS = [
   supplierRelationshipsApi,
@@ -93,6 +94,7 @@ const ROLE_APIS = [
   userJobsApi,
   walletsApi,
   gocardlessApi,
+  trustIdApi,
 ];
 
 const CROSS_USER_LOCAL_KEYS = [

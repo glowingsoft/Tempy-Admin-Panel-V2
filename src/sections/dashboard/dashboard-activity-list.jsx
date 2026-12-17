@@ -1,13 +1,15 @@
 import Box from '@mui/material/Box';
 import Card from '@mui/material/Card';
 import Stack from '@mui/material/Stack';
-import Divider from '@mui/material/Divider';
 import Typography from '@mui/material/Typography';
 import CardHeader from '@mui/material/CardHeader';
 import CardContent from '@mui/material/CardContent';
 
 import { Iconify } from 'src/components/iconify';
-import { WORKSPACE_CHILD_BG } from 'src/layouts/staff-page-eyebrows';
+import {
+  workspaceDataRowSx,
+  workspacePanelSx,
+} from 'src/components/workspace-content-card/workspace-surfaces';
 import { visibleScrollY } from 'src/theme/styles';
 import { DashboardEmptyState } from 'src/sections/dashboard/dashboard-empty-state';
 
@@ -24,9 +26,7 @@ export function DashboardActivityList({ title, items = [], onItemClick }) {
         display: 'flex',
         flexDirection: 'column',
         overflow: 'hidden',
-        boxShadow: 'none',
-        bgcolor: WORKSPACE_CHILD_BG,
-        border: (t) => `1px solid ${t.vars.palette.divider}`,
+        ...workspacePanelSx,
       }}
     >
       <CardHeader
@@ -46,55 +46,54 @@ export function DashboardActivityList({ title, items = [], onItemClick }) {
         }}
       >
         {items.length ? (
-          <Stack divider={<Divider sx={{ borderStyle: 'dashed' }} />} sx={{ flexGrow: 1 }}>
+          <Stack spacing={1.25} sx={{ flexGrow: 1 }}>
             {items.map((item) => {
               const clickable = Boolean(onItemClick && item.clickable);
               return (
-              <Stack
-                key={item.id}
-                direction="row"
-                spacing={2}
-                alignItems="center"
-                onClick={clickable ? () => onItemClick(item) : undefined}
-                sx={{
-                  py: 1.75,
-                  ...(clickable
-                    ? {
-                        cursor: 'pointer',
-                        borderRadius: 1,
-                        mx: -0.5,
-                        px: 0.5,
-                        '&:hover': { bgcolor: 'action.hover' },
-                      }
-                    : null),
-                }}
-              >
-                <Box
+                <Stack
+                  key={item.id}
+                  direction="row"
+                  spacing={1.5}
+                  alignItems="center"
+                  onClick={clickable ? () => onItemClick(item) : undefined}
                   sx={{
-                    width: 44,
-                    height: 44,
-                    flexShrink: 0,
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    borderRadius: 1.5,
-                    bgcolor: 'common.white',
-                    color: 'primary.main',
-                    border: (t) => `1px solid ${t.vars.palette.divider}`,
+                    ...workspaceDataRowSx,
+                    ...(clickable
+                      ? {
+                          cursor: 'pointer',
+                          transition: (t) => t.transitions.create(['box-shadow', 'transform']),
+                          '&:hover': {
+                            boxShadow: (t) => t.customShadows?.z4 || t.shadows[2],
+                          },
+                        }
+                      : null),
                   }}
                 >
-                  <Iconify icon={item.icon} width={22} />
-                </Box>
-                <Box sx={{ flexGrow: 1, minWidth: 0 }}>
-                  <Typography variant="body2" sx={{ fontWeight: 600, overflowWrap: 'break-word' }}>
-                    {item.label}
-                  </Typography>
-                  <Typography variant="caption" sx={{ color: 'text.disabled' }}>
-                    {item.time}
-                  </Typography>
-                </Box>
-              </Stack>
-            );
+                  <Box
+                    sx={{
+                      width: 40,
+                      height: 40,
+                      flexShrink: 0,
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      borderRadius: 1.25,
+                      bgcolor: 'primary.lighter',
+                      color: 'primary.main',
+                    }}
+                  >
+                    <Iconify icon={item.icon} width={20} />
+                  </Box>
+                  <Box sx={{ flexGrow: 1, minWidth: 0 }}>
+                    <Typography variant="body2" sx={{ fontWeight: 600, overflowWrap: 'break-word' }}>
+                      {item.label}
+                    </Typography>
+                    <Typography variant="caption" sx={{ color: 'text.disabled' }}>
+                      {item.time}
+                    </Typography>
+                  </Box>
+                </Stack>
+              );
             })}
           </Stack>
         ) : (

@@ -104,8 +104,38 @@ export function mapUserProfileFromApi(raw = {}) {
     instructions: raw.instructions || raw.notes || data.instructions || '',
     images: Array.isArray(raw.images) ? raw.images : [],
     validationDocument: Array.isArray(raw.validationDocument) ? raw.validationDocument : [],
+    pdfUrl:
+      (typeof raw.pdfUrl === 'string' && raw.pdfUrl) ||
+      (typeof data.pdfUrl === 'string' && data.pdfUrl) ||
+      (typeof raw?.data?.pdfUrl === 'string' && raw.data.pdfUrl) ||
+      '',
+    blueTick:
+      data.acountState?.blueTick ||
+      data.accountState?.blueTick ||
+      raw.acountState?.blueTick ||
+      raw.accountState?.blueTick ||
+      raw.blueTick ||
+      null,
+    verificationStatus: data.verificationStatus || raw.verificationStatus || null,
+    isVerified: Boolean(
+      data.verificationStatus?.isVerified === true ||
+        raw.verificationStatus?.isVerified === true ||
+        data.isVerified === true ||
+        raw.isVerified === true
+    ),
     raw,
   };
+}
+
+/** True when API verificationStatus.isVerified (or isVerified) is true — show blue tick. */
+export function isBlueTickActive(source) {
+  if (!source) return false;
+  if (source.isVerified === true || source.blueTickActive === true) return true;
+  if (source.verificationStatus?.isVerified === true) return true;
+  if (source.raw?.verificationStatus?.isVerified === true) return true;
+  if (source.raw?.isVerified === true) return true;
+  if (source.basicInfo?.isVerified === true) return true;
+  return false;
 }
 
 export function buildUpdateProfilePayload(data) {

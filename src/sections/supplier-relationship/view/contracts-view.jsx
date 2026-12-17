@@ -24,12 +24,12 @@ import DialogContent from '@mui/material/DialogContent';
 import { fDate } from 'src/utils/format-time';
 
 import { DashboardContent } from 'src/layouts/dashboard';
-import { getDashboardRootPath } from 'src/auth/utils/dashboard-path-utils';
 
 import { toast } from 'src/components/snackbar';
 import { Iconify } from 'src/components/iconify';
 import { Scrollbar } from 'src/components/scrollbar';
-import { CustomBreadcrumbs } from 'src/components/custom-breadcrumbs';
+import { WorkspaceContentCard } from 'src/components/workspace-content-card';
+import { WorkspacePageHeader } from 'src/components/workspace-page-header';
 import { TablePaginationCustom, useTable } from 'src/components/table';
 
 import { dataUrlToFile } from 'src/sections/staff-member/jobs/nurse-checkin-api-utils';
@@ -73,18 +73,17 @@ export function ContractsView() {
   const totalCount = data?.meta?.totalRecords ?? data?.total_length ?? rows.length;
 
   return (
-    <DashboardContent maxWidth={false}>
-      <CustomBreadcrumbs
-        heading="Contracts"
-        links={[
-          {
-            name: 'Dashboard',
-            href: getDashboardRootPath(user?.permission, user?.accountState?.accountType),
-          },
-          { name: 'Contracts' },
-        ]}
+    <DashboardContent maxWidth="xl">
+      <WorkspacePageHeader
+        eyebrow="Account"
+        title="Contracts"
+        description={
+          isSupplier
+            ? 'Upload your own contract for each customer. Both sides must sign before the first shift.'
+            : 'Suppliers send you their contract. Sign it here, then the supplier countersigns.'
+        }
         action={
-          isSupplier && !viewOnly && (
+          isSupplier && !viewOnly ? (
             <Button
               variant="contained"
               startIcon={<Iconify icon="eva:cloud-upload-fill" />}
@@ -92,11 +91,11 @@ export function ContractsView() {
             >
               Upload contract
             </Button>
-          )
+          ) : null
         }
-        sx={{ mb: { xs: 2, md: 3 } }}
       />
 
+      <WorkspaceContentCard sx={{ p: { xs: 2, md: 2.5 } }}>
       <Alert severity="info" sx={{ mb: 2.5 }}>
         {isSupplier
           ? 'Upload your own contract for each customer. The customer signs it, then you countersign. It must be signed by both sides before your first shift together, and it does not expire.'
@@ -203,6 +202,7 @@ export function ContractsView() {
           onRowsPerPageChange={table.onChangeRowsPerPage}
         />
       </Card>
+      </WorkspaceContentCard>
 
       {isSupplier && (
         <UploadContractDialog base={base} open={uploadOpen} onClose={() => setUploadOpen(false)} />

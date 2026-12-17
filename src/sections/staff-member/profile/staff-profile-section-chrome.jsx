@@ -71,16 +71,18 @@ export function StaffProfileNotice({ children }) {
   );
 }
 
-export function StaffProfileSaveRow({ hint = 'Changes are saved when you select Save changes.', action }) {
+export function StaffProfileSaveRow({ hint = '', action }) {
   return (
     <Stack
       direction={{ xs: 'column', sm: 'row' }}
       alignItems={{ xs: 'stretch', sm: 'center' }}
-      justifyContent="space-between"
+      justifyContent={hint ? 'space-between' : 'flex-end'}
       spacing={1.5}
       sx={{ mt: 2.5 }}
     >
-      <Typography sx={{ color: 'text.secondary', fontSize: 12.5 }}>{hint}</Typography>
+      {hint ? (
+        <Typography sx={{ color: 'text.secondary', fontSize: 12.5 }}>{hint}</Typography>
+      ) : null}
       {action}
     </Stack>
   );

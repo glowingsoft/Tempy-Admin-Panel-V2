@@ -7,14 +7,14 @@ import { RouterLink } from 'src/routes/components';
 
 import { Iconify } from 'src/components/iconify';
 
-import { isTrustIdCleared, pickTrustIdFromUser } from 'src/sections/trust-id/trust-id-utils';
+import { isTrustIdVerified, pickTrustIdFromUser } from 'src/sections/trust-id/trust-id-utils';
 
 
 export function StaffMemberTrustIdBanner() {
   const { user } = useSelector((state) => state.user);
   const trustId = pickTrustIdFromUser(user);
 
-  if (isTrustIdCleared(trustId)) return null;
+  if (isTrustIdVerified(trustId)) return null;
 
   return (
     <Alert

@@ -26,7 +26,6 @@ export const dashboardSettingsApi = createApi({
   tagTypes: ['SettingsContent', 'AdminLegal', 'TermsStatus', 'TempToPerm', 'AdminPermanentHire'],
 
   endpoints: (builder) => ({
-    /** GET /settings/terms-conditions */
     getTermsConditions: builder.query({
       query: ({ accountKey } = {}) => ({
         url: resolveSettingsUrls(accountKey).termsUrl,
@@ -36,20 +35,17 @@ export const dashboardSettingsApi = createApi({
       providesTags: (_r, _e, arg) => [{ type: 'SettingsContent', id: `TERMS-${arg?.accountKey || 'unknown'}` }],
     }),
 
-    /** GET /settings/terms-conditions/status — has the supplier accepted the current version? */
     getTermsStatus: builder.query({
       query: () => ({ url: API_ROUTES.TERMS_STATUS, method: 'GET' }),
       transformResponse: (response) => response?.data || {},
       providesTags: ['TermsStatus'],
     }),
 
-    /** POST /settings/terms-conditions/accept — records acceptance of the current version */
     acceptTerms: builder.mutation({
       query: () => ({ url: API_ROUTES.TERMS_ACCEPT, method: 'POST' }),
       invalidatesTags: ['TermsStatus'],
     }),
 
-    /** GET /settings/about-us (role dashboards) */
     getAboutUs: builder.query({
       query: ({ accountKey } = {}) => ({
         url: resolveSettingsUrls(accountKey).aboutUrl,
@@ -59,7 +55,6 @@ export const dashboardSettingsApi = createApi({
       providesTags: (_r, _e, arg) => [{ type: 'SettingsContent', id: `ABOUT-${arg?.accountKey || 'unknown'}` }],
     }),
 
-    /** GET /settings/privacy-policy */
     getPrivacyPolicy: builder.query({
       query: ({ accountKey } = {}) => ({
         url: resolveSettingsUrls(accountKey).privacyUrl,
@@ -69,10 +64,6 @@ export const dashboardSettingsApi = createApi({
       providesTags: (_r, _e, arg) => [{ type: 'SettingsContent', id: `PRIVACY-${arg?.accountKey || 'unknown'}` }],
     }),
 
-    /**
-     * POST /contact-us
-     * Body: { name, email, phoneNumber?, subject, message, description }
-     */
     createContactUs: builder.mutation({
       query: ({ accountKey, ...body }) => ({
         url: resolveSettingsUrls(accountKey).contactUrl,
@@ -81,7 +72,6 @@ export const dashboardSettingsApi = createApi({
       }),
     }),
 
-    /** Admin — GET /settings/about-us */
     getAdminAboutUs: builder.query({
       query: () => ({
         url: API_ROUTES.ADMIN_ABOUT_US,
@@ -91,7 +81,6 @@ export const dashboardSettingsApi = createApi({
       providesTags: [{ type: 'AdminLegal', id: 'ABOUT' }],
     }),
 
-    /** Admin — GET /settings/privacy-policy */
     getAdminPrivacyPolicy: builder.query({
       query: () => ({
         url: API_ROUTES.ADMIN_PRIVACY_POLICY,
@@ -101,7 +90,6 @@ export const dashboardSettingsApi = createApi({
       providesTags: [{ type: 'AdminLegal', id: 'PRIVACY' }],
     }),
 
-    /** Admin — GET /settings/terms-conditions */
     getAdminTermsConditions: builder.query({
       query: () => ({
         url: API_ROUTES.ADMIN_TERMS_CONDITIONS,
@@ -111,10 +99,6 @@ export const dashboardSettingsApi = createApi({
       providesTags: [{ type: 'AdminLegal', id: 'TERMS' }],
     }),
 
-    /**
-     * Admin — PUT /admin/settings/update/:id
-     * Body key depends on pageType: about_us | privacy_policy | terms_conditions
-     */
     updateAdminLegalSetting: builder.mutation({
       query: ({ id, pageType = 'about', content = '', contentKey = '' }) => ({
         url: API_ROUTES.ADMIN_SETTINGS_UPDATE_BY_ID(id),
@@ -128,7 +112,6 @@ export const dashboardSettingsApi = createApi({
       },
     }),
 
-    /** Admin — GET /admin/permanent-hires/settings → { minShifts, weeklyHoursLimit, fee } */
     getAdminTempToPermSettings: builder.query({
       query: () => ({ url: API_ROUTES.PERMANENT_HIRE_SETTINGS('/admin'), method: 'GET' }),
       transformResponse: (response) => {
@@ -143,7 +126,6 @@ export const dashboardSettingsApi = createApi({
       providesTags: ['TempToPerm'],
     }),
 
-    /** Admin — GET /admin/permanent-hires?status=&page=&limit= */
     getAdminPermanentHires: builder.query({
       query: ({ status = 'pending', page = 0, limit = 10 } = {}) => ({
         url: API_ROUTES.PERMANENT_HIRES('/admin'),
@@ -154,7 +136,6 @@ export const dashboardSettingsApi = createApi({
       providesTags: ['AdminPermanentHire'],
     }),
 
-    /** Admin — GET /admin/permanent-hires/hired?page=&limit= */
     getAdminHiredPermanentHires: builder.query({
       query: ({ page = 0, limit = 10 } = {}) => ({
         url: `${API_ROUTES.PERMANENT_HIRES('/admin')}/hired`,
@@ -165,7 +146,6 @@ export const dashboardSettingsApi = createApi({
       providesTags: ['AdminPermanentHire'],
     }),
 
-    /** Admin — PUT /admin/permanent-hires/:id/end */
     endAdminPermanentHire: builder.mutation({
       query: (id) => ({
         url: API_ROUTES.PERMANENT_HIRE_ACTION('/admin', id, 'end'),
@@ -174,7 +154,6 @@ export const dashboardSettingsApi = createApi({
       invalidatesTags: ['AdminPermanentHire'],
     }),
 
-    /** Admin — PUT /admin/settings/update/:id { temp_to_perm_min_shifts, weekly_hours_limit } */
     updateAdminTempToPermSettings: builder.mutation({
       query: ({ id, minShifts, weeklyHoursLimit }) => ({
         url: API_ROUTES.ADMIN_SETTINGS_UPDATE_BY_ID(id),

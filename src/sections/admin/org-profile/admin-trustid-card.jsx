@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react';
 
 import Box from '@mui/material/Box';
 import Card from '@mui/material/Card';
+import Link from '@mui/material/Link';
 import Stack from '@mui/material/Stack';
 import Table from '@mui/material/Table';
 import Alert from '@mui/material/Alert';
@@ -31,12 +32,14 @@ import { Scrollbar } from 'src/components/scrollbar';
 
 import { handleApiError, pickApiToastMessage } from 'src/store/handleApiError';
 import { saveBlobAsFile } from 'src/sections/staff/staff-import-utils';
+
 import {
   useCancelAdminTrustIdCheckMutation,
   useDownloadAdminTrustIdReportMutation,
   useGetAdminTrustIdUserQuery,
   useRecordAdminTrustIdManualMutation,
   useRefreshAdminTrustIdCheckMutation,
+  useReviewAdminTrustIdCheckMutation,
   useSendAdminTrustIdCheckMutation,
   useSubmitAdminTrustIdDbsMutation,
 } from 'src/store/Reducer/trustid-api';
@@ -46,6 +49,7 @@ import {
   canAdminCancelCheck,
   canAdminDownloadReport,
   canAdminRefreshCheck,
+  canAdminReviewManualCheck,
   canAdminSendTrustIdLink,
   canAdminSubmitDbs,
   formatCheckStatusLabel,
@@ -53,6 +57,7 @@ import {
   formatRightToWorkLabel,
   formatTrustIdDate,
   formatTrustIdDateTime,
+  isTrustIdVerified,
 } from 'src/sections/trust-id/trust-id-utils';
 
 
@@ -72,6 +77,21 @@ const DBS_STAGES = [
   { value: 'withdrawn', label: 'Withdrawn' },
 ];
 
+function documentList(documents) {
+  if (!Array.isArray(documents) || !documents.length) return [];
+  return documents
+    .map((item) => {
+      if (typeof item === 'string') return { url: item, label: item.split('/').pop() || 'Document' };
+      const url = String(item?.url || item?.fileUrl || item?.file || '').trim();
+      if (!url) return null;
+      return {
+        url,
+        label: String(item?.originalName || item?.name || url.split('/').pop() || 'Document'),
+      };
+    })
+    .filter(Boolean);
+}
+
 function CheckActions({
   check,
   busyKey,
@@ -79,9 +99,27 @@ function CheckActions({
   onCancel,
   onReport,
   onDbs,
+  onReview,
 }) {
   const id = check?._id || check?.id;
   const actions = [];
+
+  if (canAdminReviewManualCheck(check)) {
+    actions.push(
+      <LoadingButton
+        key="review"
+        size="small"
+        variant="contained"
+        color="warning"
+        loading={busyKey === `review:${id}`}
+        disabled={Boolean(busyKey)}
+        onClick={() => onReview(check)}
+        sx={{ whiteSpace: 'nowrap', flexShrink: 0 }}
+      >
+        Review
+      </LoadingButton>
+    );
+  }
 
   if (canAdminRefreshCheck(check)) {
     actions.push(
@@ -170,11 +208,20 @@ export function AdminTrustIdCard({ userId }) {
   const [downloadReport] = useDownloadAdminTrustIdReportMutation();
   const [submitDbs] = useSubmitAdminTrustIdDbsMutation();
   const [recordManual, { isLoading: isRecording }] = useRecordAdminTrustIdManualMutation();
+  const [reviewCheck, { isLoading: isReviewing }] = useReviewAdminTrustIdCheckMutation();
 
   const [busyKey, setBusyKey] = useState('');
   const [dbsCheck, setDbsCheck] = useState(null);
   const [dbsConsent, setDbsConsent] = useState(false);
   const [manualOpen, setManualOpen] = useState(false);
+  const [reviewTarget, setReviewTarget] = useState(null);
+  const [reviewForm, setReviewForm] = useState({
+    decision: 'approve',
+    outcome: 'continuous',
+    followUpDate: '',
+    stage: 'clear',
+    note: '',
+  });
   const [manualForm, setManualForm] = useState({
     outcome: 'continuous',
     followUpDate: '',
@@ -184,8 +231,11 @@ export function AdminTrustIdCard({ userId }) {
   });
 
   const trustId = data?.trustId || {};
+  const verified = isTrustIdVerified(trustId);
   const checks = useMemo(() => (Array.isArray(data?.checks) ? data.checks : []), [data?.checks]);
   const canSend = canAdminSendTrustIdLink(checks);
+  const reviewRtwDocs = documentList(reviewTarget?.manual?.rightToWork?.documents);
+  const reviewDbsDocs = documentList(reviewTarget?.manual?.dbs?.documents);
 
   const handleSendLink = async () => {
     try {
@@ -279,6 +329,62 @@ export function AdminTrustIdCard({ userId }) {
     }
   };
 
+  const openReview = (check) => {
+    setReviewForm({
+      decision: 'approve',
+      outcome: 'continuous',
+      followUpDate: '',
+      stage: 'clear',
+      note: '',
+    });
+    setReviewTarget(check);
+  };
+
+  const handleReview = async () => {
+    const id = reviewTarget?._id || reviewTarget?.id;
+    if (!id) return;
+
+    if (reviewForm.decision === 'reject' && !String(reviewForm.note || '').trim()) {
+      toast.error('Add a note explaining the rejection');
+      return;
+    }
+
+    if (reviewForm.decision === 'approve' && reviewForm.outcome === 'time_limited' && !reviewForm.followUpDate) {
+      toast.error('Follow-up date is required for time-limited Right to Work');
+      return;
+    }
+
+    const body =
+      reviewForm.decision === 'reject'
+        ? { decision: 'reject', note: String(reviewForm.note || '').trim() }
+        : {
+            decision: 'approve',
+            rightToWork: {
+              outcome: reviewForm.outcome,
+              followUpDate:
+                reviewForm.outcome === 'time_limited' ? reviewForm.followUpDate : null,
+            },
+            dbs: { stage: reviewForm.stage },
+            note: String(reviewForm.note || '').trim(),
+          };
+
+    setBusyKey(`review:${id}`);
+    try {
+      const response = await reviewCheck({ id, userId, ...body }).unwrap();
+      toast.success(
+        pickApiToastMessage(
+          response,
+          reviewForm.decision === 'approve' ? 'Submission approved' : 'Submission rejected'
+        )
+      );
+      setReviewTarget(null);
+    } catch (err) {
+      toast.error(handleApiError(err) || 'Could not save review decision');
+    } finally {
+      setBusyKey('');
+    }
+  };
+
   const handleRecordManual = async () => {
     const body = {
       rightToWork: { outcome: manualForm.outcome },
@@ -364,24 +470,24 @@ export function AdminTrustIdCard({ userId }) {
 
         {!isLoading && data ? (
           <>
-            {!trustId.cleared ? (
+            {!verified ? (
               <Alert severity="warning">
-                This nurse is not cleared for Right to Work / DBS yet
+                This nurse is not verified for Right to Work / DBS yet
                 {trustId.checkStatus === 'completed' && trustId.dbs?.status === 'submitted'
                   ? ' — RTW is approved but DBS is still in progress (submitted).'
-                  : '. Send a TrustID link or record a manual result.'}
+                  : '. Review a manual submission, send a TrustID link, or record a manual result.'}
               </Alert>
             ) : (
-              <Alert severity="success">Cleared — this nurse can bid and be booked for shifts.</Alert>
+              <Alert severity="success">Verified — this nurse can bid and be booked for shifts.</Alert>
             )}
 
             <Stack direction={{ xs: 'column', sm: 'row' }} spacing={3} flexWrap="wrap" useFlexGap>
               <Box>
                 <Typography variant="caption" color="text.secondary">
-                  Cleared
+                  Verified
                 </Typography>
                 <Box sx={{ mt: 0.5 }}>
-                  {trustId.cleared ? (
+                  {verified ? (
                     <Label variant="soft" color="success">
                       true
                     </Label>
@@ -516,6 +622,7 @@ export function AdminTrustIdCard({ userId }) {
                             onRefresh={handleRefresh}
                             onCancel={handleCancel}
                             onReport={handleReport}
+                            onReview={openReview}
                             onDbs={(row) => {
                               setDbsConsent(false);
                               setDbsCheck(row);
@@ -583,6 +690,150 @@ export function AdminTrustIdCard({ userId }) {
             onClick={handleSubmitDbs}
           >
             Submit DBS
+          </LoadingButton>
+        </DialogActions>
+      </Dialog>
+
+      <Dialog
+        open={Boolean(reviewTarget)}
+        onClose={() => {
+          if (isReviewing || busyKey.startsWith('review:')) return;
+          setReviewTarget(null);
+        }}
+        maxWidth="sm"
+        fullWidth
+      >
+        <DialogTitle>Review manual submission</DialogTitle>
+        <DialogContent>
+          <Stack spacing={2} sx={{ pt: 1 }}>
+            {(reviewRtwDocs.length || reviewDbsDocs.length) ? (
+              <Stack spacing={1.25}>
+                {reviewRtwDocs.length ? (
+                  <Box>
+                    <Typography variant="caption" color="text.secondary">
+                      Right to Work documents
+                      {reviewTarget?.manual?.rightToWork?.documentType
+                        ? ` · ${reviewTarget.manual.rightToWork.documentType}`
+                        : ''}
+                    </Typography>
+                    <Stack spacing={0.5} sx={{ mt: 0.5 }}>
+                      {reviewRtwDocs.map((doc) => (
+                        <Link key={doc.url} href={doc.url} target="_blank" rel="noopener" variant="body2">
+                          {doc.label}
+                        </Link>
+                      ))}
+                    </Stack>
+                  </Box>
+                ) : null}
+                {reviewDbsDocs.length ? (
+                  <Box>
+                    <Typography variant="caption" color="text.secondary">
+                      DBS documents
+                      {reviewTarget?.manual?.dbs?.certificateNumber
+                        ? ` · ${reviewTarget.manual.dbs.certificateNumber}`
+                        : ''}
+                    </Typography>
+                    <Stack spacing={0.5} sx={{ mt: 0.5 }}>
+                      {reviewDbsDocs.map((doc) => (
+                        <Link key={doc.url} href={doc.url} target="_blank" rel="noopener" variant="body2">
+                          {doc.label}
+                        </Link>
+                      ))}
+                    </Stack>
+                  </Box>
+                ) : null}
+              </Stack>
+            ) : (
+              <Alert severity="info">No document URLs on this check.</Alert>
+            )}
+
+            <TextField
+              select
+              label="Decision"
+              value={reviewForm.decision}
+              onChange={(event) =>
+                setReviewForm((prev) => ({ ...prev, decision: event.target.value }))
+              }
+              fullWidth
+            >
+              <MenuItem value="approve">Approve</MenuItem>
+              <MenuItem value="reject">Reject</MenuItem>
+            </TextField>
+
+            {reviewForm.decision === 'approve' ? (
+              <>
+                <TextField
+                  select
+                  label="Right to Work outcome"
+                  value={reviewForm.outcome}
+                  onChange={(event) =>
+                    setReviewForm((prev) => ({ ...prev, outcome: event.target.value }))
+                  }
+                  fullWidth
+                >
+                  {RTW_OUTCOMES.map((option) => (
+                    <MenuItem key={option.value} value={option.value}>
+                      {option.label}
+                    </MenuItem>
+                  ))}
+                </TextField>
+
+                {reviewForm.outcome === 'time_limited' ? (
+                  <TextField
+                    type="date"
+                    label="Follow-up date"
+                    value={reviewForm.followUpDate}
+                    onChange={(event) =>
+                      setReviewForm((prev) => ({ ...prev, followUpDate: event.target.value }))
+                    }
+                    InputLabelProps={{ shrink: true }}
+                    fullWidth
+                  />
+                ) : null}
+
+                <TextField
+                  select
+                  label="DBS stage"
+                  value={reviewForm.stage}
+                  onChange={(event) =>
+                    setReviewForm((prev) => ({ ...prev, stage: event.target.value }))
+                  }
+                  fullWidth
+                >
+                  <MenuItem value="clear">Clear</MenuItem>
+                  <MenuItem value="not_clear">Not clear</MenuItem>
+                </TextField>
+              </>
+            ) : null}
+
+            <TextField
+              label={reviewForm.decision === 'reject' ? 'Rejection reason' : 'Note (optional)'}
+              value={reviewForm.note}
+              onChange={(event) =>
+                setReviewForm((prev) => ({ ...prev, note: event.target.value }))
+              }
+              multiline
+              minRows={2}
+              fullWidth
+              required={reviewForm.decision === 'reject'}
+            />
+          </Stack>
+        </DialogContent>
+        <DialogActions>
+          <Button
+            color="inherit"
+            onClick={() => setReviewTarget(null)}
+            disabled={isReviewing || busyKey.startsWith('review:')}
+          >
+            Cancel
+          </Button>
+          <LoadingButton
+            variant="contained"
+            color={reviewForm.decision === 'reject' ? 'error' : 'primary'}
+            loading={isReviewing || busyKey.startsWith('review:')}
+            onClick={handleReview}
+          >
+            {reviewForm.decision === 'reject' ? 'Reject' : 'Approve'}
           </LoadingButton>
         </DialogActions>
       </Dialog>
