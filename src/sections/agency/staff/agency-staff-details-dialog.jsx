@@ -1,6 +1,5 @@
 import { useCallback, useMemo } from 'react';
 
-import Box from '@mui/material/Box';
 import Stack from '@mui/material/Stack';
 import Button from '@mui/material/Button';
 import Dialog from '@mui/material/Dialog';
@@ -8,7 +7,6 @@ import IconButton from '@mui/material/IconButton';
 import Typography from '@mui/material/Typography';
 import DialogContent from '@mui/material/DialogContent';
 import CircularProgress from '@mui/material/CircularProgress';
-
 
 import { useBoolean } from 'src/hooks/use-boolean';
 import { useViewOnly } from 'src/hooks/use-view-only';
@@ -56,7 +54,7 @@ export function AgencyStaffDetailsDialog({ open, onClose, staff, onDeleted }) {
   const membershipId = open && staff?.id ? String(staff.id) : '';
 
   const {
-    data: detailByStaffId,
+    currentData: currentByStaffId,
     isLoading: loadingByStaffId,
     isFetching: fetchingByStaffId,
     isSuccess: successByStaffId,
@@ -69,7 +67,7 @@ export function AgencyStaffDetailsDialog({ open, onClose, staff, onDeleted }) {
     membershipId && membershipId !== detailLookupId && errorByStaffId ? membershipId : '';
 
   const {
-    data: detailByMembershipId,
+    currentData: currentByMembershipId,
     isLoading: loadingByMembershipId,
     isFetching: fetchingByMembershipId,
     isSuccess: successByMembershipId,
@@ -77,19 +75,22 @@ export function AgencyStaffDetailsDialog({ open, onClose, staff, onDeleted }) {
     skip: !membershipFallbackId,
   });
 
-  const detailStaff = successByStaffId
-    ? detailByStaffId
-    : successByMembershipId
-      ? detailByMembershipId
-      : undefined;
-  const detailSuccess = successByStaffId || successByMembershipId;
+  const detailStaff = currentByStaffId || currentByMembershipId || undefined;
+  const detailSuccess = Boolean(
+    (successByStaffId && currentByStaffId) || (successByMembershipId && currentByMembershipId)
+  );
   const detailBusy =
-    loadingByStaffId || fetchingByStaffId || loadingByMembershipId || fetchingByMembershipId;
+    Boolean(detailLookupId) &&
+    !detailSuccess &&
+    (loadingByStaffId ||
+      fetchingByStaffId ||
+      loadingByMembershipId ||
+      fetchingByMembershipId ||
+      (!errorByStaffId && !currentByStaffId));
 
   const currentStaff = useMemo(() => {
     if (!staff) return null;
-
-    if (!detailSuccess || !detailStaff) return staff;
+    if (!detailSuccess || !detailStaff) return null;
 
     return {
       ...staff,
@@ -105,11 +106,31 @@ export function AgencyStaffDetailsDialog({ open, onClose, staff, onDeleted }) {
       reviews: detailStaff.reviews?.length ? detailStaff.reviews : staff.reviews || [],
       jobs: detailStaff.jobs || staff.jobs,
       metrics: detailStaff.metrics || staff.metrics,
+      profileDetails: detailStaff.profileDetails || staff.profileDetails,
+      rightToWork: detailStaff.rightToWork ?? staff.rightToWork ?? null,
+      dbs: detailStaff.dbs ?? staff.dbs ?? null,
+      training: detailStaff.training || staff.training || [],
+      extraTraining: detailStaff.extraTraining || staff.extraTraining || [],
+      additionalTraining:
+        detailStaff.additionalTraining ||
+        detailStaff.extraTraining ||
+        staff.additionalTraining ||
+        staff.extraTraining ||
+        [],
+      checkLog: detailStaff.checkLog || staff.checkLog || [],
+      pdfUrl: detailStaff.pdfUrl || staff.pdfUrl || '',
+      dob: pickPreferred(detailStaff.dob, staff.dob),
+      postalCode: pickPreferred(detailStaff.postalCode, staff.postalCode),
+      agencyName: pickPreferred(detailStaff.agencyName, staff.agencyName),
+      roleBand: pickPreferred(detailStaff.roleBand, staff.roleBand),
+      specialities: detailStaff.specialities?.length
+        ? detailStaff.specialities
+        : staff.specialities,
     };
   }, [detailStaff, detailSuccess, staff]);
 
   const busy = deleting;
-  const isDeleted = isDeletedStatus(currentStaff?.status);
+  const isDeleted = isDeletedStatus(currentStaff?.status || staff?.status);
 
   const handleDelete = useCallback(async () => {
     if (!currentStaff?.id || busy) return;
@@ -125,7 +146,7 @@ export function AgencyStaffDetailsDialog({ open, onClose, staff, onDeleted }) {
     }
   }, [busy, confirm, currentStaff, deleteAgencyStaff, onClose, onDeleted]);
 
-  if (!currentStaff) return null;
+  if (!staff) return null;
 
   return (
     <>
@@ -150,7 +171,7 @@ export function AgencyStaffDetailsDialog({ open, onClose, staff, onDeleted }) {
           </Stack>
 
           <Stack direction="row" alignItems="center" spacing={1}>
-            {isDeleted || viewOnly ? null : (
+            {isDeleted || viewOnly || !currentStaff ? null : (
               <IconButton color="error" onClick={confirm.onTrue} disabled={busy} aria-label="Delete">
                 {deleting ? (
                   <CircularProgress size={18} color="inherit" />
@@ -167,10 +188,10 @@ export function AgencyStaffDetailsDialog({ open, onClose, staff, onDeleted }) {
         </Stack>
 
         <DialogContent sx={{ p: 3 }}>
-          {detailBusy && !detailSuccess ? (
+          {detailBusy || !currentStaff ? (
             <ModuleLoading sx={{ py: 6 }} />
           ) : (
-            <AgencyStaffDetailsContent staff={currentStaff} />
+            <AgencyStaffDetailsContent key={detailLookupId} staff={currentStaff} />
           )}
         </DialogContent>
       </Dialog>
@@ -181,8 +202,8 @@ export function AgencyStaffDetailsDialog({ open, onClose, staff, onDeleted }) {
         title="Delete Staff"
         content={
           <>
-            Are you sure you want to delete <strong>{currentStaff.name}</strong>? This action cannot
-            be undone.
+            Are you sure you want to delete <strong>{currentStaff?.name || staff.name}</strong>? This
+            action cannot be undone.
           </>
         }
         action={

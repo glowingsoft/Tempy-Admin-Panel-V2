@@ -167,7 +167,6 @@ function formatBreakLabel(job) {
 }
 
 function getAllowedPersons(job) {
-  // Prefer this card's shift (expanded rows), then job-level API field
   const fromShift = Number(job?.shiftRows?.[0]?.allowedPersons);
   if (Number.isFinite(fromShift) && fromShift > 0) return fromShift;
   const fromJob = Number(job?.allowedPersons);

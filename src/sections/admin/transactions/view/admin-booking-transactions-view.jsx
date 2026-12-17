@@ -46,6 +46,10 @@ import {
 import { handleApiError } from 'src/store/handleApiError';
 import { saveBlobAsFile } from 'src/sections/staff/staff-import-utils';
 import {
+  useGetAdminTrustIdFeeQuery,
+  useUpdateAdminTrustIdFeeMutation,
+} from 'src/store/Reducer/trustid-api';
+import {
   useDownloadAdminTransactionInvoiceMutation,
   useGetAdminPlatformFeeQuery,
   useGetAdminTransactionByIdQuery,
@@ -320,6 +324,63 @@ function PlatformFeeCard() {
   );
 }
 
+function TrustIdFeeCard() {
+  const { data, isLoading, isError, error } = useGetAdminTrustIdFeeQuery();
+  const [updateFee, { isLoading: saving }] = useUpdateAdminTrustIdFeeMutation();
+  const [amount, setAmount] = useState('');
+
+  useEffect(() => {
+    if (data?.amount == null) return;
+    setAmount(String(data.amount));
+  }, [data?.amount]);
+
+  const handleSave = async () => {
+    const value = Number(amount);
+    if (!Number.isFinite(value) || value < 0) {
+      toast.error('Enter a fee of 0 or more (pounds)');
+      return;
+    }
+    try {
+      await updateFee({ amount: value }).unwrap();
+      toast.success(value === 0 ? 'TrustID is now free' : 'TrustID fee updated');
+    } catch (err) {
+      toast.error(handleApiError(err) || 'Could not update the TrustID fee');
+    }
+  };
+
+  return (
+    <Card sx={{ position: 'relative', p: 3 }}>
+      <Typography variant="h6">TrustID fee</Typography>
+      <Typography variant="body2" color="text.secondary" sx={{ mt: 0.5, mb: 2 }}>
+        Amount nurses pay by Direct Debit to start an online TrustID check. Set to 0 to make TrustID
+        free (skips Direct Debit). Manual document review stays free.
+        {data?.source ? ` Source: ${data.source}.` : ''}
+      </Typography>
+      {isError ? (
+        <Alert severity="error" sx={{ mb: 2 }}>
+          {handleApiError(error) || 'Could not load the TrustID fee'}
+        </Alert>
+      ) : null}
+      <Stack direction={{ xs: 'column', sm: 'row' }} spacing={1.5} alignItems={{ sm: 'flex-start' }}>
+        <TextField
+          label="Amount"
+          type="number"
+          size="small"
+          value={amount}
+          disabled={isLoading || saving}
+          onChange={(event) => setAmount(event.target.value)}
+          InputProps={{ startAdornment: <InputAdornment position="start">£</InputAdornment> }}
+          inputProps={{ min: 0, step: 0.01 }}
+          sx={{ width: 180 }}
+        />
+        <Button variant="contained" onClick={handleSave} disabled={isLoading || saving}>
+          {saving ? 'Saving...' : 'Update fee'}
+        </Button>
+      </Stack>
+    </Card>
+  );
+}
+
 
 export function AdminBookingTransactionsView() {
   const [page, setPage] = useState(0);
@@ -386,7 +447,16 @@ export function AdminBookingTransactionsView() {
       <CustomBreadcrumbs heading="Transactions" links={[{ name: 'Dashboard', href: paths.adminDashboard.root }, { name: 'Transactions' }]} sx={{ mb: { xs: 3, md: 5 } }} />
 
       <Stack spacing={3}>
-        <PlatformFeeCard />
+        <Box
+          sx={{
+            display: 'grid',
+            gap: 3,
+            gridTemplateColumns: { xs: '1fr', md: '1fr 1fr' },
+          }}
+        >
+          <PlatformFeeCard />
+          <TrustIdFeeCard />
+        </Box>
 
         <Card sx={{ position: 'relative',  overflow: 'hidden' }}>
           <Box sx={{ px: 3, pt: 3, pb: 2 }}>

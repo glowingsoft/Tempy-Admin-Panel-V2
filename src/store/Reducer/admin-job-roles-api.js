@@ -6,18 +6,12 @@ import { sortNewestFirst, withNewestFirstSortParams } from 'src/sections/admin/s
 import { API_ROUTES } from '../apiRoutes';
 import { createCustomFetchBaseQuery } from '../baseQuery';
 
-/**
- * Admin Job Types page:
- * GET/POST /admin/job-roles
- * PUT/DELETE /admin/job-roles/:id
- */
 export const adminJobRolesApi = createApi({
   reducerPath: 'adminJobRolesApi',
   baseQuery: createCustomFetchBaseQuery(),
   tagTypes: ['AdminJobRole'],
 
   endpoints: (builder) => ({
-    /** GET /admin/job-roles */
     getAdminJobRoles: builder.query({
       query: ({ page = 0, limit = 200, keyword = '', status = '' } = {}) => {
         const params = withNewestFirstSortParams({
@@ -50,7 +44,6 @@ export const adminJobRolesApi = createApi({
           : [{ type: 'AdminJobRole', id: 'LIST' }],
     }),
 
-    /** POST /admin/job-roles — body: { department, title, description } */
     createAdminJobRole: builder.mutation({
       query: (body) => ({
         url: API_ROUTES.ADMIN_JOB_ROLES,
@@ -61,7 +54,6 @@ export const adminJobRolesApi = createApi({
       invalidatesTags: [{ type: 'AdminJobRole', id: 'LIST' }],
     }),
 
-    /** PUT /admin/job-roles/:id — body: { department, title, description } */
     updateAdminJobRole: builder.mutation({
       query: ({ id, ...body }) => {
         const recordId = String(id || '').trim();
@@ -81,7 +73,6 @@ export const adminJobRolesApi = createApi({
       ],
     }),
 
-    /** DELETE /admin/job-roles/:id */
     deleteAdminJobRole: builder.mutation({
       query: (id) => {
         const recordId = String(id || '').trim();

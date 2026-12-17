@@ -5,9 +5,9 @@ import Stack from '@mui/material/Stack';
 import Avatar from '@mui/material/Avatar';
 import Typography from '@mui/material/Typography';
 
+import { VerifiedProfileAvatarWrap } from 'src/components/verified-profile-tick';
 import { BRAND_GRADIENT_HERO } from 'src/theme/brand-gradient';
 
-// ----------------------------------------------------------------------
 
 function initialsFromName(name = '') {
   const parts = String(name).trim().split(/\s+/).filter(Boolean);
@@ -20,7 +20,12 @@ export function StaffMemberProfileBanner({
   name = '',
   subtitle = 'Individual worker · Profile visibility managed by you',
   photoURL,
+  blueTickActive = false,
   statusLabel = 'Manage details and checks below',
+  chips = [
+    { label: 'Profile details', variant: 'filled' },
+    { label: 'Checks kept private', variant: 'outlined' },
+  ],
 }) {
   const displayName = name?.trim() || 'Your profile';
   return (
@@ -43,21 +48,23 @@ export function StaffMemberProfileBanner({
         spacing={2}
       >
         <Stack direction="row" spacing={1.75} alignItems="center" sx={{ minWidth: 0 }}>
-          <Avatar
-            src={photoURL || undefined}
-            alt={displayName}
-            sx={{
-              width: 56,
-              height: 56,
-              fontWeight: 800,
-              fontSize: 22,
-              bgcolor: 'common.white',
-              color: 'primary.dark',
-              border: '2px solid rgba(255,255,255,0.4)',
-            }}
-          >
-            {initialsFromName(displayName)}
-          </Avatar>
+          <VerifiedProfileAvatarWrap verified={blueTickActive} size={56} tickSize={22}>
+            <Avatar
+              src={photoURL || undefined}
+              alt={displayName}
+              sx={{
+                width: 56,
+                height: 56,
+                fontWeight: 800,
+                fontSize: 22,
+                bgcolor: 'common.white',
+                color: 'primary.dark',
+                border: '2px solid rgba(255,255,255,0.4)',
+              }}
+            >
+              {initialsFromName(displayName)}
+            </Avatar>
+          </VerifiedProfileAvatarWrap>
 
           <Box sx={{ minWidth: 0 }}>
             <Typography variant="h6" sx={{ fontWeight: 800, color: 'common.white', lineHeight: 1.25 }}>
@@ -69,32 +76,32 @@ export function StaffMemberProfileBanner({
             >
               {subtitle}
             </Typography>
-            <Stack direction="row" spacing={0.75} flexWrap="wrap" useFlexGap sx={{ mt: 1 }}>
-              <Chip
-                size="small"
-                label="Profile details"
-                sx={{
-                  height: 22,
-                  fontSize: 11,
-                  fontWeight: 700,
-                  bgcolor: 'rgba(255,255,255,0.16)',
-                  color: 'common.white',
-                  border: '1px solid rgba(255,255,255,0.28)',
-                }}
-              />
-              <Chip
-                size="small"
-                label="Checks kept private"
-                sx={{
-                  height: 22,
-                  fontSize: 11,
-                  fontWeight: 700,
-                  bgcolor: 'transparent',
-                  color: 'common.white',
-                  border: '1px solid rgba(255,255,255,0.35)',
-                }}
-              />
-            </Stack>
+            {chips?.length ? (
+              <Stack direction="row" spacing={0.75} flexWrap="wrap" useFlexGap sx={{ mt: 1 }}>
+                {chips.map((chip) => (
+                  <Chip
+                    key={chip.label}
+                    size="small"
+                    label={chip.label}
+                    sx={{
+                      height: 22,
+                      fontSize: 11,
+                      fontWeight: 700,
+                      color: 'common.white',
+                      ...(chip.variant === 'outlined'
+                        ? {
+                            bgcolor: 'transparent',
+                            border: '1px solid rgba(255,255,255,0.35)',
+                          }
+                        : {
+                            bgcolor: 'rgba(255,255,255,0.16)',
+                            border: '1px solid rgba(255,255,255,0.28)',
+                          }),
+                    }}
+                  />
+                ))}
+              </Stack>
+            ) : null}
           </Box>
         </Stack>
 

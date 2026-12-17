@@ -10,11 +10,11 @@ import { StaffDetailsContent } from './staff-details-content';
 
 // ----------------------------------------------------------------------
 
-export function StaffDetailsDialog({ open, onClose, staff, onToggleFavorite }) {
+export function StaffDetailsDialog({ open, onClose, staff }) {
   if (!staff) return null;
 
   return (
-    <Dialog fullWidth maxWidth="md" open={open} onClose={onClose} scroll="paper">
+    <Dialog fullWidth maxWidth="lg" open={open} onClose={onClose} scroll="paper">
       <Stack
         direction="row"
         alignItems="center"
@@ -25,7 +25,7 @@ export function StaffDetailsDialog({ open, onClose, staff, onToggleFavorite }) {
           <IconButton onClick={onClose}>
             <Iconify icon="eva:arrow-ios-back-fill" />
           </IconButton>
-          <Typography variant="h6">Staff details</Typography>
+          <Typography variant="h6">Staff profile</Typography>
         </Stack>
         <IconButton aria-label="Close staff details" onClick={onClose}>
           <Iconify icon="eva:close-fill" />
@@ -33,7 +33,7 @@ export function StaffDetailsDialog({ open, onClose, staff, onToggleFavorite }) {
       </Stack>
 
       <DialogContent sx={{ p: 3 }}>
-        <StaffDetailsContent staff={staff} onToggleFavorite={onToggleFavorite} />
+        <StaffDetailsContent staff={staff} />
       </DialogContent>
     </Dialog>
   );

@@ -10,14 +10,12 @@ import Avatar from '@mui/material/Avatar';
 import Button from '@mui/material/Button';
 import Divider from '@mui/material/Divider';
 import Typography from '@mui/material/Typography';
-import IconButton from '@mui/material/IconButton';
 import CardHeader from '@mui/material/CardHeader';
 import CardContent from '@mui/material/CardContent';
 
 import { useTabs } from 'src/hooks/use-tabs';
 
 import { fCurrency } from 'src/utils/format-number';
-import { getStaffSpecialtyLabel, getStaffStatusLabel } from 'src/_mock/_staff';
 import { varAlpha } from 'src/theme/styles';
 
 import { Iconify } from 'src/components/iconify';
@@ -29,28 +27,8 @@ import { BRANCH_LIST_ARGS, staleIfOlder } from 'src/store/rtk-query-defaults';
 import { useGetAgencyBranchesQuery } from 'src/store/Reducer/agency-branches-api';
 import { getProfileUserId } from 'src/sections/account/account-profile-utils';
 import { CareTutorStaffPanel } from 'src/sections/care-tutor/care-tutor-staff-panel';
-
-function DetailField({ label, value }) {
-  return (
-    <Stack spacing={0.5}>
-      <Typography variant="body2" sx={{ fontWeight: 700 }}>
-        {label}
-      </Typography>
-      {typeof value === 'string' || typeof value === 'number' ? (
-        <Typography variant="body2">{value}</Typography>
-      ) : (
-        value
-      )}
-    </Stack>
-  );
-}
-
-function getSpecialitiesLabel(staff) {
-  const values = Array.isArray(staff?.specialities)
-    ? staff.specialities
-    : [staff?.specialty || staff?.speciality];
-  return values.map((value) => getStaffSpecialtyLabel(value)).join(', ') || '—';
-}
+import { StaffProfilePreviewSheet } from 'src/sections/staff/staff-profile-preview-sheet';
+import { mapStaffToProfilePreview } from 'src/sections/staff/staff-profile-preview-map';
 
 function resolveBranchLabel(staff, branches = []) {
   if (staff?.branchName) return staff.branchName;
@@ -62,96 +40,6 @@ function resolveBranchLabel(staff, branches = []) {
   if (!matched) return branchId;
 
   return getAgencyStaffLocationOptionLabel(matched);
-}
-
-function ProfileCard({ staff, branchLabel, onToggleFavorite }) {
-  return (
-    <Card sx={{ p: 3, borderRadius: 2 }}>
-      <Stack direction={{ xs: 'column', sm: 'row' }} spacing={2.5} alignItems="flex-start">
-        <Box sx={{ position: 'relative', flexShrink: 0 }}>
-          <Avatar src={staff.avatarUrl || undefined} alt={staff.name} sx={{ width: 100, height: 100 }}>
-            {staff.name?.[0]}
-          </Avatar>
-          {onToggleFavorite ? (
-            <IconButton
-              size="small"
-              onClick={onToggleFavorite}
-              sx={{
-                position: 'absolute',
-                top: -4,
-                right: -4,
-                width: 28,
-                height: 28,
-                bgcolor: 'background.paper',
-                border: (theme) => `1px solid ${theme.vars.palette.divider}`,
-                '&:hover': { bgcolor: 'background.paper' },
-              }}
-            >
-              <Iconify
-                icon={staff.isFavorite ? 'solar:heart-bold' : 'solar:heart-linear'}
-                width={16}
-                sx={{ color: staff.isFavorite ? 'error.main' : 'text.primary' }}
-              />
-            </IconButton>
-          ) : null}
-        </Box>
-
-        <Stack spacing={1.25} sx={{ flexGrow: 1, pt: 0.5 }}>
-          <Typography variant="h6" sx={{ fontWeight: 700 }}>
-            {staff.name}
-          </Typography>
-          <Typography variant="body2">{staff.email}</Typography>
-          <Typography variant="body2">{staff.phone}</Typography>
-          {!staff.phoneVerified && staff.phoneVerified !== undefined && (
-            <Typography
-              variant="caption"
-              sx={{ color: 'error.main', textDecoration: 'underline', display: 'block' }}
-            >
-              Not verified
-            </Typography>
-          )}
-          <Box sx={{ pt: 0.5 }}>
-            <Typography variant="body2" sx={{ fontWeight: 700 }}>
-              Gender
-            </Typography>
-            <Typography variant="body2">{staff.gender}</Typography>
-          </Box>
-          <Box>
-            <Typography variant="body2" sx={{ fontWeight: 700 }}>
-              National Insurance / Tax Number
-            </Typography>
-            <Typography variant="body2">
-              {staff.taxNumber != null && String(staff.taxNumber).trim()
-                ? String(staff.taxNumber)
-                : '—'}
-            </Typography>
-          </Box>
-        </Stack>
-      </Stack>
-
-      <Divider sx={{ my: 3, borderStyle: 'dashed' }} />
-
-      <Grid container spacing={3}>
-        <Grid xs={12} sm={6}>
-          <Stack spacing={2.5}>
-            <DetailField label="Location" value={branchLabel} />
-            <DetailField label="Specialties" value={getSpecialitiesLabel(staff)} />
-            <DetailField label="Rate per hour" value={fCurrency(staff.ratePerHour ?? 0)} />
-            <DetailField label="Joined On" value={staff.joinedOn || staff.addedOn || '—'} />
-          </Stack>
-        </Grid>
-        <Grid xs={12} sm={6}>
-          <Stack spacing={2.5}>
-            <DetailField label="Employee ID" value={staff.id} />
-            <DetailField
-              label="Status"
-              value={getStaffStatusLabel(staff.status)}
-            />
-          </Stack>
-        </Grid>
-      </Grid>
-    </Card>
-  );
 }
 
 function DocumentPreview({ title, files = [] }) {
@@ -370,6 +258,14 @@ export function AgencyStaffDetailsContent({ staff }) {
     [branchesData?.data, staff]
   );
 
+  const preview = useMemo(() => {
+    const mapped = mapStaffToProfilePreview({
+      ...staff,
+      branchName: staff.branchName || branchLabel,
+    });
+    return mapped;
+  }, [branchLabel, staff]);
+
   const reviews = staff.reviews || [];
   const activeJobs = staff.jobs?.active || [];
   const completedJobs = staff.jobs?.completed || [];
@@ -377,31 +273,44 @@ export function AgencyStaffDetailsContent({ staff }) {
 
   return (
     <Stack spacing={3}>
-      {/* Row 1: Profile + Documents */}
-      <Grid container spacing={3}>
-        <Grid xs={12} md={7}>
-          <ProfileCard staff={staff} branchLabel={branchLabel} />
-        </Grid>
+      <StaffProfilePreviewSheet
+        name={preview.name}
+        photoURL={preview.photoURL}
+        subtitle={preview.subtitle}
+        details={preview.details}
+        rightToWork={preview.rightToWork}
+        dbs={preview.dbs}
+        mandatoryTraining={preview.mandatoryTraining}
+        additionalTraining={preview.additionalTraining}
+        checkLog={preview.checkLog}
+        pdfUrl={preview.pdfUrl}
+        profileId={
+          staff.staffId || staff.nurseId || staff.userId || staff._id || staff.id || ''
+        }
+        canAddTraining={false}
+        showDownloadPdf
+      />
 
+      <Grid container spacing={3}>
         <Grid xs={12} md={5}>
-          <Stack spacing={3}>
-            <CareTutorStaffPanel
-              orgId={orgId}
-              staffId={String(staff.id || staff._id || '')}
-              staffName={staff.name}
-              compact
-            />
-            <Card sx={{ p: 3, borderRadius: 2, height: 1 }}>
-              <Typography variant="h6" sx={{ mb: 2.5 }}>
-                Documents
-              </Typography>
-              <Stack spacing={3}>
-                <DocumentPreview title="Government-issued ID" files={staff.documents?.governmentId} />
-                <DocumentPreview title="Nursing Degree / Diploma" files={staff.documents?.nursingDegree} />
-                <DocumentPreview title="Certifications (BLS, ACLS, First Aid)" files={staff.documents?.certifications} />
-              </Stack>
-            </Card>
-          </Stack>
+          <CareTutorStaffPanel
+            orgId={orgId}
+            staffId={String(staff.id || staff._id || '')}
+            staffName={staff.name}
+            compact
+          />
+        </Grid>
+        <Grid xs={12} md={7}>
+          <Card sx={{ p: 3, borderRadius: 2, height: 1 }}>
+            <Typography variant="h6" sx={{ mb: 2.5 }}>
+              Documents
+            </Typography>
+            <Stack spacing={3}>
+              <DocumentPreview title="Government-issued ID" files={staff.documents?.governmentId} />
+              <DocumentPreview title="Nursing Degree / Diploma" files={staff.documents?.nursingDegree} />
+              <DocumentPreview title="Certifications (BLS, ACLS, First Aid)" files={staff.documents?.certifications} />
+            </Stack>
+          </Card>
         </Grid>
       </Grid>
 

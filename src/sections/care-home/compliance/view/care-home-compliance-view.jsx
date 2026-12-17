@@ -12,12 +12,15 @@ import Avatar from '@mui/material/Avatar';
 import Typography from '@mui/material/Typography';
 
 import { DashboardContent } from 'src/layouts/dashboard';
+import { WORKSPACE_CHILD_BG } from 'src/layouts/staff-page-eyebrows';
 import { Label } from 'src/components/label';
 import { Iconify } from 'src/components/iconify';
 import { toast } from 'src/components/snackbar';
 import { EmptyContent } from 'src/components/empty-content';
 import { CustomTabs } from 'src/components/custom-tabs';
 import { ModuleLoading } from 'src/components/loading-screen';
+import { WorkspaceContentCard } from 'src/components/workspace-content-card';
+import { WorkspacePageHeader } from 'src/components/workspace-page-header';
 
 import { useGetDashboardStaffQuery } from 'src/store/Reducer/staff-api';
 import { canFetchDashboardStaff, resolveStaffAccountKey } from 'src/sections/staff/staff-api-utils';
@@ -39,9 +42,9 @@ function workerInitials(name = '') {
 
 function SummaryTile({ label, value, icon }) {
   return (
-    <Card
-      variant="outlined"
-      sx={{ position: 'relative', 
+    <Box
+      sx={{
+        position: 'relative',
         px: 2,
         py: 1.5,
         minWidth: 148,
@@ -49,7 +52,8 @@ function SummaryTile({ label, value, icon }) {
         display: 'flex',
         alignItems: 'center',
         gap: 1.5,
-        bgcolor: 'common.white',
+        bgcolor: WORKSPACE_CHILD_BG,
+        border: (theme) => `1px solid ${theme.vars.palette.divider}`,
       }}
     >
       <Box
@@ -60,9 +64,10 @@ function SummaryTile({ label, value, icon }) {
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'center',
-          bgcolor: 'primary.lighter',
+          bgcolor: 'common.white',
           color: 'primary.dark',
           flexShrink: 0,
+          border: (theme) => `1px solid ${theme.vars.palette.divider}`,
         }}
       >
         <Iconify icon={icon} width={20} />
@@ -75,24 +80,24 @@ function SummaryTile({ label, value, icon }) {
           {label}
         </Typography>
       </Box>
-    </Card>
+    </Box>
   );
 }
 
 function WorkerComplianceCard({ row }) {
   const statusMeta = WORKER_COMPLIANCE_STATUS[row.status] || WORKER_COMPLIANCE_STATUS.pending;
   const hasQuals = Boolean(row.qualifications?.length);
-  const isCompleted = row.status === 'completed';
 
   return (
     <Card
-      sx={{ position: 'relative', 
+      sx={{
+        position: 'relative',
         p: 2.25,
         height: '100%',
         borderRadius: 2,
-        boxShadow: '0 4px 20px rgba(99, 115, 129, 0.08)',
-        borderLeft: (theme) =>
-          `4px solid ${theme.vars.palette[isCompleted ? 'success' : 'warning'].main}`,
+        boxShadow: 'none',
+        border: (theme) => `1px solid ${theme.vars.palette.divider}`,
+        bgcolor: WORKSPACE_CHILD_BG,
         display: 'flex',
         flexDirection: 'column',
       }}
@@ -206,21 +211,12 @@ export function CareHomeComplianceView() {
 
   return (
     <DashboardContent maxWidth="xl">
-      <Stack spacing={3}>
-        <Stack
-          direction={{ xs: 'column', md: 'row' }}
-          spacing={2}
-          justifyContent="space-between"
-          alignItems={{ xs: 'flex-start', md: 'center' }}
-        >
-          <Box>
-            <Typography variant="h4">Compliance</Typography>
-            <Typography variant="body2" color="text.secondary" sx={{ mt: 0.75 }}>
-              Workers, qualifications, and Care Tutor mandatory training.
-            </Typography>
-          </Box>
-
-          {activeTab === 'workers' ? (
+      <WorkspacePageHeader
+        eyebrow="My care company"
+        title="Compliance"
+        description="Workers, qualifications, and Care Tutor mandatory training."
+        action={
+          activeTab === 'workers' ? (
             <Stack direction="row" spacing={1.5} flexWrap="wrap" useFlexGap>
               <SummaryTile
                 label="Completed"
@@ -233,9 +229,12 @@ export function CareHomeComplianceView() {
                 icon="solar:clock-circle-bold"
               />
             </Stack>
-          ) : null}
-        </Stack>
+          ) : null
+        }
+      />
 
+      <WorkspaceContentCard>
+        <Stack spacing={2.5}>
         <CustomTabs value={activeTab} onChange={(_event, value) => setActiveTab(value)}>
           <Tab value="workers" label="Workers" />
           <Tab value="caretutor" label="Care Tutor" icon={<Iconify icon="solar:diploma-verified-bold" width={18} />} iconPosition="start" />
@@ -344,7 +343,8 @@ export function CareHomeComplianceView() {
         </Box>
           </>
         )}
-      </Stack>
+        </Stack>
+      </WorkspaceContentCard>
     </DashboardContent>
   );
 }

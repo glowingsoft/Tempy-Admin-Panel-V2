@@ -1,6 +1,9 @@
 import { createApi } from '@reduxjs/toolkit/query/react';
 
-import { mapTrustIdStatusPayload } from 'src/sections/trust-id/trust-id-utils';
+import {
+  mapTrustIdFeePayload,
+  mapTrustIdStatusPayload,
+} from 'src/sections/trust-id/trust-id-utils';
 
 import { API_ROUTES } from '../apiRoutes';
 import { createCustomFetchBaseQuery } from '../baseQuery';
@@ -13,10 +16,9 @@ export const trustIdApi = createApi({
   refetchOnMountOrArgChange: false,
   refetchOnFocus: false,
   refetchOnReconnect: false,
-  tagTypes: ['NurseTrustId', 'AdminTrustId'],
+  tagTypes: ['NurseTrustId', 'AdminTrustId', 'AdminTrustIdFee'],
 
   endpoints: (builder) => ({
-    /** GET /web/nurse/trust-id/status */
     getNurseTrustIdStatus: builder.query({
       query: () => ({
         url: API_ROUTES.NURSE_TRUST_ID_STATUS,
@@ -26,16 +28,53 @@ export const trustIdApi = createApi({
       providesTags: [{ type: 'NurseTrustId', id: 'STATUS' }],
     }),
 
-    /** POST /web/nurse/trust-id/check — emails a paid TrustID link (no body). */
     startNurseTrustIdCheck: builder.mutation({
       query: () => ({
         url: API_ROUTES.NURSE_TRUST_ID_CHECK,
         method: 'POST',
       }),
+      transformResponse: (response) => mapTrustIdStatusPayload(response),
       invalidatesTags: [{ type: 'NurseTrustId', id: 'STATUS' }],
     }),
 
-    /** GET /admin/trust-id/users/:userId */
+    cancelNurseTrustIdCheck: builder.mutation({
+      query: () => ({
+        url: API_ROUTES.NURSE_TRUST_ID_CHECK_CANCEL,
+        method: 'POST',
+      }),
+      transformResponse: (response) => mapTrustIdStatusPayload(response),
+      invalidatesTags: [{ type: 'NurseTrustId', id: 'STATUS' }],
+    }),
+
+    submitNurseTrustIdManual: builder.mutation({
+      query: (body) => ({
+        url: API_ROUTES.NURSE_TRUST_ID_MANUAL,
+        method: 'POST',
+        body,
+      }),
+      transformResponse: (response) => mapTrustIdStatusPayload(response),
+      invalidatesTags: [{ type: 'NurseTrustId', id: 'STATUS' }],
+    }),
+
+    getAdminTrustIdFee: builder.query({
+      query: () => ({
+        url: API_ROUTES.ADMIN_TRUST_ID_FEE,
+        method: 'GET',
+      }),
+      transformResponse: (response) => mapTrustIdFeePayload(response),
+      providesTags: [{ type: 'AdminTrustIdFee', id: 'FEE' }],
+    }),
+
+    updateAdminTrustIdFee: builder.mutation({
+      query: (body) => ({
+        url: API_ROUTES.ADMIN_TRUST_ID_FEE,
+        method: 'PUT',
+        body,
+      }),
+      transformResponse: (response) => mapTrustIdFeePayload(response),
+      invalidatesTags: [{ type: 'AdminTrustIdFee', id: 'FEE' }],
+    }),
+
     getAdminTrustIdUser: builder.query({
       query: (userId) => ({
         url: API_ROUTES.ADMIN_TRUST_ID_USER(userId),
@@ -45,7 +84,6 @@ export const trustIdApi = createApi({
       providesTags: (_result, _error, userId) => [{ type: 'AdminTrustId', id: String(userId) }],
     }),
 
-    /** POST /admin/trust-id/users/:userId/check */
     sendAdminTrustIdCheck: builder.mutation({
       query: (userId) => ({
         url: API_ROUTES.ADMIN_TRUST_ID_USER_CHECK(userId),
@@ -54,7 +92,6 @@ export const trustIdApi = createApi({
       invalidatesTags: (_result, _error, userId) => [{ type: 'AdminTrustId', id: String(userId) }],
     }),
 
-    /** POST /admin/trust-id/users/:userId/manual → `{ verification, trustId }` */
     recordAdminTrustIdManual: builder.mutation({
       query: ({ userId, ...body }) => ({
         url: API_ROUTES.ADMIN_TRUST_ID_USER_MANUAL(userId),
@@ -83,12 +120,23 @@ export const trustIdApi = createApi({
             })
           );
         } catch {
+          // keep previous cache
         }
       },
       invalidatesTags: (_result, _error, arg) => [{ type: 'AdminTrustId', id: String(arg.userId) }],
     }),
 
-    /** POST /admin/trust-id/checks/:id/refresh */
+    reviewAdminTrustIdCheck: builder.mutation({
+      query: ({ id, userId, ...body }) => ({
+        url: API_ROUTES.ADMIN_TRUST_ID_CHECK_REVIEW(id),
+        method: 'POST',
+        body,
+      }),
+      transformResponse: (response) => mapTrustIdStatusPayload(response),
+      invalidatesTags: (_result, _error, arg) =>
+        arg?.userId ? [{ type: 'AdminTrustId', id: String(arg.userId) }] : [{ type: 'AdminTrustId' }],
+    }),
+
     refreshAdminTrustIdCheck: builder.mutation({
       query: ({ id, userId }) => ({
         url: API_ROUTES.ADMIN_TRUST_ID_CHECK_REFRESH(id),
@@ -98,7 +146,6 @@ export const trustIdApi = createApi({
         arg?.userId ? [{ type: 'AdminTrustId', id: String(arg.userId) }] : [{ type: 'AdminTrustId' }],
     }),
 
-    /** POST /admin/trust-id/checks/:id/cancel */
     cancelAdminTrustIdCheck: builder.mutation({
       query: ({ id, userId }) => ({
         url: API_ROUTES.ADMIN_TRUST_ID_CHECK_CANCEL(id),
@@ -108,7 +155,6 @@ export const trustIdApi = createApi({
         arg?.userId ? [{ type: 'AdminTrustId', id: String(arg.userId) }] : [{ type: 'AdminTrustId' }],
     }),
 
-    /** GET /admin/trust-id/checks/:id/report — PDF blob */
     downloadAdminTrustIdReport: builder.mutation({
       query: (id) => ({
         url: API_ROUTES.ADMIN_TRUST_ID_CHECK_REPORT(id),
@@ -118,7 +164,6 @@ export const trustIdApi = createApi({
       }),
     }),
 
-    /** POST /admin/trust-id/checks/:id/dbs */
     submitAdminTrustIdDbs: builder.mutation({
       query: ({ id, userId, ...body }) => ({
         url: API_ROUTES.ADMIN_TRUST_ID_CHECK_DBS(id),
@@ -134,9 +179,14 @@ export const trustIdApi = createApi({
 export const {
   useGetNurseTrustIdStatusQuery,
   useStartNurseTrustIdCheckMutation,
+  useCancelNurseTrustIdCheckMutation,
+  useSubmitNurseTrustIdManualMutation,
+  useGetAdminTrustIdFeeQuery,
+  useUpdateAdminTrustIdFeeMutation,
   useGetAdminTrustIdUserQuery,
   useSendAdminTrustIdCheckMutation,
   useRecordAdminTrustIdManualMutation,
+  useReviewAdminTrustIdCheckMutation,
   useRefreshAdminTrustIdCheckMutation,
   useCancelAdminTrustIdCheckMutation,
   useDownloadAdminTrustIdReportMutation,

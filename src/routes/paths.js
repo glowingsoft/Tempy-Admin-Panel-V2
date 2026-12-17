@@ -43,7 +43,6 @@ export const paths = {
     details: (title) => `/post/${paramCase(title)}`,
     demo: { details: `/post/${paramCase(MOCK_TITLE)}` },
   },
-  // AUTH
   auth: {
     amplify: {
       signIn: `${ROOTS.AUTH}/amplify/sign-in`,

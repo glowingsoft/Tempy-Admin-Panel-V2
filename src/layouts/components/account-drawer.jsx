@@ -22,6 +22,12 @@ import { Label } from 'src/components/label';
 import { Scrollbar } from 'src/components/scrollbar';
 
 import { useMockedUser } from 'src/auth/hooks';
+import { useGetUserByIdQuery } from 'src/store/Reducer/users-api';
+import {
+  getProfileUserId,
+  isBlueTickActive,
+} from 'src/sections/account/account-profile-utils';
+import { VerifiedProfileTick } from 'src/components/verified-profile-tick';
 
 import { AccountButton } from './account-button';
 import { UpgradeBlock } from './nav-upgrade';
@@ -37,6 +43,9 @@ export function AccountDrawer({ data = [], sx, ...other }) {
   const pathname = usePathname();
 
   const { user } = useMockedUser();
+  const userId = getProfileUserId(user);
+  const { data: apiProfile } = useGetUserByIdQuery(userId, { skip: !userId });
+  const verified = isBlueTickActive(apiProfile || user);
 
   const [open, setOpen] = useState(false);
 
@@ -57,27 +66,38 @@ export function AccountDrawer({ data = [], sx, ...other }) {
   );
 
   const renderAvatar = (
-    <AnimateAvatar
-      width={96}
-      slotProps={{
-        avatar: { src: user?.photoURL, alt: user?.displayName },
-        overlay: {
-          border: 2,
-          spacing: 3,
-          color: `linear-gradient(135deg, ${varAlpha(theme.vars.palette.primary.mainChannel, 0)} 25%, ${theme.vars.palette.primary.main} 100%)`,
-        },
-      }}
-    >
-      {user?.basicInfo?.name?.charAt(0).toUpperCase() ||
-        user?.displayName?.charAt(0).toUpperCase() ||
-        user?.name?.charAt(0).toUpperCase() ||
-        '?'}
-    </AnimateAvatar>
+    <Box sx={{ position: 'relative', width: 96, height: 96 }}>
+      <AnimateAvatar
+        width={96}
+        slotProps={{
+          avatar: { src: user?.photoURL, alt: user?.displayName },
+          overlay: {
+            border: 2,
+            spacing: 3,
+            color: `linear-gradient(135deg, ${varAlpha(theme.vars.palette.primary.mainChannel, 0)} 25%, ${theme.vars.palette.primary.main} 100%)`,
+          },
+        }}
+      >
+        {user?.basicInfo?.name?.charAt(0).toUpperCase() ||
+          user?.displayName?.charAt(0).toUpperCase() ||
+          user?.name?.charAt(0).toUpperCase() ||
+          '?'}
+      </AnimateAvatar>
+      {verified ? <VerifiedProfileTick size={24} sx={{ bottom: -4 }} /> : null}
+    </Box>
   );
 
   return (
     <>
-      <AccountButton open={open} onClick={handleOpenDrawer} photoURL={user?.photoURL} displayName={user?.displayName} sx={sx} {...other} />
+      <AccountButton
+        open={open}
+        onClick={handleOpenDrawer}
+        photoURL={user?.photoURL}
+        displayName={user?.displayName}
+        verified={verified}
+        sx={sx}
+        {...other}
+      />
 
       <Drawer open={open} onClose={handleCloseDrawer} anchor="right" slotProps={{ backdrop: { invisible: true } }} PaperProps={{ sx: { width: 320 } }}>
         <IconButton onClick={handleCloseDrawer} sx={{ top: 12, left: 12, zIndex: 9, position: 'absolute' }}>

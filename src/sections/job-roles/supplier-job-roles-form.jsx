@@ -1,8 +1,6 @@
 import { useMemo, useState, useEffect, useCallback } from 'react';
 
 import Box from '@mui/material/Box';
-import Card from '@mui/material/Card';
-import Chip from '@mui/material/Chip';
 import Alert from '@mui/material/Alert';
 import Stack from '@mui/material/Stack';
 import Button from '@mui/material/Button';
@@ -25,6 +23,11 @@ import { toast } from 'src/components/snackbar';
 import { EmptyContent } from 'src/components/empty-content';
 import { ModuleLoading } from 'src/components/loading-screen';
 import { handleApiError, pickApiToastMessage } from 'src/store/handleApiError';
+import {
+  StaffProfileNotice,
+  StaffProfileSaveRow,
+  StaffProfileSectionHeader,
+} from 'src/sections/staff-member/profile/staff-profile-section-chrome';
 
 import { groupJobRolesByDepartment } from './supplier-job-roles-utils';
 import { useViewOnly } from 'src/hooks/use-view-only';
@@ -127,28 +130,12 @@ export function SupplierJobRolesForm({ role }) {
   }
 
   return (
-    <Card sx={{ p: { xs: 2, md: 3 } }}>
-      <Stack
-        direction={{ xs: 'column', sm: 'row' }}
-        spacing={2}
-        alignItems={{ xs: 'stretch', sm: 'flex-start' }}
-        justifyContent="space-between"
-        sx={{ mb: 2.5 }}
-      >
-        <Box>
-          <Typography variant="h6">My job types</Typography>
-          <Typography variant="body2" sx={{ color: 'text.secondary', mt: 0.5, maxWidth: 560 }}>
-            Choose the job types you provide. Each one gets its own row on your shifts calendar,
-            even before you have shifts for it.
-          </Typography>
-        </Box>
-        <Chip
-          color={selected.size ? 'primary' : 'default'}
-          variant="soft"
-          label={`${selected.size} selected`}
-          sx={{ alignSelf: { xs: 'flex-start', sm: 'center' } }}
-        />
-      </Stack>
+    <Box>
+      <StaffProfileSectionHeader
+        title="My job types"
+        description="Choose the job types you provide. Each one gets its own row on your shifts calendar."
+        badge={`${selected.size} selected`}
+      />
 
       {mineQuery.isError ? (
         <Alert severity="warning" sx={{ mb: 2 }}>
@@ -241,24 +228,35 @@ export function SupplierJobRolesForm({ role }) {
         </>
       )}
 
-      <Stack
-        direction="row"
-        spacing={1.5}
-        justifyContent="flex-end"
-        sx={{ mt: 3, display: viewOnly ? 'none' : 'flex' }}
-      >
-        <Button
-          color="inherit"
-          variant="outlined"
-          disabled={!dirty || saving}
-          onClick={() => setSelected(new Set(savedIds))}
-        >
-          Reset
-        </Button>
-        <LoadingButton variant="contained" loading={saving} disabled={!dirty} onClick={handleSave}>
-          Save job types
-        </LoadingButton>
-      </Stack>
-    </Card>
+      <StaffProfileNotice>
+        Selected job types appear on your shifts calendar even before you have shifts for them.
+      </StaffProfileNotice>
+
+      {!viewOnly ? (
+        <StaffProfileSaveRow
+          hint={dirty ? 'You have unsaved job type changes.' : 'Changes are saved when you select Save job types.'}
+          action={
+            <Stack direction="row" spacing={1}>
+              <Button
+                color="inherit"
+                variant="outlined"
+                disabled={!dirty || saving}
+                onClick={() => setSelected(new Set(savedIds))}
+              >
+                Reset
+              </Button>
+              <LoadingButton
+                variant="contained"
+                loading={saving}
+                disabled={!dirty}
+                onClick={handleSave}
+              >
+                Save job types
+              </LoadingButton>
+            </Stack>
+          }
+        />
+      ) : null}
+    </Box>
   );
 }

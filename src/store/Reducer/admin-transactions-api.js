@@ -190,7 +190,6 @@ export const adminTransactionsApi = createApi({
       invalidatesTags: [{ type: 'AdminPlatformFee', id: 'CURRENT' }],
     }),
 
-    /** GET /admin/transactions/:id/invoice — PDF / HTML invoice download. */
     downloadAdminTransactionInvoice: builder.mutation({
       query: (id) => ({
         url: API_ROUTES.ADMIN_TRANSACTION_INVOICE(id),

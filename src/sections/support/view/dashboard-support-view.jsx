@@ -10,21 +10,20 @@ import Chip from '@mui/material/Chip';
 import Stack from '@mui/material/Stack';
 import Typography from '@mui/material/Typography';
 
-import { paths } from 'src/routes/paths';
-
-import { getDashboardRootPath } from 'src/auth/utils/dashboard-path-utils';
 import {
   getSupportTypeLabel,
   resolveSupportAccountKey,
 } from 'src/sections/support/support-api-utils';
 import { SupportRequestDialog } from 'src/sections/support/support-request-dialog';
 
-import { CustomBreadcrumbs } from 'src/components/custom-breadcrumbs';
 import { rowInPage, TablePaginationCustom, useTable } from 'src/components/table';
 import { Iconify } from 'src/components/iconify';
 import { Label } from 'src/components/label';
 import { toast } from 'src/components/snackbar';
 import { ModuleLoading } from 'src/components/loading-screen';
+import { WorkspaceContentCard } from 'src/components/workspace-content-card';
+import { WorkspacePageHeader } from 'src/components/workspace-page-header';
+import { DashboardContent } from 'src/layouts/dashboard';
 import { STAFF_PAGE_EYEBROW } from 'src/layouts/staff-page-eyebrows';
 import { isStaffMemberAccount } from 'src/sections/staff-member/profile/staff-member-profile-store';
 import { fDateTime } from 'src/utils/format-time';
@@ -49,7 +48,6 @@ export function DashboardSupportView() {
   const viewOnly = useViewOnly();
   const { user } = useSelector((state) => state.user);
   const accountType = user?.accountState?.accountType;
-  const permission = user?.permission;
   const accountKey = useMemo(() => resolveSupportAccountKey(user), [user]);
 
   const [openForm, setOpenForm] = useState(false);
@@ -77,8 +75,6 @@ export function DashboardSupportView() {
   useEffect(() => {
     setExpanded(firstItemId);
   }, [firstItemId]);
-
-  const dashboardRoot = getDashboardRootPath(permission, accountType);
 
   const handleAccordionChange = useCallback(
     (panel) => (event, isExpanded) => {
@@ -121,14 +117,11 @@ export function DashboardSupportView() {
     error?.data?.message || error?.error || 'Failed to load support requests';
 
   return (
-    <Box sx={{ px: { xs: 2, md: 6 }, pb: 5, pt: 3 }}>
-      <CustomBreadcrumbs
-        eyebrow={isStaffMemberAccount(user) ? STAFF_PAGE_EYEBROW.help : undefined}
-        heading="Support"
-        links={[
-          { name: 'Dashboard', href: dashboardRoot || paths.dashboard.root },
-          { name: 'Support' },
-        ]}
+    <DashboardContent maxWidth="xl">
+      <WorkspacePageHeader
+        eyebrow={isStaffMemberAccount(user) ? STAFF_PAGE_EYEBROW.help : 'Support'}
+        title="Support"
+        description={`Review your support tickets for ${getSupportTypeLabel(accountType) || 'your'} account, or add a new request.`}
         action={
           <Button
             variant="contained"
@@ -140,15 +133,10 @@ export function DashboardSupportView() {
             Add request
           </Button>
         }
-        sx={{ mb: { xs: 3, md: 5 } }}
       />
 
-      <Stack spacing={1.5} sx={{ mb: 3 }}>
-        <Typography variant="body2" sx={{ color: 'text.secondary' }}>
-          Review your support tickets for {getSupportTypeLabel(accountType) || 'your'} account, or
-          add a new request.
-        </Typography>
-
+      <WorkspaceContentCard>
+      <Stack spacing={2}>
         <Stack
           direction={{ xs: 'column', sm: 'row' }}
           spacing={1}
@@ -170,9 +158,7 @@ export function DashboardSupportView() {
             24/7 care-sector support
           </Typography>
         </Stack>
-      </Stack>
 
-      <Stack spacing={2}>
         <Typography variant="subtitle1">Your requests</Typography>
         {isLoading ? <ModuleLoading /> : null}
 
@@ -278,6 +264,7 @@ export function DashboardSupportView() {
           </Stack>
         )}
       </Stack>
+      </WorkspaceContentCard>
 
       <SupportRequestDialog
         open={openForm}
@@ -285,6 +272,6 @@ export function DashboardSupportView() {
         onSubmit={handleSubmit}
         submitting={isSubmitting}
       />
-    </Box>
+    </DashboardContent>
   );
 }
