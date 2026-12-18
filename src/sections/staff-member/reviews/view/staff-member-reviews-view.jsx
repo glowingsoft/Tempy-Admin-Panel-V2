@@ -203,7 +203,7 @@ function SummaryCard({ average, total, clientReviewCount, penaltyReviewCount }) 
             /5
           </Typography>
         </Typography>
-        <Rating value={average} precision={0.1} max={5} readOnly sx={{ color: 'info.main' }} />
+        <Rating value={average} precision={0.1} max={5} readOnly sx={{ color: 'warning.main' }} />
         <Typography variant="body2" sx={{ color: 'text.secondary' }}>
           {total ? `${total} scored review${total === 1 ? '' : 's'}` : 'No ratings yet'}
         </Typography>
@@ -240,7 +240,7 @@ function StarBreakdownCard({ counts, total }) {
                   height: 8,
                   borderRadius: 1,
                   bgcolor: 'background.neutral',
-                  '& .MuiLinearProgress-bar': { bgcolor: 'info.main' },
+                  '& .MuiLinearProgress-bar': { bgcolor: 'warning.main' },
                 }}
               />
               <Typography variant="caption" sx={{ width: 28, textAlign: 'right', color: 'text.secondary' }}>
@@ -319,7 +319,7 @@ function ReviewItem({ review }) {
             precision={0.1}
             value={overall}
             readOnly
-            sx={{ color: 'info.main', mb: 0.75 }}
+            sx={{ color: 'warning.main', mb: 0.75 }}
           />
 
           {criteriaEntries.length ? (
