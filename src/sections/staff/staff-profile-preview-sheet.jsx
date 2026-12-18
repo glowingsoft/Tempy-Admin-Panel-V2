@@ -25,10 +25,16 @@ import { Iconify } from 'src/components/iconify';
 import { HEALTH_CARE_LOGO } from 'src/components/logo';
 import { WORKSPACE_CHILD_BG } from 'src/layouts/staff-page-eyebrows';
 import { CLIENT_FONT_STACK, CLIENT_TEXT } from 'src/theme/styles/fonts';
+import { fDate } from 'src/utils/format-time';
 
 import { VerifiedProfileTick } from 'src/components/verified-profile-tick';
 
 import { downloadProfileSheetById, downloadStaffProfilePdfFromUrl } from './download-staff-profile-pdf';
+
+function formatTrainingDate(value) {
+  if (!value) return '—';
+  return fDate(value) || String(value);
+}
 
 // ----------------------------------------------------------------------
 
@@ -264,17 +270,19 @@ function TrainingAddDialog({ open, mode, values, onChange, onClose, onSubmit }) 
                 sx={{ gridColumn: { sm: '1 / -1' } }}
               />
               <TextField
+                type="date"
                 label="Completed"
-                placeholder="e.g. 12 Jan 2025"
                 value={values.completed}
                 onChange={(e) => onChange('completed', e.target.value)}
+                InputLabelProps={{ shrink: true }}
                 fullWidth
               />
               <TextField
+                type="date"
                 label="Refresh due"
-                placeholder="e.g. 12 Jan 2026"
                 value={values.refreshDue}
                 onChange={(e) => onChange('refreshDue', e.target.value)}
+                InputLabelProps={{ shrink: true }}
                 fullWidth
               />
               <TextField
@@ -326,17 +334,19 @@ function TrainingAddDialog({ open, mode, values, onChange, onClose, onSubmit }) 
                 fullWidth
               />
               <TextField
+                type="date"
                 label="Date"
-                placeholder="e.g. 08 May 2024"
                 value={values.date}
                 onChange={(e) => onChange('date', e.target.value)}
+                InputLabelProps={{ shrink: true }}
                 fullWidth
               />
               <TextField
+                type="date"
                 label="Expiry"
-                placeholder="e.g. 08 May 2027"
                 value={values.expiry}
                 onChange={(e) => onChange('expiry', e.target.value)}
+                InputLabelProps={{ shrink: true }}
                 fullWidth
               />
               <TextField
@@ -435,6 +445,8 @@ export function StaffProfilePreviewSheet({
           ...formValues,
           id: `mt-${Date.now()}`,
           course: String(formValues.course).trim(),
+          completed: formatTrainingDate(formValues.completed),
+          refreshDue: formatTrainingDate(formValues.refreshDue),
           canRemove: true,
         },
       ]);
@@ -450,6 +462,8 @@ export function StaffProfilePreviewSheet({
           ...formValues,
           id: `at-${Date.now()}`,
           title: String(formValues.title).trim(),
+          date: formatTrainingDate(formValues.date),
+          expiry: formatTrainingDate(formValues.expiry),
           canRemove: true,
         },
       ]);
